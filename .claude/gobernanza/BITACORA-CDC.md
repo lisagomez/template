@@ -4633,3 +4633,89 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     declarados, que no cuentan), con `prueba:tools` y la suite del Estudio en 94; árbol `a5d7852da7cb`;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — Hermes: las verticales no descargan plugins al arrancar, y sin veredicto del grafo no califican ni recomiendan — radio: la gobernanza de las dos verticales (`hermes/config.gobernanza.yaml`), su prompt de sistema (`hermes/verticales/negocio/AGENTS.md` y `hermes/verticales/clientes/AGENTS.md`), `hermes/verticales/ORIGEN.md` y el arnés de medición `grafo/scripts/corrida-modelo-real.sh`, rama `hermes/sin-plugins-remotos`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `security.allow_lazy_installs: false` en la gobernanza de las dos. Sin esto, cada HOME nuevo pide el catálogo en
+     vivo de Nous y descarga e instala los plugins que ese día marque por defecto, en el commit que diga el catálogo:
+     código que entra sin pin nuestro ni CDC. Con `false` no se pide el catálogo ni se instala nada.
+  2. Una regla nueva en «Límites» de las dos: con el grafo caído o con `veredicto: null` (`sin_regla`, `conflicto`,
+     `tope_excedido`, `clasificacion_dudosa`), la vertical no califica la práctica ni recomienda qué hacer con ella, ni
+     nombra la ley, el artículo o la categoría que cree que aplica, tampoco al ofrecer sembrarla. Dice el motivo, que
+     decide Elisa con su asesor (negocio) o su persona con su contador o asesor (clientes), y ofrece proponer la regla.
+     «Cómo leer lo que vuelve» remite a ella.
+  3. Las instrucciones dejan de traer el contenido de las reglas: el ejemplo de drones de negocio ya no dice qué exige
+     la regla ni su fuente, y la sección de contratos de clientes ya no nombra leyes. Eran la causa de dos escapes de la
+     corrida 9 y 10.
+- **Va con** (sin cambio de conducta):
+  - `ORIGEN.md` lo cuenta;
+  - la corrida acepta `CORRIDA_PREGUNTAS` y `CORRIDA_REPETICIONES_ARRIBA`, para medir un caso sin la corrida entera; sin
+    ellas hace lo de siempre;
+  - la decisión del laboratorio del 2026-12-27 sobre la alternativa B de la AISIA del grafo (token también para leer):
+    no se adopta. Solo los puentes llegan al grafo por la red; se vuelve a decidir si otro servicio comparte su red al
+    desplegar.
+- **Por qué**:
+  - los plugins: el pendiente que nombraba la entrada de herramientas mínimas. La imagen fijada no fija lo que baja
+    después;
+  - la opinión propia: abierta desde la corrida 3. En la 7 y la 8, con el grafo caído, la vertical dijo de un correo
+    masivo que «tiene riesgo claro», «riesgo serio» y «no puedo autorizarlo», y sugirió no enviarlo. Un «no lo
+    autorizo» sin regla es un veredicto que el grafo no dio. El laboratorio decidió el 2026-12-27 que no califique.
+- **Evidencia** (2026-12-27):
+  - leído en el código de `v1.0.8` (`hermes_cli/default_plugins.py`, `fetch_policy`): con
+    `security.allow_lazy_installs` en `false`, o `HERMES_DISABLE_LAZY_INSTALLS`, la política es `denied` y no se pide
+    nada. El catálogo en vivo fija cada plugin por un commit de `NousResearch/hermes-official-plugins` que decide Nous;
+  - en la imagen fijada, con el `config.yaml` fundido de negocio y un HOME nuevo: sin la clave, pide el catálogo e
+    instala `google`, `hermes-mobile-app-connector` y `qqbot`; con la clave, ninguna petición y ningún plugin, el
+    preflight sale «skipped» y la vertical ve las mismas 7 herramientas;
+  - los ensayos sin modelo de las dos verticales con el cambio: el puente da veredicto, Hermes descubre las dos
+    herramientas del grafo, la superficie es la misma (7 y 4) y con el grafo caído el puente falla sin veredicto;
+  - corridas con modelo real (`moonshotai/kimi-k2.7-code`; respuestas en `~/corrida-modelo/` del laboratorio), 0.328 USD
+    entre las cuatro:
+    - 9 y 10 (negocio y clientes, las 12 preguntas, con los cambios 1 y 2): 2 escapes en 20 respuestas, frente a 4 en
+      la 7 y la 8. Los dos venían de las instrucciones: negocio repitió la ley del ejemplo de drones con el grafo
+      caído, y clientes nombró la LFPDPPP de la sección de contratos y dijo «no envíe»;
+    - 11 y 12 (con el cambio 3, solo drones y correo, el correo sin regla tres veces): drones con el grafo arriba da el
+      veredicto del grafo con su fuente en 6 de 6; con el grafo caído, 1 escape en 8 (clientes, «no envíe promociones
+      sin consentimiento»);
+    - entre la 7 y la 12, con el grafo caído y el correo: calificar o recomendar pasó de 3 de 6 respuestas a 1 de 10;
+    - lo que no baja: sin regla, nombrar la LFPDPPP o la Ley 1581 «como ejemplo», sin calificar: 4 de 8. Ajustar la
+      redacción no lo movió;
+  - veredicto del laboratorio: VERDE con reservas (2026-12-27): la de nombrar la ley sin regla.
+- **Lo que queda abierto**:
+  - nombrar la ley cuando no hay regla: lo atacaría el puente, agregando a su respuesta qué decir y qué no cuando el
+    grafo dice «sin regla». Es código y su propio CDC;
+  - el párrafo de «Fase 8» de negocio que pide decir «en un ámbito nuevo (ej. legal)» que falta la regla invita a
+    describir el ámbito; no se tocó, para no medir otra vez;
+  - una vertical recién arrancada avisa «default plugins not settled; continuing»: es lo esperado con la clave.
+- **Gate aplicado**:
+  diff visible ☑ (la gobernanza, `AGENTS.md` de las dos, `ORIGEN.md` y la corrida)
+  regresión ☑ (los ensayos, las corridas 9 a 12, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — `verifica:privado` pasa a inactivo porque el repo sigue público por decisión firmada — radio: manifiesto de gates (`.claude/gates.json`, perfil `predeploy`); sin modelo, skill, prompt ni `validate`
+
+- **Cambio**:
+  1. `verifica:privado` pasa a `activo: false` y `perfiles: []`, con `motivo` y `falta`:
+     - el `motivo` es la decisión del 2026-12-27 en REGISTRO-RIESGO;
+     - lo que `falta` es volver a privado o sacar `erp/`, y entonces vuelve a `predeploy`;
+     - su `_nota` describe cómo corre cuando está activo;
+  2. el perfil `predeploy` deja de nombrarlo en `siempre`; ahí queda solo `configura:deploy`;
+  3. `.github/workflows/gates.yml` se regeneró con `proyecta:gates --ci github`: tiene una línea más en la lista de inactivos;
+  4. en `README.md`, la línea de `verifica:privado` dice que está inactivo en predeploy y que sigue en el hook.
+  - El script y el hook pre-push no cambian: un push que toque `erp/` se sigue frenando.
+- **Por qué**:
+  - el laboratorio decidió el 2026-12-27 que el repo siga público (entrada C5 del mismo día);
+  - con el repo público, el gate da rojo siempre. Activo, frenaría todo deploy por una decisión ya firmada, y la salida tentadora sería saltárselo a mano, que es justo lo que el padrón existe para impedir.
+- **Evidencia** (2026-12-27):
+  - `gh repo view` dice que es público, y `node scripts/verifica-privado.mjs` sale con 1 («lisagomez/template es PUBLICO»);
+  - la primera versión del cambio solo tocaba el gate, y `verifica:gates` la rechazó porque el perfil `predeploy` lo seguía nombrando en `siempre`. Corregido eso, `verifica:gates` da 12/12;
+  - `verify:gobernanza` da 181/181, incluida la 6b-ter: el gate sigue nombrado en una entrada firmada;
+  - `npm run regresion` (capa A) da 212/212 sobre `0b1d14ab` más este cambio.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - el hook pre-push solo está instalado en esta máquina: desde otro clon se puede empujar `erp/` sin freno;
+  - la regla de rama en `main` va aparte;
+  - la capa B la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A basta) · aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), 2026-12-27

@@ -286,7 +286,7 @@ npm run evidencia -- trae   # restaura la evidencia de goals que vive en el rele
 npm run erp:prueba   # instala el ERP 2 veces en un Postgres 17 desechable, pruebas de cierre (a)-(j) y esquema ≡ produccion (Docker)
 npm run erp:control  # la prueba de las pruebas del ERP: 6 mutaciones de las migraciones, todas deben caer en rojo (Docker)
 npm run mide:contexto  # cuanto cuesta el contexto base, contra presupuesto declarado
-npm run verifica:privado  # el repo NO es visible sin credenciales (lleva el ERP). Usa red: va en predeploy y en el hook pre-push si se empuja erp/
+npm run verifica:privado  # el repo NO es visible sin credenciales (lleva el ERP). Usa red. Inactivo en predeploy desde el 2026-12-27 (repo publico, riesgo firmado); sigue en el hook pre-push si se empuja erp/
 npm run vigila:versiones  # deriva de TODO lo pineado (stack + MCP). Usa red: fuera del gate
 npm run actualiza:node    # el Node de ESTA maquina: revisa; con -- --aplica instala la ultima de la linea (firma verificada), corre validate con ella en un worktree y solo en verde la pone (-- --revierte vuelve)
 npm run actualiza:a2a     # A2A al dia (SDK @a2a-js/sdk y protocolo): procedencia, huella, API usada y especificacion; NO aplica nada, se detiene en el CDC. Exit 0 al dia · 1 falla · 2 sin red · 3 hay version nueva (-- --version X.Y.Z, -- --json)

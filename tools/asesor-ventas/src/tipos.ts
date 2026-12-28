@@ -1,16 +1,3 @@
-/**
- * Contratos del asesor de ventas. TypeScript puro, CERO dependencias.
- *
- * La ENTRADA es una reunion diarizada: `Segmento[]` (turnos con hablante, texto y confianza)
- * — exactamente lo que producen `@tu-scope/voz` (VAD + diarizacion) y `@tu-scope/dictado`
- * (texto). La SALIDA es la estrategia: insights CON evidencia, score de discovery, acciones,
- * riesgos y mapa de stakeholders. Nada de esto llama a un modelo: es determinista (mismo
- * input → mismo output → mismo porque), y por eso el dato del prospecto no sale de la maquina.
- *
- * Espejado a proposito del dominio de hermes-os-a2a (transcripcion-a2a / tareas_reunion /
- * leads) para que una futura persistencia en Supabase sea aditiva, no una traduccion.
- */
-
 export type TipoReunion = 'discovery' | 'demo' | 'negociacion' | 'revision_tecnica' | 'cierre';
 
 export interface Participante {
@@ -26,7 +13,7 @@ export interface Reunion {
   tipoReunion: TipoReunion;
   participantes: Participante[];
   asesor: string;
-  fecha: string; // ISO
+  fecha: string;
   leadId?: string;
 }
 
@@ -36,9 +23,9 @@ export const UMBRAL_INAUDIBLE = 0.5;
 export interface Segmento {
   inicioS: number;
   finS: number;
-  hablante: string; // nombre del participante o 'desconocido'
-  texto: string; // '[inaudible]' si confianza < UMBRAL_INAUDIBLE
-  confianza: number; // 0..1
+  hablante: string;
+  texto: string;
+  confianza: number;
 }
 
 export interface Transcripcion {
@@ -110,27 +97,27 @@ export interface HuecoDiscovery {
 }
 
 export interface ConductaLlamada {
-  ratioHablaInterno: number; // 0..1, ideal < 0.45
+  ratioHablaInterno: number;
   preguntasAbiertas: number;
   segmentosInaudibles: number;
 }
 
 export interface ScoreDiscovery {
   reunionId: string;
-  total: number; // 0..100 — NUNCA se muestra sin su desglose
+  total: number;
   dimensiones: DimensionScore[];
   conducta: ConductaLlamada;
   huecos: HuecoDiscovery[];
 }
 
 export interface Accion {
-  id: string; // 'A1', 'A2'... correlativo por reunion (acción)
+  id: string;
   reunionId: string;
   tarea: string;
   responsable: string | null;
-  fechaLimite: string | null; // ISO; null = sin fecha
-  fechaTexto: string | null; // expresion temporal literal detectada
-  fuente: string; // "Hablante [mm:ss]"
+  fechaLimite: string | null;
+  fechaTexto: string | null;
+  fuente: string;
   estado: 'pendiente' | 'en_curso' | 'hecha' | 'cancelada';
 }
 
@@ -161,12 +148,11 @@ export interface Playbook {
   id: string;
   tipoReunion: TipoReunion;
   nombre: string;
-  dimensiones: { dimension: DimensionId; peso: number; critica: boolean }[]; // Σ pesos = 100
+  dimensiones: { dimension: DimensionId; peso: number; critica: boolean }[];
   bancoPreguntas: Record<DimensionId, string[]>;
   umbralSuperficial: number;
 }
 
-/** El resultado completo del analisis de una reunion. */
 export interface AnalisisReunion {
   insights: Insight[];
   score: ScoreDiscovery;

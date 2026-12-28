@@ -20,7 +20,8 @@
  */
 import { createHash, createHmac } from 'node:crypto';
 
-export type TipoEslabon = 'MENSAJE_ENTRANTE' | 'MENSAJE_SALIENTE' | 'TAREA_A2A' | 'ACCION_DUENO' | 'CANAL';
+/** `ACCESO_AGENCIA`: una persona de la agencia abrió, consultó, marcó o corrigió algo del cliente (RF-114). */
+export type TipoEslabon = 'MENSAJE_ENTRANTE' | 'MENSAJE_SALIENTE' | 'TAREA_A2A' | 'ACCION_DUENO' | 'CANAL' | 'ACCESO_AGENCIA';
 
 export interface Eslabon {
   v: 1;

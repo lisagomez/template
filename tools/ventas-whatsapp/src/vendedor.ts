@@ -154,19 +154,21 @@ export function creaVendedor(o: OpcionesVendedor) {
     const ahora = reloj();
     const categoria: CategoriaPrecio = m.tipo === 'plantilla' ? 'utility' : 'service';
     const servicio = await servicioEnElMes(datos, ahora);
+    // RF-117: lo que escribe el bot de un cliente de la agencia lleva la versión que lo escribió.
+    const version = autor === 'agente' ? i.agencia?.version : undefined;
     const d = decidePrecio({ categoria, ventanas: conv.ventanas, ahora, pais: paisDeWaId(conv.waId), servicioEnElMes: servicio, tarjeta });
     if (!d.permitido) { metricas.rechazadosPorVentana++; await bitacora(datos, conv.id, 'fuera_de_ventana', d.errorMeta?.titulo ?? ''); return conv; }
     const r = await o.graph.enviaMensaje(i.canal.phoneNumberId, aCuerpoGraph(conv.waId, m));
     if (!r.ok) { await bitacora(datos, conv.id, 'envio_fallido', `${r.codigo}: ${r.error}`); await vigila.trasFallar(i.id, r.codigo, r.error); return conv; }
     await datos.guarda('mensajes', r.wamid, {
       wamid: r.wamid, conversacionId: conv.id, waId: conv.waId, direccion: 'saliente', autor, tipo: m.tipo, resumen: resumeMensaje(m),
-      instante: ahora, costoEstimadoMicros: d.costoMicros, categoria,
+      instante: ahora, costoEstimadoMicros: d.costoMicros, categoria, ...(version ? { version } : {}),
     });
     if (categoria === 'service' && i.agencia) await vigila.trasEnviar(i.id, servicio + 1);
     if (traza) void traza.registra(i.id, 'MENSAJE_SALIENTE', r.wamid, resumeMensaje(m), { tipo: m.tipo, categoria, costoEstimadoMicros: d.costoMicros, conversacion: conv.id }, autor);
     for (const e of huerfanos.get(r.wamid) ?? []) await aplicaEstado(datos, e);
     huerfanos.delete(r.wamid);
-    return { ...conv, ventanas: registraSaliente(conv.ventanas, ahora) };
+    return { ...conv, ventanas: registraSaliente(conv.ventanas, ahora), ...(version ? { version } : {}) };
   }
 
   const idConversacion = (tenant: string, waId: string) => idConversacionDe(o.secretos.app, tenant, waId);

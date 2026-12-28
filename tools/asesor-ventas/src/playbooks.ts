@@ -1,8 +1,3 @@
-/**
- * Playbooks por tipo de reunion: los pesos de cada dimension del score (Σ = 100) y el banco de
- * preguntas por dimension. La next-best-question toma la primera pregunta del primer hueco en
- * el ORDEN de prioridad. Adaptado de hermes-os-a2a (playbooks/defaults).
- */
 import type { DimensionId, Playbook, TipoReunion } from './tipos.js';
 
 export const ORDEN_PRIORIDAD: DimensionId[] = [
@@ -62,7 +57,6 @@ function playbook(id: string, tipoReunion: TipoReunion, nombre: string, pesos: [
   };
 }
 
-/** Σ pesos = 100 en cada playbook (validado por prueba). */
 export const PLAYBOOKS_DEFAULT: Playbook[] = [
   playbook('pb-discovery', 'discovery', 'Discovery estándar', [
     ['problema', 20, true],
