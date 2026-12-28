@@ -99,6 +99,8 @@
       configuración de la app. Sigue abierto que la declaración sola no baste.
 - [ ] **TAR-27 · Firmar C3 y C4** (paso 1 del checklist del primer número).
       Hecho cuando: los dos documentos llevan firma humana con rol y fecha y viven donde la gobernanza los lee.
+      (2026-12-28) En el modo agencia lo cubren TAR-44 y TAR-45. Los borradores de `piloto/` siguen sin firmar, para el
+      vendedor de una pyme sola.
 - [ ] **TAR-28 · CDC del routing y corrida real del arnés de 200** (P-04).
       Hecho cuando: la clase `agente-ventas-whatsapp` está en `.claude/routing-modelos.json` con su CDC firmado y el caso
       `modelo-real-200` deja de decir «no medido».
@@ -174,11 +176,15 @@
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-recorrido.ts`, `agencia-cobertura.ts` y `esquema.ts`; la
       página `/agencia-ventas-whatsapp` con sus capturas a 1440 y 390 px; el paquete da 196 en verde el 2026-12-28
       y 15 contrapruebas en rojo.
-- [ ] **TAR-44 · Firmar el C3 del modo agencia.**
+- [x] **TAR-44 · Firmar el C3 del modo agencia.**
       Hecho cuando: la sección C3 de «Modo agencia» en `plan.md` lleva firma humana con rol y fecha.
-- [ ] **TAR-45 · Rehacer y firmar la AISIA del modo agencia.**
+      Evidencia: firmado por el laboratorio al fusionar su PR, con rol; la fecha es la de la fusión (GOBERNANZA §2,
+      CDC del 2026-12-28). Firma también, por referencia, las filas del C3 del laboratorio que valen para cada bot.
+- [x] **TAR-45 · Rehacer y firmar la AISIA del modo agencia.**
       Hecho cuando: hay una AISIA del modo agencia, firmada, donde la gobernanza la lee. La de
       `piloto/C4-AISIA-BORRADOR.md` es del modelo de una pyme.
+      Evidencia: `.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`, firmada al fusionar el mismo PR. Su decisión
+      no autoriza conectar ningún cliente real: pone ocho condiciones antes del gate del primer número.
 - [ ] **TAR-46 · Retención de los respaldos.**
       Hecho cuando: el inventario de respaldo (`BUSINESS_LOGIC.md` §4) fija 30 días o menos para el almacén del modo
       agencia, o deja el texto fuera.

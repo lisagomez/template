@@ -81,8 +81,9 @@ El gate es **proporcional al radio** del cambio:
   > de igualar las dos situaciones, y al señalarla la responsable del proyecto fijó la práctica.
   > Se escribe aquí porque **una regla que solo vive en la memoria de una sesión no dispara en la
   > siguiente**, que es la misma lección del 2026-08-23 aplicada a la capa de gobernanza.
-- **La aprobación humana es la fusión del PR** (desde el 2026-12-27; vale también para C5).
+- **La aprobación humana es la fusión del PR** (desde el 2026-12-27; vale también para C5 y, desde el 2026-12-28, para firmar un modelo de amenazas (C3) o una AISIA (C4)).
   - **Qué escribe el agente.** Escribe la entrada directamente en su registro, en la rama del cambio. «Aprobado por» (o «Firmado por» en C5) dice `**<laboratorio>** (el laboratorio), al fusionar el PR`, y el gate dice `aprobación humana ☑ (al fusionar)`.
+  - **En un C3 o una AISIA**, la línea de firma dice `Firmada por: **<laboratorio>** (el laboratorio), al fusionar el PR`, con su rol. La fecha es la de la fusión. El documento va completo en el PR, y su decisión dice qué autoriza y qué no.
   - **Qué lleva el PR.** El cuerpo abre con tres cosas: las entradas completas, el diff y qué capa de regresión corrió.
   - **Quién fusiona.** El laboratorio aprueba fusionando en GitHub, nunca a través de un agente. Si no fusiona, la entrada no llega a `main`, así que en `main` cada «al fusionar» es verdad.
   - **La capa B** la decide el laboratorio antes de fusionar. Fusionar sin pedirla equivale a «capa A basta», y el PR lo dice en su primera línea.
@@ -181,7 +182,8 @@ fragmento verbatim de una entrada.
 ## 4. C3 · Modelo de amenazas (sección fija de todo PRP)
 
 Cinco pasos en miniatura: **activos → fronteras → flujos → objetivos del atacante →
-controles**. La plantilla completa está en `plantillas/modelo-amenazas.md`.
+controles**. La plantilla completa está en `plantillas/modelo-amenazas.md`. Se firma al fusionar el PR que lo trae
+(§2).
 
 Catálogo de atacantes genéricos de un SaaS agéntico:
 
@@ -211,7 +213,8 @@ La distinción que hay que hacer explícita:
 Un PRP nuevo responde ambas: *¿quién nos ataca?* y *¿a quién podemos dañar sin que
 nadie nos ataque?*
 
-Plantilla y ejemplo lleno (sobre esta misma fábrica) en `plantillas/aisia.md`.
+Plantilla y ejemplo lleno (sobre esta misma fábrica) en `plantillas/aisia.md`. Se firma al fusionar el PR que la trae
+(§2). Firmar una AISIA no acepta un daño sobre terceros: eso no se firma (límite de C5).
 
 ---
 

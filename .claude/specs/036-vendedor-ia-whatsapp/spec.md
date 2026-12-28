@@ -514,9 +514,10 @@ cuándo traspasa el bot, qué puede prometer o qué temas atiende.
 
 ## Impacto sobre terceros (control C4)
 
-Sale del goal y de la AISIA **en borrador, sin firmar** (`tools/ventas-whatsapp/piloto/C4-AISIA-BORRADOR.md`). No hay
-AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el cliente final no se autoriza con una firma
-(límite de C5): si falta la mitigación de cobro o de datos, se rediseña.
+Sale del goal y de la AISIA **en borrador, sin firmar** (`tools/ventas-whatsapp/piloto/C4-AISIA-BORRADOR.md`). Para el
+modo agencia hay AISIA firmada desde el 2026-12-28: `.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`. (Enmendado
+el 2026-12-28; antes decía «No hay AISIA firmada de este sistema en `.claude/gobernanza/`».) El daño sobre el cliente
+final no se autoriza con una firma (límite de C5): si falta la mitigación de cobro o de datos, se rediseña.
 
 | Parte afectada | Daño con el sistema funcionando bien | Qué lo mitiga |
 |---|---|---|
@@ -532,8 +533,9 @@ AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el client
 
 **Modo agencia (enmienda del 2026-12-26).** Las cuatro partes las marcó el laboratorio en la entrevista. La AISIA en
 borrador se escribió para el modelo de una pyme: hay que rehacerla para el de la agencia, junto con el C3, antes del
-primer cliente real. La agencia es **encargada** de los datos de cada cliente. Puede usarlos solo para lo que ese
-cliente le encarga: atender a quien le escribe.
+primer cliente real. (2026-12-28: rehechas las dos y firmadas al fusionar su PR. La AISIA no autoriza conectar ningún
+cliente real: pone ocho condiciones antes del gate del primer número.) La agencia es **encargada** de los datos de
+cada cliente. Puede usarlos solo para lo que ese cliente le encarga: atender a quien le escribe.
 
 | Parte afectada | Daño con el sistema funcionando bien | Qué lo mitiga |
 |---|---|---|
@@ -596,7 +598,7 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
 - (Enmienda del 2026-12-26) **Antes del primer cliente real**, fuera del código:
   - La verificación del negocio aprobada por Meta (enviada el 2026-12-25, resultado pendiente).
   - La revisión de la app con los dos permisos.
-  - C3 y C4 rehechos para la agencia y firmados.
+  - C3 y C4 rehechos para la agencia y firmados. (Hecho el 2026-12-28, al fusionar su PR.)
   - La custodia de los tokens resuelta (P-02).
   - El modelo real medido, con su CDC del routing.
   - Un contrato de encargado y un texto para el aviso de privacidad del cliente.
@@ -605,8 +607,10 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
 
 ## Dudas abiertas
 
-- [NECESITA ACLARACIÓN: ¿el laboratorio firma el C3 y la AISIA tal como están en `piloto/`, o los revisa antes con lo
-  que añadió la puerta de OpenWA (OW-10: los mensajes salen al integrador)?]
+- Resuelta el 2026-12-28 para el modo agencia: el laboratorio firma el C3 y la AISIA rehechos para la agencia, al
+  fusionar su PR, y no los de `piloto/`, que siguen en borrador para el vendedor de una pyme sola. La puerta de OpenWA
+  no está en `main`. (Antes decía: «¿el laboratorio firma el C3 y la AISIA tal como están en `piloto/`, o los revisa
+  antes con lo que añadió la puerta de OpenWA (OW-10: los mensajes salen al integrador)?».)
 - [NECESITA ACLARACIÓN: la guarda de RF-5 lee una variable que se declara a mano, no la firma, y solo se dispara si el
   host termina en facebook.com: un BSP ajeno con otro dominio pasaría sin ella. ¿Se endurece antes del piloto?]
 - [NECESITA ACLARACIÓN: el goal pide los tokens «detrás de un almacén inyectado y cifrado»; lo construido es inyectado

@@ -4929,3 +4929,35 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **la capa B** la decide el laboratorio. Este cambio decide quién aprueba, que es el radio más alto de la capa.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio) — «firma tú», en la sesión del 2026-12-27, sobre el diff del #498; transcrita por el agente. Capa B no pedida (se le recomendó): vale la capa A
+
+### 2026-12-28 — la firma por fusión vale también para el modelo de amenazas (C3) y la AISIA (C4); la primera es la del modo agencia de la spec 036 — radio: gobernanza (GOBERNANZA §2, §4 y §5); sin modelo, skill, prompt, plantilla, `settings.json`, `.mcp.json` ni `gates.json`
+
+- **Cambio**:
+  1. `GOBERNANZA.md` §2: la regla «la aprobación humana es la fusión del PR» vale también para firmar un C3 o una AISIA:
+     - la línea de firma dice `Firmada por: **<laboratorio>** (el laboratorio), al fusionar el PR`, con su rol;
+     - la fecha es la de la fusión;
+     - el documento va completo en el PR, y su decisión dice qué autoriza y qué no;
+  2. §4 y §5 lo remiten a §2, y §5 recuerda que firmar una AISIA no acepta un daño sobre terceros (límite de C5);
+  3. la memoria `firmar-un-cdc` lo dice;
+  4. lo usan, en el mismo PR, el C3 del modo agencia (plan de la spec 036) y su AISIA nueva,
+     `AISIA-ventas-whatsapp-agencia.md`.
+- **Por qué**:
+  - el laboratorio pidió «firma y continua fase 8» (2026-12-28). Ante las dos vías, firma a mano o al fusionar, eligió
+    que fusionar sea firmar;
+  - el CDC del 2026-12-27 dejó la firma por fusión para C1 y C5. C3 y C4 seguían con firma a mano, y así se firmó la
+    AISIA del servidor ese mismo día;
+  - la razón de aquel CDC vale igual aquí: la fusión es un acto del laboratorio que ya ocurre, y si no fusiona, la
+    firma no llega a `main`.
+- **Evidencia** (2026-12-28, sobre `85da6a38` más este cambio):
+  - `verify:gobernanza` 183/183 (7 pendientes declarados), `verifica:specs` 365/365, `revisa:memoria` en orden y
+    `mide:contexto` en 12175 de 12500;
+  - `npm run regresion` (capa A): 212/212;
+  - el `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **ningún gate lee la firma de un C3 o de una AISIA.** La 6b mira la bitácora y el registro de riesgo, así que una
+    firma mal escrita en esos documentos no da rojo;
+  - **lo del CDC del 2026-12-27:** falta la identidad aparte para el agente, porque agentes y laboratorio comparten la
+    cuenta de GitHub;
+  - **las plantillas de C3 y AISIA** siguen con `Firmada por: ____`: valen para la firma a mano, que no se quita.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
