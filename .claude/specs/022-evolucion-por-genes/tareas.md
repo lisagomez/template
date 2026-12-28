@@ -163,7 +163,10 @@
       instrucción de la persona no viaja en la evidencia: minimizar (ver `plan.md`). El seudónimo lleva la sal secreta de
       la capa, y a `genes/paquete/` entra la declaración sin las evidencias. Contrapruebas sobre el `dist`: 24 cerrojos
       quitados, uno por uno, y cada uno pone la suite en rojo.
-- [ ] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora.
+- [x] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora. → El laboratorio la
+      firmó el 2026-12-27, con capa A. Marcó la casilla y escribió la firma en la propuesta con sus propios comandos, y la
+      anexó a la bitácora; la entrada anexada es idéntica a la firmada (`cmp`), y la bitácora queda con 89 de 89 entradas
+      firmadas. El borrador queda en `docs/goals/evolucion-paquete-reglas-cdc.md`.
 
 ## Fase 6 — Hermes
 
