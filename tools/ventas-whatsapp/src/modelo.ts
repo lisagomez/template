@@ -86,7 +86,13 @@ export interface DatosAgencia {
   /** La versión del bot que contesta (RF-117): el id en la colección `versiones` del cliente. */
   version?: string;
   /** RF-156: temas que el bot ya no atiende; la conversación pasa al cliente. Frenar no pide aprobación; quitar, sí. */
-  temasFrenados?: string[];
+  temasFrenados?: TemaFrenado[];
+}
+
+/** RF-156: un tema frenado y las otras formas de nombrarlo. Ampliar las formas no pide aprobación: frena más. */
+export interface TemaFrenado {
+  tema: string;
+  formas: string[];
 }
 
 /** RF-117: lo que sabe el bot de un cliente en una versión. Solo datos; el prompt y las barreras viven en código. */

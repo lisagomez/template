@@ -25,6 +25,7 @@ export * from './agente/frontera.js';
 export * from './agente/conversacion.js';
 export * from './agente/plantillas.js';
 export * from './agente/vista-modelo.js';
+export * from './agente/temas.js';
 export * from './dominios/catalogo.js';
 export * from './dominios/pedidos.js';
 export * from './dominios/pagos.js';

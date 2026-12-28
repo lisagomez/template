@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { creaCircuito, type OpcionesCircuito } from '../dist/laboratorio/index.js';
 import {
   avisosEnMemoria, comunesEnMemoria, creaAgencia, creaAprobacion, creaLaboratorio, creaRevision, idsSecuenciales, llaveDeHuellas,
-  personalEnMemoria, type FranjaAtencion, type Inquilino,
+  personalEnMemoria, type FranjaAtencion, type Inquilino, type ModeloLenguaje,
 } from '../dist/index.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,9 +63,9 @@ export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: 
  */
 type Pyme = 'restaurante' | 'tienda';
 
-export async function agenciaConLaboratorio(o: { asignaciones?: (r: string, t: string) => Record<string, string[]>; tope?: number } = {}) {
+export async function agenciaConLaboratorio(o: { asignaciones?: (r: string, t: string) => Record<string, string[]>; tope?: number; modelo?: ModeloLenguaje } = {}) {
   const avisos = avisosEnMemoria();
-  const x = await circuito({ avisos });
+  const x = await circuito({ avisos, ...(o.modelo ? { modelo: o.modelo } : {}) });
   await deLaAgencia(x.c, x.restaurante);
   await deLaAgencia(x.c, x.tienda);
   const personal = personalEnMemoria(o.asignaciones?.(x.restaurante.id, x.tienda.id) ?? { ana: [x.restaurante.id, x.tienda.id], beto: [x.restaurante.id, x.tienda.id] });
