@@ -276,8 +276,10 @@ services:
     command: gateway run
     env_file:
       # Su .env (proveedor de modelo, credenciales de canales). `required: false` solo para que
-      # `docker compose config` valide sin el archivo: en el servidor tiene que existir.
-      - path: ${HERMES_ENV:-/opt/hermes/.env}
+      # `docker compose config` valide sin el archivo: en el servidor tiene que existir. Uno por vertical, cada uno
+      # con su llave del proveedor con tope (PRP-028, A8; FASE0 §2): HERMES_ENV, si está, lo pisa para las dos (va
+      # primero, así gana aunque el entorno traiga el de cada vertical), y solo lo usa la corrida de medición.
+      - path: ${HERMES_ENV:-${HERMES_CLIENTES_ENV:-/opt/hermes/clientes/.env}}
         required: false
     volumes:
       # Su HOME (config.yaml con `mcp_servers` apuntando a puente-hermes, ver hermes/config.extractor.yaml).
@@ -310,7 +312,7 @@ services:
     restart: unless-stopped
     command: gateway run
     env_file:
-      - path: ${HERMES_ENV:-/opt/hermes/.env}
+      - path: ${HERMES_ENV:-${HERMES_NEGOCIO_ENV:-/opt/hermes/negocio/.env}}
         required: false
     volumes:
       - ${HERMES_NEGOCIO_HOME:-/opt/hermes/negocio/.hermes}:/opt/data
@@ -515,6 +517,33 @@ services:
       # `interna` para quien la llame; `grafo-puerta` para llegar al grafo, que ya no está en `interna`.
       - interna
       - grafo-puerta
+
+  # ---- La puerta del servidor de agentes (PRP-028) -----------------------------------
+  puerta-agentes:
+    # Túnel nombrado de Cloudflare con Access delante: la única vía de entrada al servidor de agentes, que no abre
+    # ningún puerto. Corre con la red del HOST para que sus reglas solo apunten a 127.0.0.1 y no entre en ninguna red
+    # del grafo (A1): unir un contenedor a una de ellas es una decisión con su C3. De entrada solo sirve el SSH del
+    # operador (D-2). Su config.yml real vive en el VPS y pasa `node infra/cerebro-personal/cloudflared/valida-access.mjs`
+    # antes de arrancar; el ejemplo está en infra/agentes/cloudflared/. PINEADO POR DIGEST y sin autoactualización:
+    # un conector que cambia de versión solo es cadena de suministro sin CDC. Las métricas, solo en 127.0.0.1: por
+    # defecto cloudflared escucha en 0.0.0.0:20241 cuando corre en un contenedor, y con la red del host eso abre un
+    # puerto en cada interfaz del VPS. Corre como 65532 (el usuario de la imagen): las credenciales del túnel en el VPS
+    # tienen que poder leerse con ese uid (`chown 65532:65532` y 0400), o la puerta no arranca y se pierde el SSH.
+    profiles: ["puerta"]
+    image: cloudflare/cloudflared:2026.10.0@sha256:9b49eed8f62806d5d45ddf59ecefb5710429598ea6d3fcccd2af938f621b2b07
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:20241", "--config", "/etc/cloudflared/config.yml", "run"]
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${CLOUDFLARED_DIR:-/etc/cloudflared}:/etc/cloudflared:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   caddy_data:

@@ -17,6 +17,16 @@
 > sale de las redes de las verticales y de `interna`, cada vertical gana un núcleo y la puerta su propia red. Medido en
 > `f19-ruta-solo-puente.log`. Cambian, en §2 bis, las fronteras, la tabla de objetivos y la decisión 2. Va firmada al
 > pie.
+>
+> **Revisión 2** (2026-12-27): la bitácora sale del perímetro **cifrada**. Cada día, `infra/agentes/respaldo/respalda.sh`
+> la saca en un volcado por vertical **con el rol de esa vertical** (D-6 del PRP-028: sin la llave maestra y sin rol
+> nuevo; la RLS forzada hace que cada rol vea solo lo suyo y la columna `vertical` solo admite las dos, así que los dos
+> volcados son la bitácora entera), la cifra con la llave pública `age` del laboratorio y la sube a R2 (Cloudflare,
+> jurisdicción `us`), con una copia local de 7 días. El ensayo (`restaura.sh`) la carga en un grafo limpio con el mismo
+> rol, así que la RLS y el disparador de solo añadir quedan como en producción, y prueba que una evaluación de cada
+> vertical se **reproduce**. Medido en local el 2026-12-27 (`npm run prueba:respaldo-agentes`, 12/12, cinco sabotajes en
+> rojo). El servidor y su puerta tienen su propia AISIA (`AISIA-servidor-agentes.md`). Cambian el asiento de respaldo y
+> los encargados; la decisión (§5) no: sigue sin autorizarse ninguna pregunta real.
 
 ## Alcance
 
@@ -140,9 +150,11 @@ acepta firmando, se rediseña.
 
 | Activo | Dónde | Qué se respalda | RPO / RTO |
 |---|---|---|---|
-| Bitácora del grafo | volumen `grafo_pg`, esquema `bitacora` | `pg_dump -n bitacora` diario | **desconocidos** hasta cerrar el GATE 3 (restauración probada) |
+| Bitácora del grafo | volumen `grafo_pg`, esquema `bitacora` | un `pg_dump` diario por vertical, con su rol, cifrado con `age` a R2 y 7 días en el VPS (`infra/agentes/respaldo/`; revisión 2) | **desconocidos** hasta el ensayo del GATE 3 en producción (el local del 2026-12-27 es medición de laboratorio) |
 | Conocimiento del grafo | esquema `conocimiento` | nada: se regenera del pin (`migra.py siembra`) | n/a |
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-17
 
 Revisión 1 (cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna`, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-21
+
+Revisión 2 (la bitácora sale cifrada a R2, un volcado por vertical con su rol, con el ensayo de restauración), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-27

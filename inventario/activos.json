@@ -570,6 +570,14 @@
    "cubre": ["infra/cerebro-personal", "docs/CEREBRO-PERSONAL.md"]
   },
   {
+   "id": "TPL-agentes-produccion",
+   "nombre": "Servidor de agentes en produccion (PRP-028): respaldo cifrado de la bitacora del grafo y de los HOME de Hermes con su ensayo de restauracion (GATE 3), y la puerta de Cloudflare (tunel + Access, solo SSH) validada sin conexion",
+   "tipo": "infraestructura", "clase": "INFRA", "estado": "blueprint",
+   "ubicacion": "infra/agentes", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-028-grafo-y-hermes-en-produccion.md"],
+   "cubre": ["infra/agentes"]
+  },
+  {
    "id": "TPL-erp",
    "nombre": "ERP agentico: maestro, reglas, migraciones y modulo act",
    "tipo": "software", "clase": "PRODUCTO", "estado": "beta",

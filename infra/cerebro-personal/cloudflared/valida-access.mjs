@@ -5,7 +5,9 @@
  *
  * Exige, regla por regla:
  *   - cada regla que lleva a un servicio: `originRequest.access.required: true`, `teamName` y al menos un `audTag`;
- *   - servicios solo de 127.0.0.1 (http o https), con hostname explícito y sin comodines;
+ *   - servicios solo de 127.0.0.1 (http, https o ssh), con hostname explícito y sin comodines. El ssh es la vía de
+ *     operación del servidor de agentes (PRP-028, D-2): `cloudflared access ssh` del lado del laboratorio, y Access
+ *     obligatorio igual que en las demás;
  *   - la última regla: `service: http_status:404` y nada más;
  *   - sin `warp-routing.enabled: true`.
  * Lee un subconjunto ESTRICTO de YAML (mapas y listas en bloque, escalares simples o entre comillas, comentarios).
@@ -125,7 +127,10 @@ export function revisa(cfg) {
       return { n: i + 1, nombre, fallos, final: true };
     }
     if (/^http_status:\d{3}$/.test(r.service ?? '')) return { n: i + 1, nombre, fallos };
-    if (!/^https?:\/\/127\.0\.0\.1:\d{1,5}(\/\S*)?$/.test(r.service ?? '')) fallos.push('el servicio no es de 127.0.0.1 (http o https)');
+    const servicio = r.service ?? '';
+    if (!/^https?:\/\/127\.0\.0\.1:\d{1,5}(\/\S*)?$/.test(servicio) && !/^ssh:\/\/127\.0\.0\.1:\d{1,5}$/.test(servicio)) {
+      fallos.push('el servicio no es de 127.0.0.1 (http, https o ssh)');
+    }
     if (typeof r.hostname !== 'string' || !r.hostname || r.hostname.includes('*')) fallos.push('hostname explícito y sin comodines');
     const a = r.originRequest?.access;
     if (!esMapa(a)) fallos.push('sin originRequest.access: la regla no exige Access');

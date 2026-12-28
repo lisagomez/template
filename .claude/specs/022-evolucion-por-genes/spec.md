@@ -1,6 +1,15 @@
 # Spec 022 — Evolución por genes y cápsulas: lo que el cliente enseña se vuelve un activo auditable, no un parche
 
-> **Estado: propuesta, pendiente de aprobación del laboratorio.** Redactada el 2026-12-21 sin entrevista, a pedido del
+> **Estado: construida en el laboratorio (2026-12-27).** Las fases 1 a 5 están en `main` (#477, #479, #482, #488, #496
+> y #503, y `sin_conflicto` v2 por el #493); la fase 6 y el cierre, en la rama `evolucion/f6-hermes`. Se cumplen los
+> cinco criterios de finalización y RF-12, con clientes dummy, datos ficticios y todo en `127.0.0.1`: la evidencia de cada
+> tarea está en `tareas.md`, y lo que la construcción cambió del plan, al final de `plan.md`. El laboratorio firmó el
+> gene `sustituye-metrica@1` y los CDC de `reglas/evolucion.json` (v1 y v2) y de `reglas/evolucion-paquete.json`. No
+> está hecho, ni aprobado: usarla con clientes reales (antes van sus AISIA), aplicar la migración 011 en una base real,
+> que el lienzo aplique las declaraciones del paquete y exponer cualquier pieza fuera de `127.0.0.1`. Las tres dudas
+> declaradas siguen abiertas; ninguna bloquea mientras todo corra en `127.0.0.1`.
+>
+> Antes decía **«Estado: propuesta, pendiente de aprobación del laboratorio»**. Redactada el 2026-12-21 sin entrevista, a pedido del
 > laboratorio («aplica»), a partir de la revisión de `EvoMap/evolver` (v1.94, rama `main`) frente a la hoja de ruta
 > rumbo a ARIA. Se adoptan **las ideas, no el código ni la red**: 57 de sus 202 archivos `.js` están ofuscados (el
 > selector, `solidify`, `policyCheck`, `mutation` y `evolve.js`), la licencia es GPL-3.0 rumbo a «source-available», y
@@ -37,6 +46,11 @@
 > **2026-12-27, fase 4 en `main` (#496) y fase 5 en construcción** (rama `evolucion/f5-regla-de-tres`): la migración 011
 > de la plataforma, el departamento `evolucion-paquete` y su juego de reglas (CDC). Sin gasto de modelo. Lo que cambió
 > del plan está al final de `plan.md`. Esta spec no cambia de texto.
+>
+> **2026-12-27, fase 5 en `main` (#503, CDC de `reglas/evolucion-paquete.json` firmado) y fase 6 y cierre en
+> construcción** (rama `evolucion/f6-hermes`): la puerta A2A por la que una vertical de Hermes propone cápsulas, con las
+> mismas reglas que la corrección de una persona. Sin gasto de modelo ni reglas nuevas. Lo que cambió del plan está al
+> final de `plan.md`. Fuera de la cabecera y de una nota en «Criterios de finalización», esta spec no cambia de texto.
 
 ## Contexto y objetivo
 
@@ -168,6 +182,16 @@ Agregados el 2026-12-26 (decisiones del laboratorio y lo que salió del análisi
 - RF-11 probado: el mismo código de razón repetido escala a una persona.
 - (Agregado el 2026-12-26) Tras activar la cápsula, la misma instrucción en golfo_norte sale bien a la primera, sin otra
   corrección (H1), y revertirla devuelve la conducta anterior.
+
+> **2026-12-27: los cinco se cumplen en el laboratorio.** Las pruebas de cada uno:
+> - el verificador corre dentro de `validate`, en `prueba:tools`;
+> - la corrección que pasa y la que no: `evolucion-trio.ts` y `evolucion-activa.ts` (fases 2 y 3);
+> - los tres clientes: `tools/plataforma/pruebas/evolucion-regla-de-tres.ts` (fase 5);
+> - RF-11: `evolucion-estrategia.ts` (fase 4);
+> - H1 y revertir: `evolucion-activa.ts`, con un modelo doble (fase 3).
+>
+> Fuera de la lista, RF-12 también se cumple, en `evolucion-hermes.ts` (fase 6). Todo eso vale con clientes dummy;
+> nada de esto se probó con un cliente real.
 
 ## Dudas abiertas
 
