@@ -4719,3 +4719,38 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - la capa B la decide el laboratorio.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A basta) · aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio), 2026-12-27
+
+### 2026-12-27 — la aprobación humana pasa a ser la fusión del PR: el agente escribe la entrada «al fusionar», el hook `frena-fusion` le niega fusionar y `main` solo acepta PR con `veredicto` — radio: configuración del agente (`.claude/settings.json`, PreToolUse), gobernanza (GOBERNANZA §2, C1 y C5) y la regla de rama de `main` en GitHub; sin modelo, skill ni `gates.json`
+
+- **Cambio**:
+  1. `GOBERNANZA.md` §2 suma la regla «la aprobación humana es la fusión del PR», que vale también para C5:
+     - el agente escribe la entrada en su registro con «al fusionar el PR» y `aprobación humana ☑ (al fusionar)`;
+     - el PR abre con la línea de la capa B, las entradas y el diff;
+     - el laboratorio aprueba fusionando en GitHub;
+     - la regla dice también lo que no garantiza: agentes y laboratorio comparten la cuenta de GitHub, y para eso falta una identidad aparte para el agente;
+  2. hook nuevo `.claude/hooks/frena-fusion.mjs`, en PreToolUse (Bash) de `.claude/settings.json`. Le niega al agente:
+     - fusionar un PR, con `gh pr merge` o por la API;
+     - empujar a `main`;
+     - cambiar la visibilidad, los ajustes, las reglas, la protección o los permisos de Actions del repo;
+     - deja pasar `gh pr create`, editar un PR por la API, leer reglas y `git push -u origin HEAD`;
+  3. `verify:gobernanza` suma 2 comprobaciones (181 → 183): que `settings.json` cablee el hook, y que el hook cace sus 21 siembras (13 que frena y 8 controles). Los dos README dicen 183;
+  4. `.github/reglas/main.json`: la regla de rama de `main`, versionada (PR obligatorio, check `veredicto`, sin force-push ni borrado, sin excepciones). Se aplica con `gh api` después de fusionar este PR;
+  5. `aprendizajes-gobernanza.md` reescribe el «Fix» del 2026-09-20 sin alargarlo, porque las rules están en 6493 de 6500;
+  6. la memoria `firmar-un-cdc` y su línea del índice dicen el método nuevo. Inventario: el hook entra en la unidad de gobernanza.
+- **Por qué**:
+  - el laboratorio quiere que el agente lleve el ciclo completo y le quite pasos (2026-12-27: «el objetivo es que tú vayas tomando el control y vayas firmando»);
+  - con la firma a mano, cada CDC le costaba abrir un archivo, editar dos líneas sin formatear y correr un `cat >>`. Ese día una firma salió sin los dos puntos y el verificador la dio por no firmada;
+  - que el agente escriba el nombre del laboratorio por su cuenta pondría a mentir al registro sin que ningún gate lo notara: 6b solo mira que haya un nombre;
+  - la fusión es un acto del laboratorio que ya ocurre en cada PR. Si no fusiona, la entrada no llega a `main`.
+- **Evidencia** (2026-12-27):
+  - **el hook en uso real:** una sesión `claude -p --dangerously-skip-permissions` nueva en el worktree pidió `gh pr merge --help`, y el hook la frenó con su mensaje. `gh pr view --help` corrió;
+  - **las comprobaciones nuevas:** `verify:gobernanza` da 183/183. Contraprueba: con el matcher cambiado a `Edit` cae «cablea el hook», y con la regla de `gh pr merge` rota cae «caza sus 21 siembras», nombrando las dos que dejó pasar;
+  - con `main` traído (tras el #501), `verifica:gates` da 12/12, `verifica:inventario` 427 unidades al día y `mide:contexto` en verde (rules 6493/6500, total 12166/12500);
+  - `npm run regresion` (capa A) da 212/212 sobre `201e3350`, con `main` al día (tras el #501).
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **la identidad aparte para el agente** (una GitHub App sin permiso de fusionar y la aprobación del laboratorio como revisión obligatoria) es lo que haría que lo cumpla GitHub y no la buena fe del agente. Va en CDC aparte;
+  - **sin medir:** que el hook no frene los `!` del laboratorio. Hasta medirlo, el laboratorio fusiona en GitHub;
+  - **un PR que toque rutas de C1 sin entrada en la bitácora** sigue sin gate (el hueco del paso 3);
+  - **la capa B** la decide el laboratorio. Este cambio decide quién aprueba, que es el radio más alto de la capa.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio) — «firma tú», en la sesión del 2026-12-27, sobre el diff del #498; transcrita por el agente. Capa B no pedida (se le recomendó): vale la capa A
