@@ -132,4 +132,16 @@ PR #489; RF-157 en el #492.
 borrado, `conPlazos` (toda lectura del vendedor) y `barre` en `vendedor.tic()`; texto a 30 días, ficha a 6 meses
 desde `ultimoMensajeEn`. Ficha con preferencias de una lista cerrada por cliente (`registraVocabulario`, filtrada
 contra datos sensibles). El olvido se cumple al momento y avisa al cliente. Aviso de asistente al empezar cada
-conversación. Paquete: 132 de 132. Sigue la fase 5, revisar y corregir (TAR-40).
+conversación. Paquete: 132 de 132. PR #495.
+
+**2026-12-27, fase 5 (TAR-40), rama `ventas-whatsapp/agencia-fase5` apilada sobre la 4:** `agencia/revision.ts` con
+`Personal` inyectado y una sola entrada (`entra`) que lee siempre asignación y cliente: lo ajeno responde «no existe»
+igual que lo inexistente. Cada acceso va a la cadena (`ACCESO_AGENCIA`); sin cadena no se abre. Marcas con motivo de
+lista, sin nota. `agencia/versiones.ts`: versión inmutable con huella; el encendido guarda la v1 y cada mensaje, caso y
+conversación lleva su versión; la corrección crea una candidata. Paquete: 139 de 139. PR #499.
+
+**2026-12-27, fase 6 (TAR-41), rama `ventas-whatsapp/agencia-fase6` apilada sobre la 5:** `agencia/casos.ts` (casos
+como datos y su corrida en un circuito propio, sin envíos), `cambios.ts` (el tipo del diff), `aprobacion.ts` (las tres
+vías, vuelta atrás, freno, catálogo del cliente), `laboratorio.ts` y `desidentifica.ts` (casos de una conversación,
+confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera del afinado). Encender escribe la
+versión en el cliente y sus productos. Paquete: 162 de 162, 29 contrapruebas. Sigue la fase 7 (TAR-42).

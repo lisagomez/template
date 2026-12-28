@@ -136,13 +136,37 @@
 
 ## Fase 5 — La regla de tres (criterio 3 de la spec)
 
-- [ ] **TAR-19 · Migración 011 de la plataforma**: `capsula_verificada` y la función de solo conteos (RF-18). Hecho
+- [x] **TAR-19 · Migración 011 de la plataforma**: `capsula_verificada` y la función de solo conteos (RF-18). Hecho
       cuando: en el PGlite del laboratorio la función da el número de clientes y nada más, un cliente de baja no cuenta y
-      una evidencia caducada tampoco.
-- [ ] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
+      una evidencia caducada tampoco. → `tools/plataforma/pruebas/capsulas-verificadas.ts` en verde el 2026-12-27, con
+      los cinco tenants sintéticos:
+      - cuenta clientes distintos por su última marca: revertir la saca y volver a verificar la regresa;
+      - como superficie de un tenant, la función da una fila con una columna y el grafo enseña solo sus marcas;
+      - un tenant de baja no cuenta desde su fecha, y una baja programada cuenta hasta ella;
+      - una evidencia caducada no cuenta, y la que caduca mañana todavía sí;
+      - las marcas entran a la cadena del grafo, y una clave con texto, un tenant inexistente o uno de baja se rechazan.
+
+      Contrapruebas sobre la migración: quitar la baja, quitar la caducidad o contar todas las marcas en vez de la
+      última ponen la suite en rojo.
+- [x] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
       misma clave producen un gene propuesto con tres evidencias anonimizadas en la capa; con una capa que no anonimiza,
-      no hay propuesta.
-- [ ] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora.
+      no hay propuesta. → `tools/plataforma/pruebas/evolucion-regla-de-tres.ts` en verde el 2026-12-27, de punta a punta
+      (vive en la plataforma, que ya depende del Estudio: del otro lado quedaban en ciclo). Tres clientes dummy
+      activan la cápsula por el trío de la evolución, y cada activación avisa al conteo real de la plataforma en PGlite.
+      El Supervisor de `evolucion-paquete` aprueba la propuesta en sus 6 gates. La propuesta trae:
+      - tres seudónimos distintos;
+      - ni el nombre que dijo una persona ni quiénes son los clientes;
+      - una aplicación por término (con «ventas» y «lo vendido», dos).
+
+      Si una capa no anonimiza, no hay propuesta («RF-8 y C4»). Con dos clientes, o con un tercero que revirtió, no se
+      cumple. Sin la aprobación vigente, la propuesta no entra a `genes/paquete/`, y un byte cambiado la revoca. La
+      instrucción de la persona no viaja en la evidencia: minimizar (ver `plan.md`). El seudónimo lleva la sal secreta de
+      la capa, y a `genes/paquete/` entra la declaración sin las evidencias. Contrapruebas sobre el `dist`: 24 cerrojos
+      quitados, uno por uno, y cada uno pone la suite en rojo.
+- [x] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora. → El laboratorio la
+      firmó el 2026-12-27, con capa A. Marcó la casilla y escribió la firma en la propuesta con sus propios comandos, y la
+      anexó a la bitácora; la entrada anexada es idéntica a la firmada (`cmp`), y la bitácora queda con 89 de 89 entradas
+      firmadas. El borrador queda en `docs/goals/evolucion-paquete-reglas-cdc.md`.
 
 ## Fase 6 — Hermes
 

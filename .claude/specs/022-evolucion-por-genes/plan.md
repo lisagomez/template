@@ -365,3 +365,53 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
   - la recurrencia y la corrección sin gene en el lienzo no se recorrieron: piden llamadas al modelo, y la fase no
     tuvo gasto autorizado.
 
+
+## Lo que cambió al construir la fase 5 (2026-12-27)
+
+Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o precisó, y por qué.
+
+- **El conteo va en el grafo de soluciones que ya existe**, sin tabla nueva. Cada capa avisa con un nodo
+  `capsula_verificada` (cliente, clave, ok y caducidad), de solo agregar y en la misma cadena. La función
+  `t25_priv.clientes_con_capsula` cuenta la última marca de cada tenant, sin los de baja ni las evidencias caducadas, y
+  devuelve un número. Revertir avisa con `ok: false`, y vale la última marca.
+- **Quién avisa: el activador.** `activa` y `revierte` llaman a un `avisa` inyectado con el cliente, la clave y si vale.
+  Si el aviso falla, la activación ya quedó en el libro y el resultado lo dice.
+- **La evidencia NO lleva la instrucción de la persona.** El plan decía «evidencias anonimizadas», y la primera versión
+  llevaba la instrucción de la vuelta corregida pasada por `anonimiza`. Al medirlo, `anonimiza` (afinado para tickets
+  de SAP) deja pasar datos sensibles: «ventas del paciente con diagnóstico de diabetes» sale como `entra`.
+  - La instrucción es texto libre de un tercero, y el laboratorio no la necesita para juzgar una sustitución de
+    métrica.
+  - La evidencia queda en:
+    - un seudónimo por clave, hecho con una sal secreta que solo tiene la capa, así que distingue clientes sin decir
+      quiénes son, y quien tenga la lista de clientes no lo puede recalcular;
+    - la clave, el gene, la razón y la entidad;
+    - los parámetros, con los términos pasados por el anonimizador de la capa;
+    - las métricas de antes y después;
+    - desde cuándo está activa.
+  - Sin anonimizador, sin sal (o con una de menos de 16 caracteres), o con un término en cuarentena, la capa no da nada
+    y ese cliente no cuenta.
+- **Qué es el «gene propuesto»**: una declaración del paquete, el gene con sus parámetros fijos (el `GenePaquete` de la
+  fase 3), con una aplicación por juego de parámetros distinto. El término es vocabulario de cada cliente y la clave no
+  lo lleva (RF-19). Si dos clientes dicen «ventas» y otro «lo vendido», salen dos aplicaciones.
+- **El departamento** cuenta primero en el conteo central y después les pide la evidencia a las capas que el laboratorio
+  conoce: el conteo solo da un número, así que no dice cuáles. Una evidencia por seudónimo; una capa caída, o una
+  evidencia de otra clave, no cuentan.
+- **El Supervisor** tiene seis reglas (`reglas/evolucion-paquete.json`): `esquema`, `solo_lo_suyo`, `sin_codigo`,
+  `sin_datos_personales`, `tres_clientes` y `benchmark_paquete`. Son infirmables las tres de siempre. `esquema` vuelve a
+  pedirles la evidencia a las capas y exige que la propuesta sea la que arman ahora, y `tres_clientes` vuelve a leer el
+  conteo central.
+- **Aprobar no es aplicar.** `guardaAprobada` sigue a `copiaAprobada`: con la aprobación vigente, escribe la declaración
+  en `genes/paquete/` sin firma, para que entre por PR, con la huella del Supervisor como `sha256:`. Lleva cuántos
+  clientes la verificaron, pero no sus evidencias, que se quedan en el workspace del trío para la revisión del
+  laboratorio: al repo no entra nada de un cliente. Lo que falta:
+  - `cargaGenes` no lee esa carpeta;
+  - el lienzo todavía no aplica declaraciones del paquete;
+  - la firma de cada declaración, y quién la escribe, quedan para cuando haya una.
+- **La prueba de punta a punta vive en la plataforma** (`tools/plataforma/pruebas/evolucion-regla-de-tres.ts`). Usa el
+  conteo real en PGlite, no un doble. La primera versión vivía en el Estudio e importaba el `dist` de la plataforma, pero
+  la plataforma ya depende del `dist` del Estudio (sus contratos y el alta del laboratorio). `prepara-gate` rechazó el
+  ciclo en el `validate`.
+- **Lo medido:**
+  - las 6 pruebas de la regla de tres y las 2 del conteo, en verde, las dos suites en la plataforma;
+  - contrapruebas: 24 cerrojos del `dist` del Estudio y 3 de la migración, cada uno en rojo;
+  - sin gasto de modelo.

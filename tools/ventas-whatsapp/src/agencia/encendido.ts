@@ -11,6 +11,7 @@ import type { Bsp } from '../bsp/alta.js';
 import type { Constancia, FranjaAtencion, Inquilino } from '../modelo.js';
 import { validaHorario } from './horario.js';
 import { validaVocabulario } from './ficha.js';
+import { creaVersion, fotoDe } from './versiones.js';
 import type { Vigilancia } from './vigilancia.js';
 
 /** El giro que el cliente declara al pedir su alta. Lista cerrada: un texto libre («clínica») esquivaría RF-99. */
@@ -115,7 +116,10 @@ export function creaAgencia(o: OpcionesAgencia) {
         await o.almacen.guardaInquilino({ ...i, estado: 'pausado', motivoPausa: `sin encender: ${faltan.map((f) => f.motivo).join('; ')}` });
         return { ok: false, faltan };
       }
-      const agencia = { ...i.agencia, encendido: { por, en: o.reloj() } };
+      // RF-117: el primer encendido guarda la versión 1 del bot, la foto de lo que sabe hoy del negocio.
+      const datos = o.almacen.de(clienteId);
+      const version = i.agencia.version ?? (await creaVersion(datos, await fotoDe(i, datos), por, o.reloj())).id;
+      const agencia = { ...i.agencia, version, encendido: { por, en: o.reloj() } };
       delete agencia.pausa;
       const encendido: Inquilino = { ...i, estado: 'activo', agencia };
       delete encendido.motivoPausa;

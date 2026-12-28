@@ -94,6 +94,7 @@ const MENSAJE_TRASPASO: Record<MotivoTraspaso, (dueno: string) => string> = {
   inquilino_sin_presupuesto: (d) => `Te comunico con ${d} para seguir atendiéndote. Te responde por aquí.`,
   solicitud: (d) => `Claro, te comunico con ${d}. Te responde por aquí en cuanto pueda.`,
   modelo_no_disponible: (d) => `Te comunico con ${d} para seguir atendiéndote. Te responde por aquí.`,
+  tema_frenado: (d) => `De eso te atiende ${d} directamente. Te responde por aquí.`,
 };
 
 const botonesMenu = (i: Inquilino): Array<{ id: string; titulo: string }> => i.giro === 'restaurante'
@@ -175,6 +176,12 @@ class Sesion {
     const abre = h && !dentroDeHorario(this.i.zonaHoraria, h, this.ahora) ? cuandoAbre(this.i.zonaHoraria, h, this.ahora) : null;
     this.salientes.push({ tipo: 'texto', texto: `${MENSAJE_TRASPASO[motivo](this.i.dueno.nombre)}${abre ? ` Ahora estamos fuera de horario: te contestan ${abre}.` : ''}` });
     this.bitacora.push({ tipo: 'traspaso', detalle: `${motivo}: ${detalle}` });
+  }
+
+  /** RF-156: el tema frenado que menciona el texto, si menciona alguno. */
+  private frenado(texto: string): string | undefined {
+    const t = pliega(texto);
+    return (this.i.agencia?.temasFrenados ?? []).find((tema) => t.includes(pliega(tema)));
   }
 
   private menu(cuerpo: string): void {
@@ -265,6 +272,8 @@ class Sesion {
     }
     if (id.startsWith('faq:')) {
       const f = this.i.faqs.find((x) => `faq:${x.id}` === id);
+      const tema = f && this.frenado(`${f.pregunta} ${f.respuesta}`);
+      if (tema) { await this.traspasa('tema_frenado', `tema frenado: ${tema}`); return; }
       if (f) { this.salientes.push({ tipo: 'texto', texto: f.respuesta }); return; }
     }
     await this.textoLibre(titulo);
@@ -288,6 +297,9 @@ class Sesion {
     const pol = this.i.politicas;
     if (esQueja(texto)) { await this.traspasa('queja', texto.slice(0, 140)); return; }
     if (pideHumano(texto)) { await this.traspasa('solicitud', texto.slice(0, 140)); return; }
+    // RF-156: un tema frenado pasa al cliente antes que nada más, sin modelo. El detalle es el tema, no lo que escribió.
+    const tema = this.frenado(texto);
+    if (tema) { await this.traspasa('tema_frenado', `tema frenado: ${tema}`); return; }
     if (this.conv.turnos >= pol.maxTurnosConversacion || this.conv.tokens >= pol.maxTokensConversacion) { await this.traspasa('presupuesto', `turnos ${this.conv.turnos}, tokens ${this.conv.tokens}`); return; }
     const v = revisaEntrada(texto, pol.temasRestringidos);
     if (v.tipo !== 'permitido') {

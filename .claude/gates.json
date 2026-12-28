@@ -19,7 +19,7 @@
     },
     "predeploy": {
       "descripcion": "Lo que corre EN EL SERVIDOR antes de desplegar. Subconjunto estricto de validate: sin build ni pruebas de feature (el build lo hace la imagen), con las auditorias y la gobernanza completas. El gate vive DENTRO de la ruta de deploy a proposito: sacarlo de ahi fue el hueco del 2026-08-23.",
-      "siempre": ["verifica:privado", "configura:deploy"],
+      "siempre": ["configura:deploy"],
       "atajo": "sello"
     },
     "cdc": {
@@ -497,10 +497,12 @@
       "comando": "node scripts/verifica-privado.mjs",
       "guarda": "la visibilidad del repo (PRP-004): el monorepo lleva el ERP y lo defendible no puede vivir en un repo publico. Pregunta a la API de GitHub SIN token, que es lo que ve un extrano",
       "evidencia": "codigo de respuesta de la API para `origin`; exit 1 si el repo responde 200 sin credenciales",
-      "perfiles": ["predeploy"],
-      "activo": true,
+      "perfiles": [],
+      "activo": false,
       "timeout_s": 120,
-      "_nota": "Fuera de `validate` a proposito: necesita red. Corre SIEMPRE en predeploy, incluso con sello vigente, porque la visibilidad del repo puede cambiar sin que cambie el arbol."
+      "motivo": "El laboratorio decidio el 2026-12-27 que el repo siga publico y acepto, firmado, que `erp/` y lo defendible queden a la vista (REGISTRO-RIESGO, entrada del 2026-12-27). Con el repo publico este gate da rojo siempre: activo, frenaria todo deploy por una decision ya tomada. El hook pre-push sigue llamando a este mismo script y frena lo que toque `erp/`: lo publicado ya no se recupera, pero lo nuevo del ERP no se suma sin decidirlo.",
+      "falta": "Volver a hacer privado el repo, o sacar `erp/` y lo defendible a un repo privado; entonces vuelve a `predeploy` con `activo: true`. Mientras tanto la visibilidad la dice `gh repo view`, no un gate.",
+      "_nota": "Activo, va en predeploy y no en `validate` a proposito: necesita red. Ahi corre SIEMPRE, incluso con sello vigente, porque la visibilidad del repo puede cambiar sin que cambie el arbol."
     },
     {
       "nombre": "configura:deploy",

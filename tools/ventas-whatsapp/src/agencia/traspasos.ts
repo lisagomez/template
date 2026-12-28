@@ -23,6 +23,7 @@ const MOTIVO: Record<MotivoTraspaso, string> = {
   inquilino_sin_presupuesto: 'se agotó el presupuesto de IA del mes',
   solicitud: 'pidió hablar con una persona',
   modelo_no_disponible: 'el asistente no pudo responder',
+  tema_frenado: 'preguntó por un tema que frenaste en el asistente',
 };
 
 /** La referencia al contacto en un aviso fuera del chat: el nombre y los 4 últimos dígitos, nada más. */

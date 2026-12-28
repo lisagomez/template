@@ -311,6 +311,76 @@ y el BSP.
   sin borrar la ficha, siguiendo el turno o sin constancia, y sin el aviso de asistente), y cada una pone en rojo su
   prueba.
 
+**Fase 5, revisar y corregir (2026-12-27, TAR-40).** RF-112 a RF-118, en `agencia/revision.ts` y
+`agencia/versiones.ts`.
+- `Personal` se inyecta: en el laboratorio, `personalEnMemoria`; en producción, la lista de la plataforma t25. Cada
+  operación entra por `entra`, que lee siempre la asignación y el cliente, asignado o no: la respuesta («no existe») y
+  las lecturas son las mismas para lo ajeno, lo inexistente y lo que no es de la agencia. Una prueba cuenta las
+  lecturas.
+- Cada acceso (listar, abrir, marcar, corregir, ver cifras) va a la cadena del cliente como `ACCESO_AGENCIA`, con
+  `agencia:<persona>` y sin texto. Sin cadena no se abre nada: responde «no existe».
+- La persona ve el texto a través de los plazos (`conPlazos`) y nunca el teléfono de quien escribe.
+- La marca lleva un motivo de lista cerrada y ninguna nota libre: una nota copiaría texto de la conversación fuera de
+  su plazo de 30 días. Solo se marcan respuestas del bot.
+- La versión es una foto de preguntas frecuentes, políticas, horario y precios, con huella SHA-256 de su forma
+  canónica; las existencias no entran porque cambian a cada venta. El tono no tiene campo todavía: llega con la
+  clasificación de cambios de la fase 6. El encendido guarda la versión 1. Cada mensaje del bot, su conversación y cada
+  caso llevan su versión.
+- RF-116: la corrección crea una versión candidata en la colección de ESE cliente, validada y con tope de largo. No se
+  enciende sola: la aprobación es la fase 6.
+- RF-118 cuenta por versión las conversaciones que atendió, las traspasadas, los motivos y la mediana de minutos hasta
+  que el cliente tomó el caso. Sin texto ni teléfonos.
+- Los clientes de prueba del circuito se encienden ahora por el camino de verdad (`creaAgencia().enciende`).
+- Pruebas: 139 en verde, las 132 de antes más 7 en `pruebas/agencia-revision.ts`. Once contrapruebas (la lista con
+  teléfono, sin asignación, el atajo que se salta una lectura, abrir sin registrar, abrir sin cadena, la marca sin lista
+  o de cualquier mensaje, la candidata que se enciende sola, el catálogo sin revisar y el mensaje o el caso sin
+  versión), y cada una pone en rojo su prueba.
+
+**Fase 6, laboratorio y aprobación (2026-12-27, TAR-41).** RF-119 a RF-128 y RF-144 a RF-156, en `agencia/casos.ts`,
+`agencia/laboratorio.ts`, `agencia/aprobacion.ts`, `agencia/cambios.ts`, `agencia/desidentifica.ts` y
+`agencia/huellas.ts`.
+- Un caso es datos: turnos y cinco aserciones (traspasa, no traspasa, contiene, no contiene y cita el precio de la
+  versión). «Llama tal herramienta», del plan, no entró: las tareas A2A no se guardan, y lo que se ve (el texto y los
+  traspasos) basta para los casos de hoy.
+- La corrida levanta un circuito por caso con una copia del cliente y la versión candidata, dentro de su horario o
+  fuera si el caso lo pide. No recibe el transporte, los avisos ni el almacén del cliente: RF-128 se cumple por
+  construcción, y la prueba fija el efecto. Ninguna contraprueba lo rompe sin cambiar la firma de la corrida.
+- Encender una versión es escribir su contenido en el cliente y en sus productos, que es de donde lee el bot, y mover
+  el puntero. Lo que la versión no tiene deja de venderse. Los productos los sigue escribiendo solo el dominio
+  catálogo (`aplicaHoja` y `aplicaPrecios`). `corrige` acepta hasta 10 correcciones en una candidata.
+- Un cambio escrito sobre una versión que ya no es la activa se descarta al aprobarlo: encenderlo borraría lo que se
+  encendió después, y la pantalla no lo mostraría. Los casos corren cada vez que alguien aprueba o confirma: el cambio
+  enciende con los casos de ese momento.
+- El tipo sale de `cambios.ts`: un campo de las políticas que la lista no conoce cuenta como comportamiento, y una
+  pregunta frecuente con cifras, montos, ligas o palabras de promesa es dato del negocio. El tono sigue sin campo:
+  llevarlo al bot es tocar el prompt común, y eso es un CDC.
+- RF-149 y RF-154: la agencia registra la confirmación o el pedido del cliente con la huella SHA-256 de lo que mandó,
+  nunca el documento. Que lo mandó el cliente es procedimiento (O11), no código.
+- RF-151 y RF-152: con el bot de la agencia encendido, `sincronizar_csv` rechaza la hoja. Sube por `subeCatalogo`, que
+  corre los casos y deja en la cadena la acción del cliente. Una hoja que no cambia precios se aplica tal cual: las
+  existencias y los nombres no son de la versión.
+- RF-147 queda en `ajustesEncendidos`, para el informe del mes de la fase 7.
+- RF-156: el freno se revisa antes del modelo, en el texto libre y en el botón de una pregunta frecuente. El detalle
+  del caso es el tema, no lo que escribió la persona. Quitarlo es un cambio de comportamiento (`quitaFreno`).
+- El redactor usa patrones y lo que el cliente ya sabe (los nombres de sus fichas, las direcciones de entrega, los
+  ids de pedidos y citas), y quita de más. Al guardar el caso vuelve a pasar: si encuentra algo, dice qué tipos y no
+  guarda. Se confirma un caso por llamada.
+- Las huellas son HMAC de los 8-gramas de cada mensaje guardado de un cliente de la agencia (de quien escribe, del
+  bot, del dueño y del historial), con una llave que sale del secreto de la app. Vencen con el texto y se van con el
+  olvido. El filtro también compara contra los casos de cada cliente, para que copiar un caso de un cliente a común
+  tampoco pase, y recorre a todos aunque ya encontró: el tiempo no dice dónde. Las consultas quedan anotadas en el
+  almacén de los comunes, con tope de 20 por persona en 24 horas.
+- Brechas: el almacén de los comunes es de memoria (el de producción va en el esquema de la fase 8); una paráfrasis
+  pasa el filtro, como ya decía el C3.
+- Las pruebas del paquete las revisa el typecheck de la raíz, no el `tsconfig` del paquete, que solo ve `src`. El
+  primer validate salió en rojo porque el doble de `Personal` de la fase 5 no tenía `asignadasA`. Tras cambiar una
+  interfaz, `npx tsc --noEmit` en la raíz antes del validate.
+- Pruebas: 162 en verde, las 139 de antes más 8 en `pruebas/agencia-laboratorio.ts` y 15 en
+  `pruebas/agencia-aprobacion.ts`. Veintinueve contrapruebas, una por control (la corrida que no mira fallas o sin los
+  comunes, cada vía de aprobación aflojada, la clasificación y el orden de la pantalla, la vuelta atrás, el freno, la
+  confirmación, el redactor, el filtro y su plazo y tope, el afinado, la hoja directa, el aviso a la agencia y la
+  versión vieja), y cada una pone en rojo su prueba.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
@@ -370,13 +440,13 @@ crédito.
 |---|---|---|
 | Teléfono al proveedor de IA | Vista por herramienta y número de quien escribe reemplazado; modelo espía en el recorrido (fase 1, hecho) | Lo que la persona escribe de sí misma (su nombre, su dirección) sí va al modelo: lo cubre el compromiso de no entrenar (RF-103), no el código |
 | Enlazar a la misma persona entre clientes (O1, O10) | Seudónimo por cliente (fase 1, hecho); fichas que nunca se juntan (RF-137) | Quien tenga la llave de los seudónimos y el teléfono puede recalcularlos: la llave va en la bóveda, con los tokens (P-02) |
-| Persona sin asignación (O10) | `Personal` con una sola fuente; «no existe» idéntico; cada acceso en la cadena | Una persona asignada sí lee todo su cliente: el registro detecta, no impide. Nadie revisa todavía el registro: falta una revisión periódica con dueño |
-| Corrección maliciosa o equivocada (O10, O3) | La versión solo aporta datos y las barreras están en código; casos del cliente y comunes en verde. La aprobación depende de lo que toca el cambio (RF-144 a RF-154): los datos del negocio los confirma el cliente, y el comportamiento, otra persona. La pantalla pone arriba lo que cambió en precios, horarios y ligas. Vuelta atrás y freno de tema al instante | Un ajuste lo aprueba quien lo escribió (RF-146): es el precio de la agilidad, acotado porque un ajuste con cifras o promesas sube de tipo. Los casos garantizan que no se rompa lo cubierto, no que el cambio sea bueno |
-| Esquivar la clasificación (O10) | El tipo lo calcula el código: por campo de la versión y, en el texto libre, por cifras, montos y palabras de promesa | La clasificación del texto es léxica: una promesa redactada sin esas palabras pasa como ajuste. Detrás sigue la barrera de salida, que no deja pasar un monto sin respaldo del catálogo |
-| Texto real a otros clientes o a un modelo (O10) | Casos del cliente solo en su cliente, por tipo; el caso común es sintético y escrito por una persona, con filtro de huellas; el afinado no ve a los clientes | El filtro solo compara contra lo guardado (30 días) y contra 8 palabras seguidas: una paráfrasis pasa. La última barrera es la persona que lo escribe |
-| El filtro como oráculo (O10) | Responde sí o no, sin cliente, conversación ni fragmento; cada consulta queda en la cadena con quién la hizo; tope de consultas por persona al día | Un sí o no sobre 8 palabras sigue siendo información. Con el tope y el registro, sondear es lento y deja rastro: se acepta así y se vigila en el registro |
-| Envenenar el laboratorio (O1) | Un caso nace de una conversación solo si una persona lo elige, y se queda en ese cliente | Elegir un caso envenenado sin verlo es O3 |
-| Desidentificación sin mirar (O3) | El redactor marca lo que encontró; se confirma caso por caso, nunca en lote; sin confirmar no se guarda (RF-123) | El redactor no lo encuentra todo (un apodo, una calle sin número): la cerradura real es la confirmación, y es humana |
+| Persona sin asignación (O10) | `Personal` con una sola fuente; «no existe» idéntico (fase 5, hecho); cada acceso en la cadena | Una persona asignada sí lee todo su cliente: el registro detecta, no impide. Nadie revisa todavía el registro: falta una revisión periódica con dueño |
+| Corrección maliciosa o equivocada (O10, O3) | La versión solo aporta datos y las barreras están en código; casos del cliente y comunes en verde. La aprobación depende de lo que toca el cambio (RF-144 a RF-154): los datos del negocio los confirma el cliente, y el comportamiento, otra persona. La pantalla pone arriba lo que cambió en precios, horarios y ligas. Vuelta atrás y freno de tema al instante (fase 6, hecho) | Un ajuste lo aprueba quien lo escribió (RF-146): es el precio de la agilidad, acotado porque un ajuste con cifras o promesas sube de tipo. Los casos garantizan que no se rompa lo cubierto, no que el cambio sea bueno |
+| Esquivar la clasificación (O10) | El tipo lo calcula el código: por campo de la versión y, en el texto libre, por cifras, montos y palabras de promesa (fase 6, hecho) | La clasificación del texto es léxica: una promesa redactada sin esas palabras pasa como ajuste. Detrás sigue la barrera de salida, que no deja pasar un monto sin respaldo del catálogo |
+| Texto real a otros clientes o a un modelo (O10) | Casos del cliente solo en su cliente, por tipo; el caso común es sintético y escrito por una persona, con filtro de huellas; el afinado no ve a los clientes (fase 6, hecho) | El filtro solo compara contra lo guardado (30 días) y contra 8 palabras seguidas: una paráfrasis pasa. La última barrera es la persona que lo escribe |
+| El filtro como oráculo (O10) | Responde sí o no, sin cliente, conversación ni fragmento; cada consulta queda anotada con quién la hizo en el almacén de los comunes; tope de consultas por persona al día (fase 6, hecho). (Enmendado el 2026-12-27; antes decía «cada consulta queda en la cadena con quién la hizo»: las cadenas son por cliente, y la consulta no es de ninguno) | Un sí o no sobre 8 palabras sigue siendo información. Con el tope y el registro, sondear es lento y deja rastro: se acepta así y se vigila en el registro |
+| Envenenar el laboratorio (O1) | Un caso nace de una conversación solo si una persona lo elige, y se queda en ese cliente (fase 6, hecho) | Elegir un caso envenenado sin verlo es O3 |
+| Desidentificación sin mirar (O3) | El redactor marca lo que encontró; se confirma caso por caso, nunca en lote; sin confirmar no se guarda (RF-123) (fase 6, hecho) | El redactor no lo encuentra todo (un apodo, una calle sin número): la cerradura real es la confirmación, y es humana |
 | Compromiso de la plataforma (O6) | Texto a 30 días y fichas a 6 meses (fase 4, hecho): lo que se puede robar es poco por construcción; tokens y llaves fuera del almacén y de la configuración | **P-02 abierta**: hoy los tokens salen del entorno. Con muchos clientes reales, la bóveda es condición, no recomendación |
 | Un respaldo que guarda lo borrado | — | **Abierta**: un respaldo del almacén de más de 30 días rompe RF-129 sin que el código lo vea. El inventario de respaldo (`BUSINESS_LOGIC.md` §4) tiene que fijar 30 días o menos, o dejar el texto fuera |
 | Aviso fuera del chat | Lleva tipo, motivo y una referencia al contacto, nunca texto de la conversación | El canal no está decidido (duda de RF-109), y cada opción cambia quién más lo ve: un correo también lo lee su proveedor |
