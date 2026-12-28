@@ -48,3 +48,5 @@ export * from './agencia/horario.js';
 export * from './agencia/traspasos.js';
 export * from './agencia/guardado.js';
 export * from './agencia/ficha.js';
+export * from './agencia/versiones.js';
+export * from './agencia/revision.js';

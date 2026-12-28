@@ -45,7 +45,7 @@ export const agenteSoporte: AgenteDominio = {
         if (abierto) return tarea(s, 'soporte', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'caso', datos: { ...abierto } }]);
         let caso: Caso = {
           id: ctx.ids('caso'), conversacionId, waId: String(s.datos.waId ?? ''), motivo: String(s.datos.motivo ?? 'solicitud') as MotivoTraspaso,
-          detalle: String(s.datos.detalle ?? ''), abiertoEn: ahora, estado: 'abierto',
+          detalle: String(s.datos.detalle ?? ''), abiertoEn: ahora, estado: 'abierto', ...(ctx.inquilino.agencia?.version ? { version: ctx.inquilino.agencia.version } : {}),
         };
         // RF-109: en el modo agencia, el cliente se entera por fuera del chat. El aviso no lleva `detalle`.
         if (ctx.inquilino.agencia && ctx.servicios.avisos) {

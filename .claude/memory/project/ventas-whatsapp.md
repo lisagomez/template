@@ -132,4 +132,10 @@ PR #489; RF-157 en el #492.
 borrado, `conPlazos` (toda lectura del vendedor) y `barre` en `vendedor.tic()`; texto a 30 días, ficha a 6 meses
 desde `ultimoMensajeEn`. Ficha con preferencias de una lista cerrada por cliente (`registraVocabulario`, filtrada
 contra datos sensibles). El olvido se cumple al momento y avisa al cliente. Aviso de asistente al empezar cada
-conversación. Paquete: 132 de 132. Sigue la fase 5, revisar y corregir (TAR-40).
+conversación. Paquete: 132 de 132. PR #495.
+
+**2026-12-27, fase 5 (TAR-40), rama `ventas-whatsapp/agencia-fase5` apilada sobre la 4:** `agencia/revision.ts` con
+`Personal` inyectado y una sola entrada (`entra`) que lee siempre asignación y cliente: lo ajeno responde «no existe»
+igual que lo inexistente. Cada acceso va a la cadena (`ACCESO_AGENCIA`); sin cadena no se abre. Marcas con motivo de
+lista, sin nota. `agencia/versiones.ts`: versión inmutable con huella; el encendido guarda la v1 y cada mensaje, caso y
+conversación lleva su versión; la corrección crea una candidata. Paquete: 139 de 139. Sigue la fase 6 (TAR-41).
