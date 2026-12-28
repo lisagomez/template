@@ -276,9 +276,12 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   // leer el cuerpo. `panel`: Bearer por inquilino. `plataforma`: Bearer de quien opera, solo en el
   // laboratorio. `a2a/[dominio]`: la pasarela de `pedidos` y `atribucion`, OTRA superficie que no es este
   // bridge — local, 503 sin llave de firma, token con inquilino; exponerla a un partner o a internet es gate
-  // humano con C3 + C4.
+  // humano con C3 + C4. `agencia` (modo agencia, spec 036, fase 8): Bearer por persona comparado en tiempo
+  // constante, solo con VENTAS_WA_LABORATORIO=1 (503 sin él); lo no asignado responde «no existe» y cada acción
+  // queda en la cadena del cliente. En producción la persona sale de la sesión de t25, no de un token.
   '/api/ventas-whatsapp/a2a/[dominio]',
   '/api/ventas-whatsapp/a2a/[dominio]/.well-known/agent-card.json',
+  '/api/ventas-whatsapp/agencia',
   '/api/ventas-whatsapp/flows',
   '/api/ventas-whatsapp/pagos',
   '/api/ventas-whatsapp/panel',

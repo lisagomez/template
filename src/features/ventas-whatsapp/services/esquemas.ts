@@ -41,3 +41,36 @@ export const esquemaPlataforma = z.discriminatedUnion('accion', [
 ]);
 
 export type AccionPlataforma = z.infer<typeof esquemaPlataforma>;
+
+/** Modo agencia: las acciones de una persona de la agencia sobre UN cliente suyo. Quién es lo decide su token. */
+const cliente = z.string().regex(/^pyme_[a-z0-9_]{2,40}$/);
+const id = z.string().min(1).max(80);
+const huella = z.string().regex(/^[0-9a-f]{64}$/);
+export const esquemaAgencia = z.discriminatedUnion('accion', [
+  /** Solo en el laboratorio: las pymes sembradas pasan a ser clientes de la agencia, con todo registrado, y encienden. */
+  z.object({ accion: z.literal('semilla') }),
+  /** Solo en el laboratorio: cierra el mes (el `tic`): informes, barrido y recordatorios. */
+  z.object({ accion: z.literal('tic') }),
+  z.object({ accion: z.literal('abre'), clienteId: cliente, conversacionId: id }),
+  z.object({ accion: z.literal('marca'), clienteId: cliente, wamid: id, motivo: z.enum(['dato_incorrecto', 'invento', 'debio_traspasar', 'no_entendio', 'tono', 'fuera_de_tema']) }),
+  z.object({
+    accion: z.literal('corrige'), clienteId: cliente,
+    faq: z.object({ id: z.string().regex(/^[a-z0-9-]{2,40}$/), pregunta: z.string().trim().min(2).max(120), respuesta: z.string().trim().min(2).max(600), claves: z.array(z.string().trim().min(2).max(40)).min(1).max(10) }),
+  }),
+  z.object({ accion: z.literal('revisa'), clienteId: cliente, cambio: id }),
+  z.object({ accion: z.literal('aprueba'), clienteId: cliente, cambio: id }),
+  /** RF-148: la agencia registra la confirmación del cliente con la huella de lo que mandó, nunca el documento. */
+  z.object({ accion: z.literal('confirmaCliente'), clienteId: cliente, cambio: id, huella }),
+  z.object({ accion: z.literal('vuelveAtras'), clienteId: cliente }),
+  z.object({ accion: z.literal('frenaTema'), clienteId: cliente, tema: z.string().trim().min(1).max(60), formas: z.array(z.string().trim().min(1).max(60)).max(10) }),
+  z.object({ accion: z.literal('desidentifica'), clienteId: cliente, conversacionId: id }),
+  z.object({
+    accion: z.literal('guardaCaso'), clienteId: cliente, conversacionId: id, confirmo: z.literal(true),
+    caso: z.object({ id: z.string().regex(/^[a-z0-9-]{2,40}$/), titulo: z.string().trim().min(2).max(120), turnos: z.array(z.string().max(600)).min(1).max(10), motivo: z.enum(['queja', 'monto', 'solicitud']) }),
+  }),
+  z.object({ accion: z.literal('baja'), clienteId: cliente }),
+  z.object({ accion: z.literal('archivo'), clienteId: cliente }),
+  z.object({ accion: z.literal('entrega'), clienteId: cliente, huella }),
+]);
+
+export type AccionAgencia = z.infer<typeof esquemaAgencia>;

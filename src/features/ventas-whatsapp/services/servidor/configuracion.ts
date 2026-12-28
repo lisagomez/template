@@ -14,6 +14,8 @@ import { guardaCanalReal } from '../../../../../tools/ventas-whatsapp/dist/meta/
 const secreto = z.string().min(16);
 const opcional = secreto.optional();
 const texto = (minimo: number) => z.string().min(minimo);
+/** Una lista que se valida elemento por elemento al leerla (cada token, con su propio mínimo). */
+const lista = z.string().optional();
 
 const esquema = z.object({
   VENTAS_WA_APP_SECRET: secreto,
@@ -39,9 +41,15 @@ const esquema = z.object({
   VENTAS_WA_ANCLA_LLAVE: z.string().min(40).optional(),
   /** Token de quien opera la plataforma (altas por BSP, números, factura). Sin él, la página no abre. */
   VENTAS_WA_PLATAFORMA_TOKEN: opcional,
+  /**
+   * Modo agencia, solo en el laboratorio: `persona:<token>:pyme_a|pyme_b,…`. El token decide la persona, y la lista,
+   * los clientes que tiene asignados. En producción la asignación es la de la plataforma t25, no una variable.
+   */
+  VENTAS_WA_AGENCIA_TOKENS: lista,
 });
 
-export type Configuracion = z.infer<typeof esquema> & { tokens: Record<string, string>; panel: Map<string, string> };
+export interface PersonaAgencia { persona: string; clientes: string[] }
+export type Configuracion = z.infer<typeof esquema> & { tokens: Record<string, string>; panel: Map<string, string>; agencia: Map<string, PersonaAgencia> };
 
 let cache: { ok: true; valor: Configuracion } | { ok: false; error: string } | null = null;
 
@@ -58,5 +66,10 @@ export function configuracion(): { ok: true; valor: Configuracion } | { ok: fals
     const [inquilino, token] = par.split(':');
     if (inquilino && token && token.length >= 16) panel.set(token, inquilino);
   }
-  return (cache = { ok: true, valor: { ...r.data, tokens, panel } });
+  const agencia = new Map<string, PersonaAgencia>();
+  for (const trio of (r.data.VENTAS_WA_AGENCIA_TOKENS ?? '').split(',')) {
+    const [persona, token, clientes] = trio.split(':');
+    if (persona && /^[a-z][a-z0-9_-]{1,30}$/.test(persona) && token && token.length >= 16) agencia.set(token, { persona, clientes: (clientes ?? '').split('|').filter(Boolean) });
+  }
+  return (cache = { ok: true, valor: { ...r.data, tokens, panel, agencia } });
 }

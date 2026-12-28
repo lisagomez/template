@@ -21,6 +21,14 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
   - las altas de pymes por el BSP propio, con su embudo y sus pasos, desde una liga privada;
   - el pool de números en venta y renta, con cuarentena;
   - la factura del mes como Tech Provider y como Solution Partner, con el semáforo de crédito.
+- **`/agencia-ventas-whatsapp`**, el panel de la agencia (modo agencia, spec 036), solo en el laboratorio. El token
+  decide la persona, y la persona ve solo los clientes que tiene asignados. De cada uno puede:
+  - revisar sus conversaciones y marcar una respuesta;
+  - sacar un caso de una conversación, sin datos de nadie y con su confirmación;
+  - corregir una pregunta frecuente y aprobar lo que espera, con lo que cambió y la corrida de los casos;
+  - frenar un tema o volver a la versión anterior;
+  - leer su informe del mes y los avisos que recibió el cliente;
+  - darle la salida: baja, archivo, entrega y constancia firmada.
 - **`/laboratorio-ventas-whatsapp`**: cada visita corre en el servidor:
   - los casos del agente;
   - las compuertas de las fases 0 a 3;
@@ -32,6 +40,7 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
 - **Rutas** (`/api/ventas-whatsapp/*`):
   - `webhook` (Meta), `flows` (endpoint de datos cifrado) y `pagos` (procesador);
   - `panel` (acciones validadas con Zod);
+  - `agencia` (las de una persona de la agencia sobre un cliente suyo; solo en el laboratorio);
   - `plataforma` (altas, números y factura; solo en el laboratorio);
   - `a2a/{pedidos|atribucion}`: la pasarela A2A local, con Agent Card firmada.
 
@@ -71,11 +80,12 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
   `VENTAS_WA_FLOWS_LLAVE`, `VENTAS_WA_GRAPH_URL`, `VENTAS_WA_TOKENS`, `VENTAS_WA_PAGOS_URL`,
   `VENTAS_WA_PAGOS_SECRETO`, `VENTAS_WA_PANEL_TOKENS`, `VENTAS_WA_DOMINIOS_LIGA`,
   `VENTAS_WA_LABORATORIO`, `VENTAS_WA_C3_C4_FIRMADOS`, `VENTAS_WA_A2A_LLAVE`, `VENTAS_WA_A2A_SECRETO`,
-  `VENTAS_WA_TRAZA_LLAVE`, `VENTAS_WA_ANCLA_LLAVE`, `VENTAS_WA_PLATAFORMA_TOKEN` y `VENTAS_WA_DATOS`. Sin las obligatorias, las rutas
-  responden 503.
+  `VENTAS_WA_TRAZA_LLAVE`, `VENTAS_WA_ANCLA_LLAVE`, `VENTAS_WA_PLATAFORMA_TOKEN`, `VENTAS_WA_AGENCIA_TOKENS` y
+  `VENTAS_WA_DATOS`. Sin las obligatorias, las rutas responden 503. `VENTAS_WA_AGENCIA_TOKENS` se escribe
+  `persona:<token>:pyme_a|pyme_b,…`: solo vale en el laboratorio, porque en producción la asignación es la de t25.
 - **Almacenamiento**: `.datos/ventas-whatsapp/` (fuera de git), con el almacén JSON, la cola durable
-  del webhook, las anclas de la cadena en un archivo aparte, y las altas y el pool de números de la
-  plataforma. Los tokens de negocio de las altas viven en memoria (bóveda pendiente, P-02).
+  del webhook, las anclas de la cadena y las constancias de borrado en archivos aparte, y las altas y el
+  pool de números de la plataforma. Los tokens de negocio de las altas viven en memoria (bóveda pendiente, P-02).
 - **Salida del perímetro (C4)**: en el laboratorio, ninguna. Con un número real, lo que describe la
   herramienta (Meta, el procesador y, con el modelo real, el proveedor de LLM).
 
@@ -90,3 +100,5 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
 - `components/panel-dueno.tsx`: la bandeja y el tablero.
 - `components/laboratorio-ventas.tsx`: el laboratorio.
 - `components/plataforma-ventas.tsx`: la plataforma (altas, números, factura).
+- `components/panel-agencia.tsx` y `components/cliente-agencia.tsx`: el panel de la agencia y lo que se hace con
+  cada cliente.

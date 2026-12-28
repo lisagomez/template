@@ -51,6 +51,14 @@ export function creaLaboratorio(o: OpcionesLaboratorio) {
   const { entra, registra } = creaEntrada({ almacen, personal: o.personal, traza: o.traza });
 
   return {
+    /** RF-119: los casos de este cliente y los comunes, por título. Para la pantalla del laboratorio. */
+    async casos(persona: string, clienteId: string): Promise<Resultado<{ delCliente: Array<{ id: string; titulo: string }>; comunes: Array<{ id: string; titulo: string }> }>> {
+      const a = await entra(persona, clienteId);
+      if ('ok' in a) return a;
+      await registra(a, persona, 'casos', clienteId);
+      const titulo = (c: { id: string; titulo: string }) => ({ id: c.id, titulo: c.titulo });
+      return { ok: true, valor: { delCliente: (await a.datos.lista('casosBot')).map(titulo), comunes: (await o.comunes.lista()).map(titulo) } };
+    },
     /**
      * RF-122: lo que escribió la persona en una conversación, sin nombres, teléfonos, correos, direcciones ni folios, y
      * cuántos quitó de cada tipo. No guarda nada: guardar pide la confirmación (RF-123).

@@ -26,6 +26,13 @@
 >    el horario de atención declarado, con su zona horaria, el bot no enciende. Añade RF-157 y cierra la mitad de la
 >    duda de RF-111; la de los 15 minutos sigue abierta.
 >
+> **Estado del modo agencia (2026-12-28): construido contra el simulador**, en las fases 0 a 8 del plan aprobado
+> (#483, #485, #486, #489, #492, #495, #499, #505, #509, #511 y el PR de la fase 8).
+> - RF-97 a RF-157 tienen cada uno su prueba, y `pruebas/agencia-cobertura.ts` lo vigila.
+> - El recorrido de punta a punta corre en `pruebas/agencia-recorrido.ts`.
+> - El esquema extendido se valida en PGlite sin aplicarse.
+> - Lo de «Antes del primer cliente real» sigue pendiente, fuera del código: sin eso no se conecta ningún número.
+>
 > Lo que la enmienda NO cambia es lo que sigue de este bloque: el resto de la spec es la retroactiva del 2026-12-25.
 >
 > **Estado: retroactiva, aprobada por el laboratorio el 2026-12-26**, con sus dudas abiertas (redactada el 2026-12-25).

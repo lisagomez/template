@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSyn
 import { dirname, join } from 'node:path';
 import { almacenEnMemoria, type Almacen, type ColaDurable, type Volcado } from './almacen.js';
 import type { AlmacenAnclas, Ancla } from '../trazabilidad/cadena.js';
+import type { AlmacenConstancias, ConstanciaBorrado } from '../agencia/salida.js';
 import { registroAltasEnMemoria, type RegistroAltas, type VolcadoAltas } from '../bsp/alta.js';
 import type { NumeroGestionado, PoolNumeros } from '../dominios/numeros.js';
 
@@ -64,5 +65,15 @@ export function anclasEnArchivo(ruta: string): AlmacenAnclas {
   return {
     async anclas(inquilino) { return lee().filter((a) => a.inquilino === inquilino); },
     async agrega(a) { const tmp = `${ruta}.${process.pid}.tmp`; writeFileSync(tmp, JSON.stringify([...lee(), a])); renameSync(tmp, ruta); },
+  };
+}
+
+/** Las constancias de borrado (RF-143), en su archivo: fuera del almacén de los clientes, como las anclas. */
+export function constanciasEnArchivo(ruta: string): AlmacenConstancias {
+  mkdirSync(dirname(ruta), { recursive: true });
+  const lee = (): ConstanciaBorrado[] => (existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf8')) as ConstanciaBorrado[]) : []);
+  return {
+    async todas() { return lee(); },
+    async agrega(c) { const tmp = `${ruta}.${process.pid}.tmp`; writeFileSync(tmp, JSON.stringify([...lee(), c])); renameSync(tmp, ruta); },
   };
 }

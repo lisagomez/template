@@ -3,7 +3,7 @@
   "modulo": "ventas-whatsapp",
   "activo": "TPL-feature-ventas-whatsapp",
   "nombre": "Vendedor en WhatsApp",
-  "pantallas": ["/ventas-whatsapp", "/laboratorio-ventas-whatsapp", "/plataforma-ventas-whatsapp"],
+  "pantallas": ["/ventas-whatsapp", "/laboratorio-ventas-whatsapp", "/plataforma-ventas-whatsapp", "/agencia-ventas-whatsapp"],
   "ranuras": ["lienzo", "intencion"],
   "intenciones": [
     {
@@ -43,11 +43,24 @@
       "efecto": "lee",
       "irreversible": false,
       "pantalla": "/plataforma-ventas-whatsapp"
+    },
+    {
+      "id": "ventas-whatsapp.abre-agencia",
+      "queHace": "Abrir el panel de la agencia del vendedor en WhatsApp, solo en el laboratorio: los bots de sus clientes.",
+      "ejemplos": [
+        "abre el panel de la agencia de WhatsApp",
+        "los clientes de la agencia en WhatsApp",
+        "qué cambios del bot de mis clientes esperan aprobación",
+        "el informe del mes de un cliente de la agencia"
+      ],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/agencia-ventas-whatsapp"
     }
   ],
   "freno": [],
   "memoria": { "lee": [], "escribe": [] },
-  "sinCapa": "el panel del dueño, la plataforma, el laboratorio y las rutas /api/ventas-whatsapp (webhook, flows, pagos, panel, a2a) funcionan sin la capa; el núcleo tools/ventas-whatsapp no la importa",
+  "sinCapa": "el panel del dueño, la plataforma, el laboratorio, el panel de la agencia y las rutas /api/ventas-whatsapp (webhook, flows, pagos, panel, a2a, agencia) funcionan sin la capa; el núcleo tools/ventas-whatsapp no la importa. Aprobar un cambio, frenar un tema o dar la salida de un cliente no es una intención: se hace con un clic y su confirmación en la página",
   "sale": [
     {
       "que": "texto",

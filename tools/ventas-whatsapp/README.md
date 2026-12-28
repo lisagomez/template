@@ -83,8 +83,8 @@ simulador fiel de Meta, sin un número real.
     Partner: nosotros, con margen y tipo de cambio) y concilia contra la factura de Meta.
   - Al tope de crédito frena solo el marketing y deja la decisión a una persona. La baja revoca el
     acceso y le deja a la pyme su WABA y su número.
-- **Modo agencia** (spec 036, en construcción por fases; hoy el alta, el encendido, los traspasos, lo que se
-  guarda, la revisión, el laboratorio con su aprobación, el informe del mes y la salida): una agencia opera
+- **Modo agencia** (spec 036, construido contra el simulador; antes del primer cliente real faltan las firmas y
+  lo demás que la spec pone fuera del código): una agencia opera
   los bots de sus clientes, cada uno con su portafolio, su cuenta y su número, y como Tech Provider
   aunque el BSP opere a otros como Solution Partner.
   - No da de alta giros de salud, finanzas ni alcohol, y respeta el límite de Meta de 10 altas nuevas
@@ -234,7 +234,7 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 
 ## Pruebas
 
-`npm run prueba` corre 179 pruebas en unos 20 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 196 pruebas en unos 25 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -264,8 +264,10 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
   (RF-112 a RF-118: asignación, cadena de accesos, marcas, versiones y cifras por versión) y el
   laboratorio con su aprobación (RF-119 a RF-128 y RF-144 a RF-156: casos, desidentificación, filtro
   de 8 palabras, tipos de cambio, quién aprueba, vuelta atrás y freno de tema, también dicho con
-  otras palabras), el informe del mes (RF-140 y RF-147) y la salida del cliente (RF-142 y RF-143:
-  baja, archivo, borrado y constancia firmada).
+  otras palabras), el informe del mes (RF-140 y RF-147), la salida del cliente (RF-142 y RF-143:
+  baja, archivo, borrado y constancia firmada), el recorrido de punta a punta de la spec con dos
+  clientes y un contacto que escribe a los dos, y la cobertura: cada RF de RF-97 a RF-157 nombrado
+  por una prueba. El esquema propuesto, con las tablas del modo agencia, se valida en PGlite.
 
 La evidencia por HTTP con la app construida y las capturas salen de
 `npm run build && node tools/ventas-whatsapp/e2e/capturas.mjs`.
