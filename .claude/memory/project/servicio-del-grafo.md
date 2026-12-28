@@ -46,8 +46,8 @@
 >   y C4), decidir qué pasa con el de Hermes OS y aprobar la spec 031. Negocio le hablará por un puente MCP con token
 >   de solo `pide`/`responde`/`traza`, no por terminal.
 > - ~~La opinión propia cuando no hay regla~~: el laboratorio decidió el 2026-12-27 que no califique. Regla nueva en
->   «Límites» de las dos y las instrucciones sin el contenido de las reglas (rama `hermes/sin-plugins-remotos`,
->   propuesta `cdc-sin-plugins-y-sin-calificar.md`). Corridas 9 a 12 (0.328 USD): calificar o recomendar con el grafo
+>   «Límites» de las dos y las instrucciones sin el contenido de las reglas (#494, fusionado el 2026-12-27;
+>   CDC firmado ese día). Corridas 9 a 12 (0.328 USD): calificar o recomendar con el grafo
 >   caído, de 3/6 a 1/10; sin regla, nombrar la LFPDPPP o la 1581 sigue en 4/8 y no lo movió la redacción. VERDE con
 >   reservas; lo que queda lo atacaría el puente (código, su CDC). La misma rama apaga los plugins remotos
 >   (`security.allow_lazy_installs: false`: sin él, un HOME nuevo instala `google`, `hermes-mobile-app-connector` y
