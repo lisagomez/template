@@ -40,7 +40,10 @@ test('RF-112: quien tiene asignado al cliente ve sus conversaciones; la lista no
 
 test('RF-113: sin asignación, la respuesta es la misma que ante un cliente que no existe, y por el mismo camino', async () => {
   const lecturas: string[] = [];
-  const personal: Personal = { async asignados(p) { lecturas.push(`personal:${p}`); return p === 'ana' ? ['pyme_restaurante', 'pyme_tienda'] : ['pyme_tienda']; } };
+  const personal: Personal = {
+    async asignados(p) { lecturas.push(`personal:${p}`); return p === 'ana' ? ['pyme_restaurante', 'pyme_tienda'] : ['pyme_tienda']; },
+    async asignadasA() { return []; },
+  };
   const x = await agenciaQueRevisa({ tiendaEnAgencia: false, personal });
   // El espía va antes de crear la revisión: la vista con plazos toma la lectura del almacén al crearse.
   const inquilino = x.c.almacen.inquilino.bind(x.c.almacen);

@@ -21,10 +21,12 @@ const TEXTO: { [K in NombreColeccion]?: { campos: Array<keyof Colecciones[K]>; d
   bitacora: { campos: ['detalle'], desde: (b) => b.instante },
   alertas: { campos: ['texto'], desde: (a) => a.instante },
   leads: { campos: ['respuestas'], desde: (l) => l.instante },
+  /** RF-126: las huellas de 8 palabras viven lo que vive el texto del que salen. */
+  huellas: { campos: ['hs'], desde: (h) => h.instante },
 };
 const COLECCIONES_CON_TEXTO = [...Object.keys(TEXTO), 'historial'] as NombreColeccion[];
 
-const vacio = (v: unknown) => (typeof v === 'string' ? '' : v && typeof v === 'object' ? {} : v);
+const vacio = (v: unknown) => (typeof v === 'string' ? '' : Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : v);
 const lleno = (v: unknown) => (typeof v === 'string' ? v !== '' : !!v && typeof v === 'object' && Object.keys(v).length > 0);
 
 /** Cuándo vence la ficha: 6 meses de calendario después de la última vez que escribió. */
@@ -107,6 +109,7 @@ async function barreColeccion<K extends NombreColeccion>(datos: AlmacenInquilino
 /** El id con el que cada colección guarda sus documentos. */
 const ID: { [K in NombreColeccion]?: (d: Colecciones[K]) => string } = {
   mensajes: (m) => m.wamid, casos: (c) => c.id, bitacora: (b) => b.id, alertas: (a) => a.id, leads: (l) => l.conversacionId, historial: (h) => h.waId,
+  huellas: (h) => h.id,
 };
 const conIds = async <K extends NombreColeccion>(datos: AlmacenInquilino, col: K): Promise<Array<[string, Colecciones[K]]>> =>
   (await datos.lista(col)).map((d) => [(ID[col] as (d: Colecciones[K]) => string)(d), d]);
@@ -122,6 +125,7 @@ export const pideOlvido = (texto: string) =>
  */
 export async function cumpleOlvido(datos: AlmacenInquilino, waId: string): Promise<{ textos: number }> {
   await datos.borra('contactos', waId);
+  for (const h of await datos.lista('huellas')) if (h.waId === waId) await datos.borra('huellas', h.id);
   let textos = (await datos.borra('historial', waId)) ? 1 : 0;
   const suyas = new Set<string>();
   for (const m of await datos.lista('mensajes')) {

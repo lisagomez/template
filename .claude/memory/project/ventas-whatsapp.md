@@ -138,4 +138,10 @@ conversación. Paquete: 132 de 132. PR #495.
 `Personal` inyectado y una sola entrada (`entra`) que lee siempre asignación y cliente: lo ajeno responde «no existe»
 igual que lo inexistente. Cada acceso va a la cadena (`ACCESO_AGENCIA`); sin cadena no se abre. Marcas con motivo de
 lista, sin nota. `agencia/versiones.ts`: versión inmutable con huella; el encendido guarda la v1 y cada mensaje, caso y
-conversación lleva su versión; la corrección crea una candidata. Paquete: 139 de 139. Sigue la fase 6 (TAR-41).
+conversación lleva su versión; la corrección crea una candidata. Paquete: 139 de 139. PR #499.
+
+**2026-12-27, fase 6 (TAR-41), rama `ventas-whatsapp/agencia-fase6` apilada sobre la 5:** `agencia/casos.ts` (casos
+como datos y su corrida en un circuito propio, sin envíos), `cambios.ts` (el tipo del diff), `aprobacion.ts` (las tres
+vías, vuelta atrás, freno, catálogo del cliente), `laboratorio.ts` y `desidentifica.ts` (casos de una conversación,
+confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera del afinado). Encender escribe la
+versión en el cliente y sus productos. Paquete: 162 de 162, 29 contrapruebas. Sigue la fase 7 (TAR-42).

@@ -3,7 +3,7 @@
  * por HTTP pero sin red. Dos pymes ficticias, cada una con su WABA, número, catálogo, dataset y
  * Flows publicados. Lo usan las pruebas, las métricas del laboratorio y las transcripciones.
  */
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, type KeyObject } from 'node:crypto';
 import { idsSecuenciales, relojManual, type RelojManual } from '../comun/base.js';
 import { almacenEnMemoria } from '../almacen/almacen.js';
 import { CABECERA_FIRMA } from '../meta/firma.js';
@@ -16,6 +16,7 @@ import { creaMetaSimulada } from '../simulador/meta.js';
 import { creaProcesadorSimulado, DOMINIO_PAGOS_SIMULADO } from '../simulador/procesador.js';
 import { CSV_RESTAURANTE, CSV_TIENDA, restaurante, tienda } from './pymes.js';
 import type { Inquilino } from '../modelo.js';
+import type { Producto } from '../dominios/catalogo.js';
 import type { BusA2A, ContextoDominio } from '../agente/a2a-modelo.js';
 
 /** Lunes 5 de octubre de 2026, 12:00 en Veracruz: ya rige el cobro de mensajes de servicio. */
@@ -35,6 +36,8 @@ export interface OpcionesCircuito {
   sinTrazabilidad?: boolean;
   /** Modo agencia: los avisos fuera del chat (RF-105 y RF-107). */
   avisos?: OpcionesVendedor['avisos'];
+  /** Las llaves de los Flows. Generar un par RSA cuesta: la corrida del laboratorio reusa uno (RF-119). */
+  llaves?: { publicKey: KeyObject; privateKey: KeyObject };
 }
 
 export interface DepsRemotos {
@@ -47,7 +50,7 @@ export interface DepsRemotos {
 export function creaCircuito(o: OpcionesCircuito = {}) {
   const reloj = o.reloj ?? relojManual(INICIO_LABORATORIO);
   const secretos = { app: 'secreto-de-app-laboratorio', verifyToken: 'token-verificacion-laboratorio', tokensFlow: 'secreto-flow-tokens-laboratorio' };
-  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const { publicKey, privateKey } = o.llaves ?? generateKeyPairSync('rsa', { modulusLength: 2048 });
   const almacen = almacenEnMemoria();
   let vendedorRef: ReturnType<typeof creaVendedor> | null = null;
   const vendedor = () => vendedorRef!;
@@ -75,10 +78,14 @@ export function creaCircuito(o: OpcionesCircuito = {}) {
     ...(o.sinTrazabilidad ? {} : { trazabilidad: { llaveHuella: 'llave-huellas-laboratorio' } }), ...(o.avisos ? { avisos: o.avisos } : {}),
   });
 
-  const alta = async (fabrica: (c: Inquilino['canal']) => Inquilino, n: number, csv: string) => {
+  const numero = (n: number) => {
     const canal = { wabaId: `waba_${n}`, phoneNumberId: `pn_${n}`, telefonoVisible: `52229000000${n}`, datasetId: `ds_${n}`, catalogoId: `cat_${n}`, flows: {} };
     const flows = meta.registraNumero({ ...canal, token: `token-sistema-${n}`, llavePublicaFlows: publicKey, plantillas: PLANTILLAS, ...(o.flows ? { flows: o.flows } : {}) });
-    const inquilino = fabrica({ ...canal, flows });
+    return { ...canal, flows };
+  };
+  const alta = async (fabrica: (c: Inquilino['canal']) => Inquilino, n: number, csv: string) => {
+    const canal = numero(n);
+    const inquilino = fabrica(canal);
     await almacen.guardaInquilino(inquilino);
     await vendedor().panel.sincronizaCatalogo(inquilino.id, csv);
     meta.cargaCatalogo(canal.catalogoId, leeCsvCatalogo(csv).productos);
@@ -103,6 +110,15 @@ export function creaCircuito(o: OpcionesCircuito = {}) {
       return { restaurante: r, tienda: t };
     },
     asienta,
+    /** Da de alta una copia de un cliente con sus productos tal cual, en un número simulado (la corrida, RF-119). */
+    async altaDe(base: Inquilino, productos: Producto[]) {
+      const canal = numero(1);
+      const inquilino: Inquilino = { ...base, canal: { ...canal, ...(base.canal.coexistencia ? { coexistencia: true } : {}) } };
+      await almacen.guardaInquilino(inquilino);
+      for (const p of productos) await almacen.de(inquilino.id).guarda('productos', p.retailerId, p);
+      meta.cargaCatalogo(canal.catalogoId, productos.filter((p) => p.activo));
+      return inquilino;
+    },
   };
 }
 
