@@ -3,12 +3,12 @@
 > Se importa en cada sesión: una línea por nota, con de qué trata o la regla que no espera; fechas, PR y estado van en la nota. Lo cerrado, en `MEMORY-archivo.md`.
 
 ## feedback/ — Cómo trabajar aquí
-- [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo y su sujeto va fuera de `~/code`.
+- [Firmar un CDC](feedback/firmar-un-cdc.md) — firmar es fusionar, y fusiona el laboratorio; diff antes del sí; la capa B no la corro yo, su sujeto fuera de `~/code`.
 - [Casos-trampa](feedback/casos-trampa-fuera-de-la-memoria.md) — esta memoria entra en la capa B fría: ningún caso aquí.
 - [Decir «el laboratorio»](feedback/decir-laboratorio.md) — así se nombra a quien decide.
 - [Secretos sin chat](feedback/pasar-secretos-sin-chat.md) — `read -rsp` en terminal aparte; nunca en chat ni memoria.
 - [Push y PR](feedback/push-y-pr-van-con-bang.md) — en auto mode los corro yo, sin `!`; fusionar no; ¿el PR sigue abierto?
-- [Validate completo antes del PR](feedback/validate-completo-antes-del-pr.md) — tras el commit; [en worktree](feedback/validate-en-worktree.md): `npm ci` y `taskset`.
+- [Validate completo antes del PR](feedback/validate-completo-antes-del-pr.md) — tras el commit; [en worktree](feedback/validate-en-worktree.md): `npm ci` y `taskset` en un bloque libre.
 - [Rama nueva en worktree](feedback/rama-nueva-en-worktree.md) — si otra sesión escribe en el árbol, ni switch ni stash.
 - [Una prueba no importa lo que vigila](feedback/prueba-que-importa-lo-que-vigila.md) — el camino de los consumidores, y contraprueba.
 
@@ -16,7 +16,7 @@
 - [Gobernanza agéntica](project/gobernanza-agentica.md) — los 7 controles (C1-C7) y la capa B en frío.
 - [Eficiencia de tokens](project/eficiencia-tokens.md) — 4 sensores en el gate; `AGENTS.md` solo obliga.
 - [Protocolo de specs](project/protocolo-de-specs.md) — `/spec-generator`; C4 en la spec, C3 en el plan.
-- [El template, monorepo privado](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
+- [El template, monorepo público (C5, 27/12)](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
 - [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
 - [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP frente a CLI; `actualiza:imprenta`; binario y skills van juntos.
 - [Extractor documental](project/extractor-documental.md) — spec 010: corpus real, A2A y la cola de OCR en GPU AMD (`ocr-gpu-rocm`).

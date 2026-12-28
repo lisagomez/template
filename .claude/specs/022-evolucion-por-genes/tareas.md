@@ -136,21 +136,60 @@
 
 ## Fase 5 — La regla de tres (criterio 3 de la spec)
 
-- [ ] **TAR-19 · Migración 011 de la plataforma**: `capsula_verificada` y la función de solo conteos (RF-18). Hecho
+- [x] **TAR-19 · Migración 011 de la plataforma**: `capsula_verificada` y la función de solo conteos (RF-18). Hecho
       cuando: en el PGlite del laboratorio la función da el número de clientes y nada más, un cliente de baja no cuenta y
-      una evidencia caducada tampoco.
-- [ ] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
+      una evidencia caducada tampoco. → `tools/plataforma/pruebas/capsulas-verificadas.ts` en verde el 2026-12-27, con
+      los cinco tenants sintéticos:
+      - cuenta clientes distintos por su última marca: revertir la saca y volver a verificar la regresa;
+      - como superficie de un tenant, la función da una fila con una columna y el grafo enseña solo sus marcas;
+      - un tenant de baja no cuenta desde su fecha, y una baja programada cuenta hasta ella;
+      - una evidencia caducada no cuenta, y la que caduca mañana todavía sí;
+      - las marcas entran a la cadena del grafo, y una clave con texto, un tenant inexistente o uno de baja se rechazan.
+
+      Contrapruebas sobre la migración: quitar la baja, quitar la caducidad o contar todas las marcas en vez de la
+      última ponen la suite en rojo.
+- [x] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
       misma clave producen un gene propuesto con tres evidencias anonimizadas en la capa; con una capa que no anonimiza,
-      no hay propuesta.
-- [ ] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora.
+      no hay propuesta. → `tools/plataforma/pruebas/evolucion-regla-de-tres.ts` en verde el 2026-12-27, de punta a punta
+      (vive en la plataforma, que ya depende del Estudio: del otro lado quedaban en ciclo). Tres clientes dummy
+      activan la cápsula por el trío de la evolución, y cada activación avisa al conteo real de la plataforma en PGlite.
+      El Supervisor de `evolucion-paquete` aprueba la propuesta en sus 6 gates. La propuesta trae:
+      - tres seudónimos distintos;
+      - ni el nombre que dijo una persona ni quiénes son los clientes;
+      - una aplicación por término (con «ventas» y «lo vendido», dos).
+
+      Si una capa no anonimiza, no hay propuesta («RF-8 y C4»). Con dos clientes, o con un tercero que revirtió, no se
+      cumple. Sin la aprobación vigente, la propuesta no entra a `genes/paquete/`, y un byte cambiado la revoca. La
+      instrucción de la persona no viaja en la evidencia: minimizar (ver `plan.md`). El seudónimo lleva la sal secreta de
+      la capa, y a `genes/paquete/` entra la declaración sin las evidencias. Contrapruebas sobre el `dist`: 24 cerrojos
+      quitados, uno por uno, y cada uno pone la suite en rojo.
+- [x] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora. → El laboratorio la
+      firmó el 2026-12-27, con capa A. Marcó la casilla y escribió la firma en la propuesta con sus propios comandos, y la
+      anexó a la bitácora; la entrada anexada es idéntica a la firmada (`cmp`), y la bitácora queda con 89 de 89 entradas
+      firmadas. El borrador queda en `docs/goals/evolucion-paquete-reglas-cdc.md`.
 
 ## Fase 6 — Hermes
 
-- [ ] **TAR-22 · Propuesta por A2A** de una vertical simulada (RF-12). Hecho cuando: pasa por las mismas reglas que una
-      corrección, y la prueba no encuentra ninguna escritura hacia la vertical.
+- [x] **TAR-22 · Propuesta por A2A** de una vertical simulada (RF-12). Hecho cuando: pasa por las mismas reglas que una
+      corrección, y la prueba no encuentra ninguna escritura hacia la vertical. → `pruebas/evolucion-hermes.ts` (5), en
+      verde el 2026-12-27. La vertical es un cliente A2A real contra la puerta `trio/hermes.ts`, en 127.0.0.1, y verifica
+      la Agent Card firmada antes de delegar. Lo que comprueba:
+      - **las mismas reglas:** seis cápsulas salen igual por la puerta que por el camino de la app (rechazo de entrada,
+        estado, gates y libro);
+      - **lo que la vertical no hace:** no aprueba, ni con una credencial emitida de más; no responde la pregunta de
+        RF-11; no propone en nombre de una persona, de otro cliente ni a otro departamento, y no ve lo ajeno;
+      - **su tope:** 2 al día, y la persona sigue pudiendo proponer;
+      - **quién aprueba:** una persona aprueba, activa y revierte lo que propuso la vertical;
+      - **ninguna escritura hacia la vertical:** su casa (`HOME` y `HERMES_HOME` en un temporal) queda igual archivo
+        por archivo, no hay conexiones de salida, y el código no tiene ruta hacia ella.
+
+      Contrapruebas sobre el `dist`: 10 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
 
 ## Cierre
 
-- [ ] **TAR-23 · `validate` completo** en la rama, después del último commit. Hecho cuando: su salida está en el PR.
-- [ ] **TAR-24 · La spec al día** en el mismo PR: estado en la cabecera, notas fechadas y lo que cambió. Hecho cuando: el
-      PR la incluye.
+- [x] **TAR-23 · `validate` completo** en la rama, después del último commit. Hecho cuando: su salida está en el PR.
+      → Corrido el 2026-12-27 sobre el último commit de `evolucion/f6-hermes`; su salida está en la descripción del PR de
+      la fase 6.
+- [x] **TAR-24 · La spec al día** en el mismo PR: estado en la cabecera, notas fechadas y lo que cambió. Hecho cuando: el
+      PR la incluye. → La cabecera de `spec.md` dice «construida en el laboratorio», con lo que no está hecho; hay una
+      nota fechada en sus criterios de finalización, y `plan.md` cierra con lo que cambió al construir la fase 6.

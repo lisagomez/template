@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-12-26
+**Al día al:** 2026-12-27
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -15,8 +15,8 @@ existe (ver el 27/11).
 el check en rojo o sin terminar.
 **How to apply:** antes de proponer un merge, mirar `gh pr checks <n>` y decir el estado del check `veredicto` (hasta
 el 26/11 era `validate`). Con el
-check en rojo no se propone el merge: saltárselo es C5. No proponer hacer público el repo para conseguir la protección:
-es privado a propósito ([template-es-para-herramientas-reusables](../project/herramientas-empaquetadas.md)).
+check en rojo no se propone el merge: saltárselo es C5. Desde el 27/12 el repo es público por decisión firmada (C5, #501,
+[herramientas-empaquetadas](../project/herramientas-empaquetadas.md)); hasta que se aplique la regla de `main`, el CI informa y no bloquea.
 
 **31/10 (#292), rojo intermitente de `tools/dictado` en el CI:** 1 de 169 falló en GitHub, con un PR que no tocaba
 dictado; en local, 169/169 tres veces; `gh run rerun <id> --failed` salió en verde. `prueba:tools` solo imprime el
@@ -116,3 +116,9 @@ esperar, la receta del 19/11 con `gh run list`.
 `gh run view` dice «The job was not started because your account is locked due to a billing issue». El mensaje es
 distinto al del 24/11, pero es el mismo cobro. El laboratorio fusionó los dos; el #473, con el validate local en verde
 (44/44 sobre el commit subido). Mientras no se arregle el pago (Billing), el CI no dice nada de ningún PR.
+
+**27/12, el repo sigue público (C5 firmado y `verifica:privado` inactivo, #501):**
+- **Actions.** En un repo público no descuentan minutos: el tope de ~2.000 min del 27/11 deja de aplicar.
+- **La regla de rama** ya no da 403. Está versionada en `.github/reglas/main.json`: PR obligatorio, `veredicto` en verde, y
+  ni force-push ni borrado. Se aplica tras el CDC de la firma por fusión (#498).
+- **Al aplicarla,** el CI sí bloquea y esta nota cambia de título. Hasta entonces, «informa, no bloquea» sigue siendo cierto.

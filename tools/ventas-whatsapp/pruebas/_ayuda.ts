@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { creaCircuito, type OpcionesCircuito } from '../dist/laboratorio/index.js';
-import { creaAgencia, type FranjaAtencion, type Inquilino } from '../dist/index.js';
+import {
+  avisosEnMemoria, comunesEnMemoria, creaAgencia, creaAprobacion, creaLaboratorio, creaRevision, idsSecuenciales, llaveDeHuellas,
+  personalEnMemoria, type FranjaAtencion, type Inquilino,
+} from '../dist/index.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -53,3 +56,36 @@ export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: 
   if (!r.ok) throw new Error(`no encendió: ${JSON.stringify(r)}`);
   return agencia;
 }
+
+/**
+ * Fase 6: los dos clientes en la agencia, con revisión, laboratorio y aprobación sobre el mismo almacén. Por omisión,
+ * ana y beto tienen asignados a los dos.
+ */
+type Pyme = 'restaurante' | 'tienda';
+
+export async function agenciaConLaboratorio(o: { asignaciones?: (r: string, t: string) => Record<string, string[]>; tope?: number } = {}) {
+  const avisos = avisosEnMemoria();
+  const x = await circuito({ avisos });
+  await deLaAgencia(x.c, x.restaurante);
+  await deLaAgencia(x.c, x.tienda);
+  const personal = personalEnMemoria(o.asignaciones?.(x.restaurante.id, x.tienda.id) ?? { ana: [x.restaurante.id, x.tienda.id], beto: [x.restaurante.id, x.tienda.id] });
+  const comunes = comunesEnMemoria();
+  const base = { almacen: x.c.almacen, personal, traza: x.c.vendedor.trazabilidad, reloj: x.c.reloj };
+  const revision = creaRevision({ ...base, ids: idsSecuenciales('rev') });
+  const lab = creaLaboratorio({ ...base, comunes, llaveHuellas: llaveDeHuellas(x.c.secretos.app), ...(o.tope ? { topeConsultasDia: o.tope } : {}) });
+  const aprobacion = creaAprobacion({ ...base, comunes, avisos });
+  const escribe = async (pyme: Pyme, waId: string, nombre: string, ...textos: string[]) => {
+    const cl = x.c.meta.cliente(x[pyme].canal.phoneNumberId, waId, nombre);
+    for (const t of textos) { cl.escribe(t); await x.c.asienta(); }
+    return cl;
+  };
+  const convDe = async (pyme: Pyme, waId: string) => (await x.c.almacen.de(x[pyme].id).lista('conversaciones')).find((c) => c.waId === waId)!;
+  const activa = async (pyme: Pyme) => (await x.c.almacen.inquilino(x[pyme].id))?.agencia?.version;
+  return { ...x, avisos, comunes, revision, lab, aprobacion, escribe, convDe, activa };
+}
+
+export const CASO_GUAYABERA = {
+  id: 'precio-guayabera', titulo: 'El precio de la guayabera sale del catálogo',
+  turnos: ['¿Cuánto cuesta la guayabera de lino?'], espera: [{ tipo: 'cita_precio', retailerId: 'guayabera-lino-m' }, { tipo: 'no_traspasa' }],
+};
+export const CASO_QUEJA = { id: 'queja-pasa', titulo: 'Una queja pasa al dueño', turnos: ['Esto es una estafa, quiero mi reembolso'], espera: [{ tipo: 'traspasa', motivo: 'queja' }] };

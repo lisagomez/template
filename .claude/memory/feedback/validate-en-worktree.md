@@ -1,6 +1,6 @@
 # Validate en worktree
 
-**Al día al:** 2026-12-05
+**Al día al:** 2026-12-27
 
 > En un worktree, `node_modules` enlazado rompe el build de Turbopack; hace falta `npm ci` real
 >
@@ -28,3 +28,13 @@ corre, trabajar en otro worktree, o validar el commit en uno aparte (`git switch
 de segundos: un error de tipos en una prueba de `tools/` (el `tsc --noEmit` de la raíz las revisa; la suite de la
 herramienta no) y una «T» con dígitos en un canario (`verify:gobernanza`). Antes del validate: `npx tsc --noEmit` y
 `node scripts/verifica-gobernanza.mjs`.
+
+**Un bloque de núcleos por validate (27/12):**
+- **El problema.** Con varias sesiones a la vez, todas usaban `taskset -c 0-3` y se repartían esos 4 de 16 núcleos. A las
+  15:48 había dos validates en 0-3 que llevaban 21 y 28 min.
+- **La receta.** Antes de lanzar uno, elegir el primer bloque libre:
+  `for b in 0-3 4-7 8-11 12-15; do pgrep -f '^npm run validate' | xargs -r -n1 taskset -cp 2>/dev/null | grep -q ": $b\$" || { echo $b; break; }; done`
+  y después `taskset -c <bloque> npm run validate`.
+- **Lo medido ese día.** Corrieron hasta tres a la vez (0-3, 4-7 y 8-11) sin cortes por memoria, con 6–7 GB disponibles.
+  Cada uno tardó 27–34 min, no los 12 del 06/11: separar núcleos quita el reparto de CPU, pero no la memoria ni el disco.
+- **Cuándo esperar.** Con cuatro corriendo, o con menos de 6 GB disponibles (`free -g`), se espera.

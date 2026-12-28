@@ -4693,3 +4693,204 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   regresión ☑ (los ensayos, las corridas 9 a 12, la capa A y el `validate`; la capa B la decide el laboratorio)
   aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — `verifica:privado` pasa a inactivo porque el repo sigue público por decisión firmada — radio: manifiesto de gates (`.claude/gates.json`, perfil `predeploy`); sin modelo, skill, prompt ni `validate`
+
+- **Cambio**:
+  1. `verifica:privado` pasa a `activo: false` y `perfiles: []`, con `motivo` y `falta`:
+     - el `motivo` es la decisión del 2026-12-27 en REGISTRO-RIESGO;
+     - lo que `falta` es volver a privado o sacar `erp/`, y entonces vuelve a `predeploy`;
+     - su `_nota` describe cómo corre cuando está activo;
+  2. el perfil `predeploy` deja de nombrarlo en `siempre`; ahí queda solo `configura:deploy`;
+  3. `.github/workflows/gates.yml` se regeneró con `proyecta:gates --ci github`: tiene una línea más en la lista de inactivos;
+  4. en `README.md`, la línea de `verifica:privado` dice que está inactivo en predeploy y que sigue en el hook.
+  - El script y el hook pre-push no cambian: un push que toque `erp/` se sigue frenando.
+- **Por qué**:
+  - el laboratorio decidió el 2026-12-27 que el repo siga público (entrada C5 del mismo día);
+  - con el repo público, el gate da rojo siempre. Activo, frenaría todo deploy por una decisión ya firmada, y la salida tentadora sería saltárselo a mano, que es justo lo que el padrón existe para impedir.
+- **Evidencia** (2026-12-27):
+  - `gh repo view` dice que es público, y `node scripts/verifica-privado.mjs` sale con 1 («lisagomez/template es PUBLICO»);
+  - la primera versión del cambio solo tocaba el gate, y `verifica:gates` la rechazó porque el perfil `predeploy` lo seguía nombrando en `siempre`. Corregido eso, `verifica:gates` da 12/12;
+  - `verify:gobernanza` da 181/181, incluida la 6b-ter: el gate sigue nombrado en una entrada firmada;
+  - `npm run regresion` (capa A) da 212/212 sobre `0b1d14ab` más este cambio.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - el hook pre-push solo está instalado en esta máquina: desde otro clon se puede empujar `erp/` sin freno;
+  - la regla de rama en `main` va aparte;
+  - la capa B la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A basta) · aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), 2026-12-27
+
+### 2026-12-27 — estudio-dashboards: el Supervisor del departamento `evolucion-paquete` del trío gana sus seis reglas, las de la regla de tres (`tools/estudio-dashboards/reglas/evolucion-paquete.json`) — radio: herramienta (reglas nuevas de un Supervisor del trío y la migración 011 de la plataforma, rama `evolucion/f5-regla-de-tres`), sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**: `tools/estudio-dashboards/reglas/evolucion-paquete.json`, departamento `evolucion-paquete`, versión 1, huella
+  `sha256:b27d542a3c0b20dc693fd52b6e3ba199b22762759221d8690e47655f482fdcf3`. Son seis gates con runner `chequeo`; el
+  código está en `tools/estudio-dashboards/src/evolucion/trio/paquete-chequeos.ts`, sobre `creaSupervisor` del trío:
+  - infirmables: `esquema`, `sin_codigo` y `sin_datos_personales` (además, el código las exige aunque la config diga otra
+    cosa);
+  - las demás: `solo_lo_suyo`, `tres_clientes` y `benchmark_paquete`.
+
+  El Supervisor recalcula de su lado. Vuelve a pedirles la evidencia a las capas y exige que la propuesta sea la que
+  arman ahora; vuelve a leer el conteo central de la plataforma. Lo que diga el Ejecutor no cuenta.
+
+  Va con lo que estas reglas juzgan:
+  - la migración `tools/plataforma/migraciones/011_capsulas_verificadas.sql`: el conteo de solo un número, sin tenants
+    de baja ni evidencias caducadas;
+  - el departamento y su motor determinista (`trio/paquete.ts`);
+  - la evidencia anonimizada en la capa (`nucleo/paquete.ts`);
+  - el aviso del activador al conteo central (`trio/activa.ts`).
+- **Motivo**: RF-8. Cuando tres clientes distintos tienen verificada una cápsula equivalente, se le propone al
+  laboratorio subirla a gene del paquete, con la evidencia de cada uno anonimizada. Estas reglas deciden qué propuesta
+  le llega. No debe llegar una que:
+  - trae código;
+  - trae datos personales de los usuarios de un cliente;
+  - no es la que dan las capas;
+  - no reúne tres clientes en la evidencia y en el conteo central;
+  - cambia una respuesta esperada del set del paquete.
+
+  Aprobar sigue siendo de una persona, sobre la huella exacta. Aprobar no es aplicar: con la aprobación vigente, la
+  declaración entra a `genes/paquete/` sin firma, por PR, y se aplica cuando el laboratorio la firme.
+- **Medido** el 2026-12-27, sobre el árbol de la rama:
+  - **La prueba de la fase**, `tools/plataforma/pruebas/evolucion-regla-de-tres.ts` (6), va de punta a punta. Vive en
+    la plataforma, que ya depende del Estudio. Tres clientes dummy activan la cápsula por el trío de la evolución, y cada
+    activación avisa al conteo real de la plataforma en PGlite. Con eso:
+    - la propuesta pasa los seis gates, con tres seudónimos distintos y una aplicación por término;
+    - ni el nombre que dijo una persona ni quiénes son los clientes salen en la propuesta;
+    - con una capa que no anonimiza, no hay propuesta, y tampoco con una sin sal para el seudónimo;
+    - con dos clientes, o con un tercero que revirtió, no se cumple;
+    - una evidencia alterada cae en `esquema`; un nombre en un término, en `sin_datos_personales`, y la evidencia dice
+      «NOMBRE», no el nombre;
+    - dos evidencias del mismo cliente, o un conteo central que bajó, caen en `tres_clientes`;
+    - una aplicación al revés cae en `benchmark_paquete` (12 respuestas del set);
+    - sin detector, `sin_datos_personales` queda «no ejecutable»;
+    - con el gene sin firma cae `esquema`;
+    - sin la aprobación vigente, la propuesta no entra a `genes/paquete/`, y un byte cambiado la revoca;
+    - lo que entra es la declaración con cuántos clientes la verificaron, sin sus evidencias.
+  - **Las suites enteras**: la del Estudio sigue en 100 pruebas (99 en verde y 1 que se salta sin los CSV de `.datos/`);
+    la de la plataforma da 229, todas en verde.
+  - **La migración 011** (`tools/plataforma/pruebas/capsulas-verificadas.ts`, 2): cuenta clientes por su última marca.
+    No cuentan un tenant de baja ni una evidencia caducada. Como superficie, la función da un número y el grafo enseña
+    solo lo del tenant.
+  - **Contrapruebas**: 24 cerrojos quitados del `dist` del Estudio y 3 de la migración, uno por uno. Cada uno pone su
+    suite en rojo.
+- **Lo que esta entrada aprueba**: las seis reglas como reglas del Supervisor del departamento `evolucion-paquete`, en
+  el laboratorio: clientes dummy, datos ficticios, el trío en un solo proceso y el plano de control en PGlite.
+- **Lo que esta entrada NO aprueba**:
+  - aplicar una declaración del paquete a los clientes: lleva la firma del laboratorio sobre cada una, y el lienzo
+    todavía no las lee;
+  - aplicar la migración 011 en una base real: va aparte;
+  - un motor con modelo para este departamento;
+  - apagar una regla infirmable;
+  - usar la regla de tres con clientes reales: antes van la AISIA de la historia del cliente y la de la evidencia que
+    sale de su capa.
+- **Riesgo**:
+  - **La evidencia no lleva la instrucción de la persona.** Se midió que `anonimiza` deja pasar un dato de salud
+    («paciente con diagnóstico de diabetes» sale como `entra`). Ese dato sería de un tercero que no firmó: no es
+    firmable (límite de C5), así que se rediseñó para no sacarlo de la capa.
+  - El término sí sale, pasado por el anonimizador de la capa. Antes ya pasó `sin_datos_personales` en el Supervisor
+    de `evolucion`, que hereda los límites del banco de la fase 2.
+  - El seudónimo distingue clientes por clave con una sal secreta de cada capa: con la lista de clientes no se
+    recalcula. Quien tenga la sal de una capa sí puede reconocer a ese cliente; la sal no sale de la capa.
+  - A `genes/paquete/`, que va al repo, entra la declaración sin evidencias. Las evidencias se quedan en el workspace
+    del trío del laboratorio, que en el laboratorio vive en un temporal.
+  - El conteo central confía en lo que avisan las capas: una capa que mienta sobre su ok cuenta. La evidencia que
+    pide el departamento es la segunda mitad del cerrojo.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - contrapruebas ☑: 27, cada una en rojo;
+  - regresión ☑: capa A, `npm run regresion`, 212/212. La capa B no la corre el agente, y estas reglas no tocan
+    ningún skill, prompt ni modelo;
+  - `npm run verify:gobernanza` 181/181 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit `ad3ccf6a` ☑: 44/44 gates activos en verde (13 inactivos
+    declarados, que no cuentan), con `prueba:tools` en 99 del Estudio y 229 de la plataforma; árbol `6b7d968380e5`;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — servidor de agentes: el respaldo con su ensayo y la puerta de Cloudflare, probados en local; dos gates nuevos y un .env por vertical — radio: el padrón (`.claude/gates.json`, con `revisa:puerta-agentes` activo en `validate` y `prueba:respaldo-agentes` declarado inactivo) y su proyección en `.github/workflows/gates.yml`; el compose (`docker-compose.yml`: el servicio `puerta-agentes` y el `.env` de cada vertical); el validador de la puerta (`infra/cerebro-personal/cloudflared/valida-access.mjs`); y `infra/agentes/` nuevo, rama `prp/grafo-produccion`; sin modelo, skill, prompt ni ruteo
+
+- **Cambio**:
+  1. `revisa:puerta-agentes`, activo en `validate`: la configuración de ejemplo del túnel con Access en cada regla, solo
+     127.0.0.1 y 404 al final (siete sabotajes en rojo); `cloudflared` fijado la valida sin red; ningún servicio del
+     despliegue publica un puerto; la puerta en la red del host, fuera de las redes del grafo, de solo lectura, fijada
+     por digest y sin autoactualización; cada red del grafo con los miembros de la revisión 1 de su AISIA; un `.env` por
+     vertical.
+  2. `prueba:respaldo-agentes`, declarado inactivo con su motivo (necesita Docker y tarda minutos, como
+     `prueba:grafo:pg`): el respaldo y el ensayo del GATE 3 en local con datos sintéticos, con cinco sabotajes.
+  3. El compose: el servicio `puerta-agentes` (perfil `puerta`, `cloudflared` 2026.10.0 por digest, `--no-autoupdate`,
+     red del host, de solo lectura, sin capacidades) y un `.env` por vertical (`HERMES_NEGOCIO_ENV` y
+     `HERMES_CLIENTES_ENV`, por defecto `/opt/hermes/<vertical>/.env`); `HERMES_ENV`, si está, los junta, y solo lo usa la
+     corrida de medición.
+  4. `valida-access.mjs` acepta `ssh://127.0.0.1:<puerto>`, con Access obligatorio igual que las demás reglas: la vía de
+     operación que decidió el laboratorio (D-2).
+- **Va con** (sin cambio de conducta): `infra/agentes/` (`respaldo/respalda.sh`, `respaldo/restaura.sh`,
+  `cloudflared/config.yml` de ejemplo, `revisa-puerta.mjs`, `prueba.mjs` y `prueba/`), el asiento
+  `TPL-agentes-produccion` del inventario y el PRP-028 con sus aprendizajes.
+- **Por qué**: el PRP-028, aprobado por el laboratorio el 2026-12-27 con D-2 (por la puerta, de entrada, solo SSH) y D-6
+  (un volcado por vertical con su rol). La bitácora del grafo es de solo añadir y no tenía ningún respaldo construido; los
+  HOME no estaban en el inventario; y las dos verticales compartían el `.env`, aunque FASE0 §2 separa sus credenciales.
+- **Evidencia** (2026-12-27, en la máquina del laboratorio):
+  - `npm run prueba:respaldo-agentes`: 12/12. El respaldo de un grafo con 3 evaluaciones de negocio y 2 de clientes y dos
+    HOME, cifrado (32 KB), subido por `rclone` y con su N0, su estado y su marca; sin el relleno de disco ni las cachés.
+    D-6: 3 + 2 = 5, la bitácora entera contada como superusuario (solo en la prueba). El ensayo en un grafo limpio pasa
+    las tres aserciones en 15 s (medición de laboratorio, no RTO). En rojo: archivo corrupto, llave equivocada, una fila
+    de menos con la huella rehecha, un HOME sin `SOUL.md` y una bitácora que encoge (que además no sube nada);
+  - `npm run revisa:puerta-agentes`: 22/22;
+  - el primer intento cazó dos fallos, ya en los aprendizajes del PRP: el manifiesto se anotaba su propia huella, y dos
+    sabotajes no saboteaban (uno cambiaba un comentario);
+  - `verifica:gates` coherente con el CI regenerado; `verifica:inventario` al día;
+  - el `validate` completo, tras pegar esta entrada: lo cita el PR.
+- **Lo que queda abierto**: las fases 4 a 7 del PRP-028 (provisionar, desplegar, el GATE 3 en producción y el cierre),
+  con sus decisiones D-1, D-3, D-4, D-5, D-7, D-8 y D-9; el SSH por Access desde la WSL2 del laboratorio, por medir en la
+  fase 4; qué deja cambiar el tablero de Hermes, antes de publicarlo.
+- **Gate aplicado**:
+  diff visible ☑ (el padrón, el CI, el compose, el validador e `infra/agentes/`)
+  regresión ☑ (las dos pruebas, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — servidor de agentes: lo que cazó la revisión del #502 antes de fusionarlo — la puerta deja de abrir el puerto de métricas, el respaldo mete los .env que promete el inventario y el ensayo deja de dar rojo con un respaldo bueno — radio: el compose (`docker-compose.yml`: el comando de `puerta-agentes` y el orden de `HERMES_ENV`), el texto de los dos gates del CDC anterior del mismo día en el padrón (`.claude/gates.json`: `guarda` y `evidencia` de `revisa:puerta-agentes` y `prueba:respaldo-agentes`, sin cambiar `activo` ni perfiles), `infra/agentes/` y la fila de los `.env` en `docs/FASE0-INFRAESTRUCTURA.md` §9.1, rama `prp/grafo-produccion`; sin modelo, skill, prompt ni ruteo
+
+- **Cambio**:
+  1. `puerta-agentes` corre con `--metrics 127.0.0.1:20241`. En un contenedor, la imagen fijada escucha por defecto en
+     `0.0.0.0:20241` (lo dice su propia ayuda); con la red del host, eso abría un puerto en cada interfaz del VPS, y el
+     control «Ninguno abierto» del C3 (`AISIA-servidor-agentes.md` §2 bis) no se cumplía. `revisa:puerta-agentes` lo
+     comprueba.
+  2. `respalda.sh` mete los tres `.env` en el archivo cifrado: el de cada vertical y el del compose, donde viven las
+     claves del grafo. Así lo dice la fila firmada de `BUSINESS_LOGIC.md` §4. Si falta uno, no respalda. FASE0 §9.1
+     deja de apuntar al `/opt/hermes/.env`, que el compose ya no lee.
+  3. La última evaluación se lee antes del volcado, y el ensayo pide que esté, no que sea la última: con las verticales
+     escribiendo, un respaldo bueno podía dar rojo en el GATE 3.
+  4. `HERMES_ENV` va primero: pisa el `.env` de las dos verticales aunque el entorno traiga el de cada una, como decía
+     el CDC anterior.
+  5. Robustez:
+     - si no se puede saber si Hermes corre, no se copia su HOME (antes, un `ps` que fallaba copiaba la base SQLite en
+       caliente);
+     - el HOME montado tiene que ser el configurado;
+     - `git` va con `safe.directory`, y sin commit no hay respaldo (antes, como root sobre un checkout de otro dueño,
+       daba commit «desconocido» y el ensayo no podía pasar);
+     - `RESPALDO_DIAS_LOCAL` se valida (con 0 se borraba la copia de hoy);
+     - el ensayo enseña el error HTTP y compara la identidad del conocimiento;
+     - la imagen que valida las reglas del túnel se lee del compose;
+     - el gate de redes mira todos los perfiles (`grafo-gate` es miembro de `grafo-puerta`, como en la revisión 1).
+  6. Dos pruebas que no podían fallar:
+     - «va cifrado» buscaba texto en algo comprimido; ahora exige la cabecera de age y que no sea un gzip;
+     - el sabotaje del comodín caía porque el YAML no se leía; ahora cada sabotaje tiene que caer por una regla.
+- **Por qué**: lo encontró la revisión del #502 que pidió el laboratorio el 2026-12-27. El laboratorio decidió
+  arreglarlo en el mismo PR, antes de fusionar, y dejar `revisa:puerta-agentes` activo aunque necesite Docker.
+- **Evidencia** (2026-12-27, en la máquina del laboratorio):
+  - `npm run revisa:puerta-agentes`: 23/23 (antes 22: entra la de las métricas). Contraprueba en rojo: sin
+    `--metrics`, con el orden viejo de `HERMES_ENV`, y con el validador sin la regla del comodín.
+  - `npm run prueba:respaldo-agentes`: 17/17 (antes 12). Entra la comprobación de los `.env` dentro y cuatro sabotajes:
+    un `.env` que falta, `RESPALDO_DIAS_LOCAL=0`, la última evaluación cambiada con las mismas filas, y un conocimiento
+    que no es el del respaldo. El ensayo tarda 15 s. Sobre un gzip sin cifrar, la comprobación de cifrado nueva sale en
+    rojo; la vieja salía en verde.
+  - Sin prueba local, porque la prueba no levanta las verticales: parar Hermes y comparar su HOME montado. Tampoco
+    `safe.directory`, que pide otro dueño. Los dos se miden en la fase 5, en el VPS.
+  - `verifica:gates` coherente; el CI no cambia, porque no lleva estos textos.
+  - el `validate` completo: lo cita el PR.
+- **Lo que queda abierto**: lo del CDC anterior. Las cifras del 2026-12-27 que citan la entrada anterior, la AISIA del
+  servidor y la revisión 2 de la del grafo (12/12 y 22/22) eran las de ese momento, y se quedan.
+- **Gate aplicado**:
+  diff visible ☑ (el compose, el padrón, `infra/agentes/`, las dos pruebas y FASE0 §9.1)
+  regresión ☑ (las dos pruebas con sus contrapruebas, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27

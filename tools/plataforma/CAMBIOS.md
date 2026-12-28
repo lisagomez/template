@@ -15,7 +15,20 @@
 - La lección, para la próxima fuente con OAuth, en `.claude/rules/aprendizajes-stack.md`.
 - Dos pruebas nuevas en `pruebas/jira-actualizacion.ts`: la lista durante una actualización parada en
   `/oauth/token` (antes salía «no conectada»; ahora las dos terminan y hay un solo refresco), y otro proceso que rota
-  el token durante una actualización (antes el cerrojo quedaba puesto; ahora la siguiente actualiza). 223 pruebas.
+  el token durante una actualización (antes el cerrojo quedaba puesto; ahora la siguiente actualiza). 231 pruebas, con lo que trajo `main` el 27/12.
+
+## Sin versión nueva — 2026-12-27 (el conteo de la regla de tres, spec 022)
+- **Migración 011 (`011_capsulas_verificadas.sql`).** La función `t25_priv.clientes_con_capsula(clave)` cuenta los
+  clientes cuya última marca `capsula_verificada` para esa clave está en ok. No cuenta un tenant de baja (desde su
+  fecha) ni una evidencia caducada, y devuelve un número y nada más (RF-18).
+- **Las marcas son nodos del grafo de soluciones**: de solo agregar y en la misma cadena, sin contenido. La clave es
+  el `sha256:` de gene|razón|entidad. Revertir o caducar se avisa con otra marca, sin editar la anterior.
+- **`registraCapsulaVerificada` y `clientesConCapsula`** en `src/grafo/soluciones.ts`. Una clave con texto, un tenant
+  que no existe o uno de baja se rechazan.
+- **`pruebas/evolucion-regla-de-tres.ts`**: la regla de tres de la spec 022 de punta a punta. Tres clientes dummy
+  activan su cápsula por el trío del Estudio, cada activación avisa a este conteo, y el departamento
+  `evolucion-paquete` arma la propuesta. Vive aquí porque la plataforma ya depende del `dist` del Estudio: del otro
+  lado, las dos herramientas quedaban en ciclo.
 
 ## 0.8.0 — 2026-12-15 (la metadata de los workspaces en la D1 de cada tenant)
 - **El borde ya sabe de workspaces.** Hasta aquí, la metadata de los workspaces de una agencia (cuáles hay, quién

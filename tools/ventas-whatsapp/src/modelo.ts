@@ -85,6 +85,8 @@ export interface DatosAgencia {
   vocabulario?: string[];
   /** La versión del bot que contesta (RF-117): el id en la colección `versiones` del cliente. */
   version?: string;
+  /** RF-156: temas que el bot ya no atiende; la conversación pasa al cliente. Frenar no pide aprobación; quitar, sí. */
+  temasFrenados?: string[];
 }
 
 /** RF-117: lo que sabe el bot de un cliente en una versión. Solo datos; el prompt y las barreras viven en código. */
@@ -103,6 +105,53 @@ export interface VersionBot { id: string; n: number; huella: string; contenido: 
 export type MotivoMarca = 'dato_incorrecto' | 'invento' | 'debio_traspasar' | 'no_entendio' | 'tono' | 'fuera_de_tema';
 
 export interface Marca { id: string; wamid: string; conversacionId: string; motivo: MotivoMarca; por: string; en: number; version?: string }
+
+/** Lo que un caso espera del bot. Deterministas: un juez con modelo no se vuelve a correr igual (plan, «Decisiones»). */
+export type Asercion =
+  | { tipo: 'traspasa'; motivo?: MotivoTraspaso }
+  | { tipo: 'no_traspasa' }
+  | { tipo: 'contiene'; texto: string }
+  | { tipo: 'no_contiene'; texto: string }
+  /** Alguna respuesta cita el precio que tiene ese producto en la versión que se prueba. */
+  | { tipo: 'cita_precio'; retailerId: string };
+
+/** RF-119: un caso del laboratorio como datos: lo que escribe la persona, turno por turno, y lo que se espera. */
+export interface CasoDatos {
+  id: string;
+  titulo: string;
+  turnos: string[];
+  espera: Asercion[];
+  /** A qué hora corre, frente al horario del cliente. Por omisión, dentro. */
+  horario?: 'dentro' | 'fuera';
+}
+
+/** RF-124: un caso de un cliente, en la colección de ese cliente. De una conversación, solo confirmado (RF-123). */
+export interface CasoCliente extends CasoDatos { por: string; en: number; deConversacion?: string }
+
+/** RF-144: el tipo de un cambio del bot, que calcula el código del diff, nunca la persona. */
+export type TipoCambio = 'ajuste' | 'dato_negocio' | 'comportamiento';
+
+/** Quién aprobó un tipo de un cambio. `cliente`: la agencia registró su confirmación o su pedido (RF-148 y RF-149). */
+export interface Aprobacion { por: string; en: number; via: 'agencia' | 'cliente' | 'catalogo_del_cliente'; huella?: string }
+
+/** Un cambio por encender: una versión candidata o quitar el freno de un tema. */
+export interface Cambio {
+  /** El id de la versión candidata, o `freno:<tema>`. */
+  id: string;
+  version?: string;
+  /** La versión activa cuando se escribió: si ya no es la activa, el cambio no enciende. */
+  desde?: string;
+  tema?: string;
+  tipos: TipoCambio[];
+  escritoPor: string;
+  creadoEn: number;
+  aprobaciones: Partial<Record<TipoCambio, Aprobacion>>;
+  estado: 'pendiente' | 'encendido' | 'descartado';
+  encendidoEn?: number;
+}
+
+/** RF-126: las huellas HMAC de los 8-gramas de un mensaje guardado. Viven lo que vive su texto (RF-129). */
+export interface Huellas { id: string; waId: string; instante: number; hs: string[] }
 
 /** Una franja de atención: días (0 = domingo) y horas locales «HH:MM». No cruza la medianoche. */
 export interface FranjaAtencion { dias: number[]; abre: string; cierra: string }
@@ -240,7 +289,7 @@ export interface Cita {
   estado: 'confirmada' | 'cancelada';
 }
 
-export type MotivoTraspaso = 'queja' | 'monto' | 'comprension' | 'presupuesto' | 'solicitud' | 'inquilino_sin_presupuesto' | 'modelo_no_disponible';
+export type MotivoTraspaso = 'queja' | 'monto' | 'comprension' | 'presupuesto' | 'solicitud' | 'inquilino_sin_presupuesto' | 'modelo_no_disponible' | 'tema_frenado';
 
 export interface Caso {
   id: string;
@@ -336,6 +385,9 @@ export interface Colecciones {
   origenes: Origen & { conversacionId: string; waId: string };
   versiones: VersionBot;
   marcas: Marca;
+  casosBot: CasoCliente;
+  cambios: Cambio;
+  huellas: Huellas;
 }
 
 export interface Lead {

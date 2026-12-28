@@ -290,3 +290,36 @@ justo lo que un auditor pregunta.
 - **Vigencia / próxima revisión**: hasta la fase 13 (A2A con un partner real) o la 15 (primer cliente) del PRP-020, lo
   que llegue antes. Ahí quien aprueba es del cliente y el daño deja de ser propio: persistir las tareas (migración `005`
   con RLS forzada y el dueño exigido en el almacén) es condición para desbloquear cualquiera de las dos.
+
+### 2026-12-27 — repo `lisagomez/template` · visibilidad — sigue público, con el ERP a la vista
+
+- **Decisión**: el repo sigue público.
+  - Deja sin efecto la decisión del 2026-11-27 de dejarlo privado (memoria del proyecto, nota `herramientas-empaquetadas`) y la premisa «monorepo privado» del PRP-004.
+  - `verifica:privado` sale de `predeploy` y pasa a inactivo, con su motivo, por el CDC del mismo día.
+  - El hook pre-push sigue activo y frena lo que toque `erp/`.
+- **Riesgo aceptado**:
+  - cualquiera puede leer y clonar, sin dejar rastro, todo lo versionado y su historia completa:
+    - el ERP (`erp/`), que es lo defendible según ERP-MAESTRO §1.7: reglas auditadas, packs, maestros y UUID de la casa;
+    - las herramientas;
+    - la gobernanza, incluidos este registro y la bitácora;
+    - el release `evidencia-2026-11`, con 342 imágenes;
+  - lo publicado no se recupera: volver a privado más adelante no borra un clon;
+  - no consta desde cuándo volvió a ser público; el 2026-11-27 era privado. El 2026-12-27 tenía 0 forks, 0 estrellas y 0 watchers, pero un clon no deja rastro;
+  - el correo personal del laboratorio aparece en 22 sitios de la historia;
+  - **fuera de esta firma** (límite de C5): los datos personales de clientes o de cualquier tercero. Si aparecen en el repo, en su historia o en un release, se retiran y se abre un incidente (C6); ninguna firma los autoriza. No se revisaron las 342 imágenes del release, ni nombres, direcciones o teléfonos en la historia.
+- **Mitigaciones vigentes**:
+  - los secretos no viven en el repo. `audita:secretos` revisa en cada `validate` la historia alcanzable. Los de Growth NOVA viven en `~/.growth-nova-lab/secretos/`, fuera del repo, y los permisos del agente no le dejan leerlos;
+  - los datos reales quedan fuera por `.gitignore`: el corpus del extractor, `.datos/` y las semillas de la clínica. Además, `prueba-trayectorias` rechaza RFC, CURP y correos en las trayectorias versionadas;
+  - el 2026-12-27 se buscaron RFC, CURP y correos en los 13.916 blobs de toda la historia, y teléfonos en `main`. Solo salieron:
+    - datos de prueba sintéticos (`PEPJ800101AB1`, `juan.perez@aceros.mx`, …);
+    - el RFC del SAT y el de un PAC;
+    - un buzón genérico de empresa, en una spec ya borrada;
+    - el correo público del autor de una especificación OpenAPI;
+    - números de cita del glosario de Meta;
+  - el hook pre-push frena todo push que toque `erp/` mientras el repo sea público. Solo está instalado en esta máquina (`core.hooksPath` = `scripts/hooks`);
+  - a cambio, el CI corre gratis en runners de 4 núcleos, y la regla de rama en `main` (PR y `veredicto` obligatorios) se puede hacer cumplir.
+- **Firmado por** (nombre y rol): **lisagomez** (el laboratorio), 2026-12-27
+- **Vigencia / próxima revisión**: lo que llegue primero de estas tres:
+  - el primer cliente real que deje datos o código suyo en el repo;
+  - que el ERP tenga que cambiar, porque el hook lo frena;
+  - el 2027-03-31.

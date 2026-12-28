@@ -3,7 +3,7 @@
  * en `estudio/`. El Estudio en sí no importa este punto de entrada.
  */
 export * from './nucleo/esquemas.js'
-export { canonico, entidadDe, firmado, huellaGene, idGene, revisaCapsula, revisaGene, sha256, type OpcionesCapsula } from './nucleo/revisa.js'
+export { canonico, entidadDe, erroresDeParametros, firmado, huellaGene, idGene, revisaCapsula, revisaGene, sha256, type OpcionesCapsula } from './nucleo/revisa.js'
 export { claveEquivalencia } from './nucleo/clave.js'
 export { cargaGenes, GenesInvalidos } from './nucleo/genes.js'
 export { DOMINIO_ESTUDIO, RAZONES_ESTUDIO } from './estudio/dominio.js'
@@ -14,3 +14,4 @@ export { conteosDe, metricasDe, radioDe, vueltasQueDispara, type EntradaRadio, t
 export { benchmarkPaquete, MINIMO_LABORATORIO, sombraCliente, type Benchmark, type Cambio, type Minimo, type Sombra } from './estudio/sombra.js'
 export { corrige, CorreccionInvalida, geneDeRazon, terminoSugerido, type Correccion } from './estudio/corrige.js'
 export { ACTOR_CAPA, capaEstudio, capaVigente, contradice, contradiccion, type CapaEstudio, type Conflicto, type FormaContradiccion, type GenePaquete, type OpcionesCapa } from './estudio/capa.js'
+export { armaPropuesta, esquemaAplicacion, esquemaEvidencia, esquemaPropuesta, evidenciaDeCapa, revisaPropuesta, seudonimoDe, type AnonimizadorCapa, type CapaParaEvidencia, type Evidencia, type Propuesta } from './nucleo/paquete.js'

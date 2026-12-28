@@ -12,21 +12,46 @@ import type { Almacen, AlmacenInquilino } from '../almacen/almacen.js';
 import type { Inquilino, Marca, MotivoMarca, MotivoTraspaso, VersionBot } from '../modelo.js';
 import type { Trazabilidad } from '../trazabilidad/cadena.js';
 import { conPlazos } from './guardado.js';
-import { aplicaCorreccion, creaVersion, type Correccion } from './versiones.js';
+import { aplicaCorrecciones, creaVersion, type Correccion } from './versiones.js';
 
 /** Quién de la agencia tiene asignado qué cliente. Una sola fuente: dos listas de quién ve a quién divergen. */
 export interface Personal {
   asignados(persona: string): Promise<string[]>;
+  /** Quiénes tienen asignado a un cliente: RF-154 pregunta si hay alguien más que quien escribió el cambio. */
+  asignadasA(clienteId: string): Promise<string[]>;
 }
 
 export function personalEnMemoria(asignaciones: Record<string, string[]>): Personal {
-  return { async asignados(persona) { return [...(asignaciones[persona] ?? [])]; } };
+  return {
+    async asignados(persona) { return [...(asignaciones[persona] ?? [])]; },
+    async asignadasA(clienteId) { return Object.keys(asignaciones).filter((p) => asignaciones[p]!.includes(clienteId)).sort(); },
+  };
 }
 
 export const MOTIVOS_MARCA: readonly MotivoMarca[] = ['dato_incorrecto', 'invento', 'debio_traspasar', 'no_entendio', 'tono', 'fuera_de_tema'];
 
 /** RF-113: la única respuesta para un cliente ajeno, inexistente o fuera del modo agencia. */
-const NO_EXISTE = Object.freeze({ ok: false as const, error: 'no existe' });
+export const NO_EXISTE = Object.freeze({ ok: false as const, error: 'no existe' });
+
+export type Acceso = { i: Inquilino; datos: AlmacenInquilino; traza: Trazabilidad };
+
+/**
+ * El único camino de entrada a un cliente para una persona de la agencia, y su registro en la cadena (RF-113 y
+ * RF-114). Lo usan la revisión y el laboratorio. `almacen` ya va con los plazos.
+ */
+export function creaEntrada(o: { almacen: Almacen; personal: Personal; traza: Trazabilidad | null }) {
+  /** Las dos lecturas van siempre, asignado o no, para que el tiempo tampoco distinga. */
+  async function entra(persona: string, clienteId: string): Promise<Acceso | typeof NO_EXISTE> {
+    const [asignados, i] = await Promise.all([o.personal.asignados(persona), o.almacen.inquilino(clienteId)]);
+    if (!asignados.includes(clienteId) || !i?.agencia) return NO_EXISTE;
+    if (!o.traza) return NO_EXISTE;
+    return { i, datos: o.almacen.de(clienteId), traza: o.traza };
+  }
+  /** RF-114: quién y cuándo, en la cadena del cliente. Sin texto: la acción y los ids. */
+  const registra = (a: Acceso, persona: string, accion: string, ref: string, datos: Record<string, string | number> = {}) =>
+    a.traza.registra(a.i.id, 'ACCESO_AGENCIA', ref, { accion, ref, ...datos }, { accion, ...datos }, `agencia:${persona}`);
+  return { entra, registra };
+}
 
 export interface CifrasVersion {
   version: string;
@@ -50,18 +75,7 @@ export interface OpcionesRevision {
 
 export function creaRevision(o: OpcionesRevision) {
   const almacen = conPlazos(o.almacen, o.reloj);
-  type Acceso = { i: Inquilino; datos: AlmacenInquilino; traza: Trazabilidad };
-
-  /** El único camino de entrada. Las dos lecturas van siempre, asignado o no, para que el tiempo tampoco distinga. */
-  async function entra(persona: string, clienteId: string): Promise<Acceso | typeof NO_EXISTE> {
-    const [asignados, i] = await Promise.all([o.personal.asignados(persona), almacen.inquilino(clienteId)]);
-    if (!asignados.includes(clienteId) || !i?.agencia) return NO_EXISTE;
-    if (!o.traza) return NO_EXISTE;
-    return { i, datos: almacen.de(clienteId), traza: o.traza };
-  }
-  /** RF-114: quién y cuándo, en la cadena del cliente. Sin texto: la acción y los ids. */
-  const registra = (a: Acceso, persona: string, accion: string, ref: string, datos: Record<string, string | number> = {}) =>
-    a.traza.registra(a.i.id, 'ACCESO_AGENCIA', ref, { accion, ref, ...datos }, { accion, ...datos }, `agencia:${persona}`);
+  const { entra, registra } = creaEntrada({ almacen, personal: o.personal, traza: o.traza });
 
   return {
     /** RF-112: las conversaciones del cliente, sin texto ni teléfono. */
@@ -95,17 +109,21 @@ export function creaRevision(o: OpcionesRevision) {
       await registra(a, persona, 'marca', marca.id, { motivo });
       return { ok: true, valor: marca };
     },
-    /** RF-116: la corrección crea una versión candidata en ESE cliente. Encenderla con aprobación es la fase 6. */
-    async corrige(persona: string, clienteId: string, correccion: Correccion): Promise<Resultado<VersionBot>> {
+    /**
+     * RF-116: la corrección crea una versión candidata en ESE cliente, sobre la activa. Puede llevar varias correcciones;
+     * qué tipo de cambio es lo calcula `aprobacion.ts` (RF-144): la persona no lo declara.
+     */
+    async corrige(persona: string, clienteId: string, correccion: Correccion | Correccion[]): Promise<Resultado<VersionBot>> {
       const a = await entra(persona, clienteId);
       if ('ok' in a) return a;
       const base = a.i.agencia?.version ? await a.datos.lee('versiones', a.i.agencia.version) : undefined;
       if (!base) return { ok: false, error: 'el bot de este cliente no tiene versión activa: primero se enciende' };
-      if (correccion.tipo === 'respuesta' && !(await a.datos.lee('marcas', correccion.marcaId))) return NO_EXISTE;
-      const nuevo = aplicaCorreccion(base.contenido, correccion);
+      const lista = Array.isArray(correccion) ? correccion : [correccion];
+      for (const c of lista) if (c.tipo === 'respuesta' && !(await a.datos.lee('marcas', c.marcaId))) return NO_EXISTE;
+      const nuevo = aplicaCorrecciones(base.contenido, lista);
       if (!nuevo.ok) return nuevo;
       const v = await creaVersion(a.datos, nuevo.valor, persona, o.reloj(), base.id);
-      await registra(a, persona, 'corrige', v.id, { tipo: correccion.tipo, desde: base.id });
+      await registra(a, persona, 'corrige', v.id, { tipo: lista.map((c) => c.tipo).join(','), desde: base.id });
       return { ok: true, valor: v };
     },
     /** RF-118: por versión y sin texto, resolución, traspasos por motivo y lo que tarda el cliente en contestarlos. */
