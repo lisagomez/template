@@ -145,6 +145,6 @@ como datos y su corrida en un circuito propio, sin envíos), `cambios.ts` (el ti
 vías, vuelta atrás, freno, catálogo del cliente), `laboratorio.ts` y `desidentifica.ts` (casos de una conversación,
 confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera del afinado). Encender escribe la
 versión en el cliente y sus productos. El freno reconoce el tema con otras palabras (`agente/temas.ts`: formas y
-raíces a la entrada; a la salida, lo que el bot iba a mandar). Que el modelo sepa de los temas frenados toca su prompt:
-CDC aparte, sin firmar. Paquete: 168 de 168, 44 contrapruebas. La fase entró por el #505; el freno con otras
-palabras, en el PR siguiente. Sigue la fase 7 (TAR-42).
+raíces a la entrada; a la salida, lo que el bot iba a mandar). Que el modelo sepa de los temas frenados toca su
+prompt: `ventas-v2`, sumado al CDC del routing, que espera la corrida real. Paquete: 168 de 168, 44 contrapruebas. La
+fase entró por el #505; el freno con otras palabras, en el PR siguiente. Sigue la fase 7 (TAR-42).

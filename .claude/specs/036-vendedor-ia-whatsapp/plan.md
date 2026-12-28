@@ -380,7 +380,8 @@ y el BSP.
 - Brechas: el almacén de los comunes es de memoria (el de producción va en el esquema de la fase 8); una paráfrasis
   pasa el filtro, como ya decía el C3. El catálogo completo no pasa por el freno: listarlo no es una conversación del
   tema, y el precio que muestra lo fija la versión. El modelo no sabe qué temas están frenados: decírselo es tocar su
-  prompt, y eso va en un CDC aparte, que firma el laboratorio.
+  prompt (`ventas-v2`), y entra con el CDC pendiente de la clase del agente en el routing
+  (`piloto/CDC-routing-PROPUESTA.md`), que pide la corrida con el modelo real. El modelo simulado no lee el prompt.
 - Las pruebas del paquete las revisa el typecheck de la raíz, no el `tsconfig` del paquete, que solo ve `src`. El
   primer validate salió en rojo porque el doble de `Personal` de la fase 5 no tenía `asignadasA`. Tras cambiar una
   interfaz, `npx tsc --noEmit` en la raíz antes del validate.
