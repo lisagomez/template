@@ -21,21 +21,10 @@ import { buscaFaq } from '../dominios/soporte.js';
 import { compacta } from './optimizacion.js';
 import { vistaParaModelo } from './vista-modelo.js';
 import { temaQueToca, textoDeTareas } from './temas.js';
+import { instrucciones } from './prompt.js';
 import { cuandoAbre, dentroDeHorario } from '../agencia/horario.js';
 import { firmaTokenFlow, leeTokenFlow, type TipoFlow } from '../flows/token.js';
 import { pliega, DIA } from '../comun/base.js';
-
-export const PROMPT_VENTAS_V1 = 'ventas-v1';
-
-export function instrucciones(i: Inquilino): string {
-  return [
-    `Eres el asistente de ventas de ${i.nombre}, ${i.giro} en ${i.ciudad}. Versión ${PROMPT_VENTAS_V1}.`,
-    `Solo hablas de ${i.nombre}: su catálogo, pedidos, reservaciones, horarios y políticas. Cualquier otro tema lo declinas con amabilidad.`,
-    'Precios y existencias SOLO de las herramientas; nunca los inventes ni los estimes.',
-    `Si el cliente se queja o pide una persona, usa escalar_a_humano: lo atiende ${i.dueno.nombre}.`,
-    'Respuestas cortas, en español de México, tuteando. No pidas datos de tarjeta: el pago va por la liga.',
-  ].join('\n');
-}
 
 export interface OpcionesOrquestador {
   modelo: ModeloLenguaje;
@@ -187,6 +176,12 @@ class Sesion {
     const tema = temaQueToca(texto, this.i.agencia?.temasFrenados ?? [])?.tema;
     if (tema) await this.traspasa('tema_frenado', `tema frenado: ${tema}`);
     return Boolean(tema);
+  }
+
+  /** El modelo escala. Si es por un tema frenado (`ventas-v2`), el caso lleva el tema, no lo que escribió el modelo. */
+  private async escala(motivo: string): Promise<void> {
+    const tema = /^tema frenado/i.test(motivo.trim()) ? temaQueToca(motivo, this.i.agencia?.temasFrenados ?? [])?.tema : undefined;
+    await (tema ? this.traspasa('tema_frenado', `tema frenado: ${tema}`) : this.traspasa('solicitud', motivo));
   }
 
   /** Una pregunta frecuente, si ni ella ni su respuesta ni las palabras que la disparan tocan un tema frenado. */
@@ -380,7 +375,7 @@ class Sesion {
     }
     const resultados: Array<{ llamada: LlamadaHerramienta; tarea?: Tarea }> = [];
     for (const llamada of r1.respuesta.llamadas.slice(0, 3)) {
-      if (llamada.herramienta === 'escalar_a_humano') { await this.traspasa('solicitud', String(llamada.argumentos.motivo ?? 'el agente escaló')); return; }
+      if (llamada.herramienta === 'escalar_a_humano') { await this.escala(String(llamada.argumentos.motivo ?? 'el agente escaló')); return; }
       resultados.push({ llamada, ...(await this.ejecuta(llamada)) });
     }
     let final = r1.respuesta;
