@@ -22,6 +22,7 @@ import { conPlazos } from './guardado.js';
 import { creaEntrada, NO_EXISTE, type Acceso, type Personal } from './revision.js';
 import { aplicaVersion, creaVersion, huellaDe } from './versiones.js';
 import { diferencias, tiposDe, type DiferenciaVersion } from './cambios.js';
+import { ajustesEncendidosEn, type AjusteDelMes } from './informe.js';
 import { correCasosDe, nombraFallas, type Corrida } from './casos.js';
 import type { CasosComunes } from './huellas.js';
 import type { Avisos } from './vigilancia.js';
@@ -237,17 +238,8 @@ export function creaAprobacion(o: OpcionesAprobacion) {
       return { ok: true, valor: { encendido: true, version: v.id } };
     },
 
-    /** RF-147: los ajustes encendidos en un periodo, para el informe del mes al cliente (RF-140, fase 7). */
-    async ajustesEncendidos(clienteId: string, desde: number, hasta: number): Promise<Array<{ version: string; encendidoEn: number; diferencias: DiferenciaVersion[] }>> {
-      const datos = almacen.de(clienteId);
-      const salida: Array<{ version: string; encendidoEn: number; diferencias: DiferenciaVersion[] }> = [];
-      for (const c of await datos.lista('cambios')) {
-        if (c.estado !== 'encendido' || !c.version || !c.desde || !c.tipos.includes('ajuste') || c.encendidoEn === undefined || c.encendidoEn < desde || c.encendidoEn >= hasta) continue;
-        const [v, b] = await Promise.all([datos.lee('versiones', c.version), datos.lee('versiones', c.desde)]);
-        if (v && b) salida.push({ version: c.version, encendidoEn: c.encendidoEn, diferencias: diferencias(b.contenido, v.contenido).filter((d) => d.tipo === 'ajuste') });
-      }
-      return salida.sort((x, y) => x.encendidoEn - y.encendidoEn);
-    },
+    /** RF-147: los ajustes encendidos en un periodo; el informe del mes (RF-140) los lee con `ajustesEncendidosEn`. */
+    ajustesEncendidos: (clienteId: string, desde: number, hasta: number): Promise<AjusteDelMes[]> => ajustesEncendidosEn(almacen.de(clienteId), desde, hasta),
   };
 }
 

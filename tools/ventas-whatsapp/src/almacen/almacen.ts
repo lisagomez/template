@@ -29,6 +29,11 @@ export interface Almacen {
   de(inquilinoId: string): AlmacenInquilino;
   /** Idempotencia: `true` la primera vez que se ve la llave, `false` después. */
   primeraVez(llave: string): Promise<boolean>;
+  /**
+   * RF-143: borra el inquilino entero: su registro, todos sus documentos y sus llaves de idempotencia (empiezan por su
+   * id). Devuelve cuántos documentos había por colección, o `null` si no existía.
+   */
+  borraInquilino(id: string): Promise<Record<string, number> | null>;
 }
 
 export interface Volcado {
@@ -84,6 +89,16 @@ export function almacenEnMemoria(inicial?: Volcado, alGuardar?: (v: Volcado) => 
         async lista(col) { return [...coleccion(inquilinoId, col).values()].map((v) => copia(v)) as never; },
         async borra(col, id) { const habia = coleccion(inquilinoId, col).delete(id); if (habia) persiste(); return habia; },
       };
+    },
+    async borraInquilino(id) {
+      if (!inquilinos.has(id)) return null;
+      const cuenta: Record<string, number> = {};
+      for (const [col, docs] of datos.get(id) ?? []) if (docs.size) cuenta[col] = docs.size;
+      inquilinos.delete(id);
+      datos.delete(id);
+      for (const k of [...vistos]) if (k.startsWith(`${id}:`)) vistos.delete(k);
+      persiste();
+      return cuenta;
     },
     async primeraVez(llave) {
       if (vistos.has(llave)) return false;

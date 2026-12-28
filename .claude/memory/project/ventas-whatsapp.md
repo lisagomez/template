@@ -147,4 +147,11 @@ confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera
 versión en el cliente y sus productos. El freno reconoce el tema con otras palabras (`agente/temas.ts`: formas y
 raíces a la entrada; a la salida, lo que el bot iba a mandar). Que el modelo sepa de los temas frenados toca su
 prompt: `ventas-v2`, sumado al CDC del routing, que espera la corrida real. Paquete: 168 de 168, 44 contrapruebas. La
-fase entró por el #505; el freno con otras palabras, en el PR siguiente. Sigue la fase 7 (TAR-42).
+fase entró por el #505; el freno con otras palabras, por el #509.
+
+**2026-12-28, fase 7 (TAR-42), rama `ventas-whatsapp/agencia-fase7`:** `agencia/informe.ts`: el `tic` cierra cada mes de
+facturación con un informe por cliente (lo que salió, gratis por cupo, anuncio o ventana, con costo, y los ajustes del
+mes), y marca lo no verificado; cada envío guarda su tipo de precio y si usó cupo. `agencia/salida.ts`: baja (calla al
+bot, baja del BSP, aviso al cliente, no vuelve a encender), archivo con huella y entrega de esa huella, que borra el
+cliente entero (`borraInquilino`) y deja una constancia firmada sin datos. Paquete: 179 de 179, 32 contrapruebas. Sigue
+la fase 8 (TAR-43).

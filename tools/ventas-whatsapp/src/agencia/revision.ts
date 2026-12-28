@@ -9,7 +9,7 @@
  */
 import type { GeneradorIds, Reloj, Resultado } from '../comun/base.js';
 import type { Almacen, AlmacenInquilino } from '../almacen/almacen.js';
-import type { Inquilino, Marca, MotivoMarca, MotivoTraspaso, VersionBot } from '../modelo.js';
+import type { Caso, Inquilino, Marca, Mensaje, MotivoMarca, MotivoTraspaso, VersionBot } from '../modelo.js';
 import type { Trazabilidad } from '../trazabilidad/cadena.js';
 import { conPlazos } from './guardado.js';
 import { aplicaCorrecciones, creaVersion, type Correccion } from './versiones.js';
@@ -62,6 +62,23 @@ export interface CifrasVersion {
   traspasosPorMotivo: Partial<Record<MotivoTraspaso, number>>;
   /** Minutos entre el traspaso y que el cliente lo tomó. */
   minutosParaContestar: { casos: number; mediana: number | null };
+}
+
+/** RF-118: las cifras de cada versión, sin texto. Las usa también el archivo de salida (RF-142). */
+export function cifrasPorVersion(mensajes: Mensaje[], casos: Caso[]): CifrasVersion[] {
+  const porVersion = new Map<string, Set<string>>();
+  for (const m of mensajes) if (m.autor === 'agente' && m.version) porVersion.set(m.version, (porVersion.get(m.version) ?? new Set()).add(m.conversacionId));
+  return [...porVersion].sort(([x], [y]) => x.localeCompare(y)).map(([version, convs]) => {
+    const suyos = casos.filter((c) => c.version === version);
+    const traspasadas = new Set(suyos.map((c) => c.conversacionId)).size;
+    const minutos = suyos.filter((c) => c.tomadoEn !== undefined).map((c) => (c.tomadoEn! - c.abiertoEn) / 60_000).sort((x, y) => x - y);
+    const motivos: Partial<Record<MotivoTraspaso, number>> = {};
+    for (const c of suyos) motivos[c.motivo] = (motivos[c.motivo] ?? 0) + 1;
+    return {
+      version, conversaciones: convs.size, traspasadas, tasaResolucion: convs.size ? (convs.size - traspasadas) / convs.size : null, traspasosPorMotivo: motivos,
+      minutosParaContestar: { casos: minutos.length, mediana: minutos.length ? minutos[Math.floor((minutos.length - 1) / 2)]! : null },
+    };
+  });
 }
 
 export interface OpcionesRevision {
@@ -132,19 +149,7 @@ export function creaRevision(o: OpcionesRevision) {
       if ('ok' in a) return a;
       await registra(a, persona, 'cifras', clienteId);
       const [mensajes, casos] = await Promise.all([a.datos.lista('mensajes'), a.datos.lista('casos')]);
-      const porVersion = new Map<string, Set<string>>();
-      for (const m of mensajes) if (m.autor === 'agente' && m.version) porVersion.set(m.version, (porVersion.get(m.version) ?? new Set()).add(m.conversacionId));
-      return { ok: true, valor: [...porVersion].sort(([x], [y]) => x.localeCompare(y)).map(([version, convs]) => {
-        const suyos = casos.filter((c) => c.version === version);
-        const traspasadas = new Set(suyos.map((c) => c.conversacionId)).size;
-        const minutos = suyos.filter((c) => c.tomadoEn !== undefined).map((c) => (c.tomadoEn! - c.abiertoEn) / 60_000).sort((x, y) => x - y);
-        const motivos: Partial<Record<MotivoTraspaso, number>> = {};
-        for (const c of suyos) motivos[c.motivo] = (motivos[c.motivo] ?? 0) + 1;
-        return {
-          version, conversaciones: convs.size, traspasadas, tasaResolucion: convs.size ? (convs.size - traspasadas) / convs.size : null, traspasosPorMotivo: motivos,
-          minutosParaContestar: { casos: minutos.length, mediana: minutos.length ? minutos[Math.floor((minutos.length - 1) / 2)]! : null },
-        };
-      }) };
+      return { ok: true, valor: cifrasPorVersion(mensajes, casos) };
     },
   };
 }

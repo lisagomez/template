@@ -19,7 +19,10 @@ import type { DatosAgencia, Inquilino } from '../modelo.js';
 export const CODIGO_FALTA_DE_PAGO = 131042;
 export const UMBRAL_AVISO_CUPO = 0.8;
 
-export interface Aviso { tipo: 'cupo_80' | 'pausa' | 'traspaso' | 'recordatorio_traspaso' | 'olvido' | 'catalogo_rechazado'; texto: string }
+export interface Aviso {
+  tipo: 'cupo_80' | 'pausa' | 'traspaso' | 'recordatorio_traspaso' | 'olvido' | 'catalogo_rechazado' | 'informe_mes' | 'baja';
+  texto: string;
+}
 
 /**
  * Los avisos fuera del chat. Se inyectan porque el canal no está decidido (duda de RF-109: cada opción cambia quién más
