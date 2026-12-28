@@ -466,14 +466,14 @@ ahora, no después.
 
 | Activo | Dónde | Método | Criticidad | ¿Aplica? |
 |---|---|---|---|---|
-| Volúmenes `.hermes` ×2 (`negocio`, `clientes`) | `/opt/hermes/*/.hermes` | borg (root) | **Crítica** — memoria irrecuperable | Sí |
-| `.env` del servidor de agentes | `/opt/hermes/.env` | borg, **cifrado con `age` antes** | **Crítica** — contiene secretos | Sí |
+| Volúmenes `.hermes` ×2 (`negocio`, `clientes`) | `/opt/hermes/*/.hermes` | en frío, en el archivo diario cifrado a R2 (`infra/agentes/respaldo/`) | **Crítica** — memoria irrecuperable | Sí |
+| `.env` del servidor de agentes (uno por vertical y el del compose, con las claves del grafo) | `/opt/hermes/<vertical>/.env` y el `.env` del checkout | en el archivo diario **cifrado con `age`** a R2 (`infra/agentes/respaldo/`) | **Crítica** — contiene secretos | Sí |
 | `.env.production` de la app | servidor de la app | borg, **cifrado con `age` antes** | **Crítica** | Si hay app desplegada |
 | Supabase (tablas del proyecto) | Supabase gestionado | PITR del proveedor + dump lógico mensual | **Crítica** | Si el proyecto usa Supabase |
 | Certificados Caddy (`caddy_data`) | volumen docker | borg | Baja — se regeneran solos | Opcional |
 | Código y configuración | GitHub | ya versionado | Baja | Sí |
 | Esquema `erp` (DDL, roles, RLS) | `erp/migrations/` en el monorepo | git; se reconstruye con `erp/instalacion/instalar.sh` y se comprueba con `npm run erp:prueba` (≡ producción, medido) | Baja — el DDL; los **datos** del esquema `erp` van en la fila de Supabase (Crítica). Las contraseñas de los logins no se restauran: se recrean con el instalador | Si el proyecto lleva el ERP |
-| Bitácora del grafo (esquema `bitacora`) | volumen `grafo_pg` | `pg_dump -n bitacora` diario, a borg; RPO y RTO **desconocidos** hasta cerrar el GATE 3 | **Crítica** — es de solo añadir y no se regenera | Si el grafo está desplegado |
+| Bitácora del grafo (esquema `bitacora`) | volumen `grafo_pg` | un `pg_dump` por vertical con su rol, en el archivo diario cifrado a R2 (`infra/agentes/respaldo/respalda.sh`); RPO y RTO **desconocidos** hasta el ensayo del GATE 3 en producción | **Crítica** — es de solo añadir y no se regenera | Si el grafo está desplegado |
 | Conocimiento del grafo (esquema `conocimiento`) | volumen `grafo_pg` | ninguno: se regenera del pin (`migra.py`) | Baja — sale del pin firmado | Si el grafo está desplegado |
 | _[activo propio del proyecto]_ | | | | |
 

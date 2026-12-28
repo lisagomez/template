@@ -53,8 +53,12 @@
 >   (`security.allow_lazy_installs: false`: sin él, un HOME nuevo instala `google`, `hermes-mobile-app-connector` y
 >   `qqbot` del catálogo en vivo de Nous). Las corridas aceptan `CORRIDA_PREGUNTAS` y `CORRIDA_REPETICIONES_ARRIBA`.
 > - **Producción** (decidido el 2026-12-27): Cloudflare como puerta (Tunnel + Access) y un VPS con Docker, proveedor
->   por decidir; respaldos cifrados en R2. Plan: PRP-028 (rama `prp/grafo-produccion`), pendiente de aprobar, con nueve
->   decisiones abiertas (D-1 a D-9).
+>   por decidir; respaldos cifrados en R2. Plan: PRP-028 (rama `prp/grafo-produccion`), aprobado el 2026-12-27 con D-2
+>   (solo SSH por la puerta) y D-6 (un `pg_dump` por vertical con su rol). Fases 1 y 2 probadas en local
+>   (`prueba:respaldo-agentes` 17/17, `revisa:puerta-agentes` 23/23, tras la revisión del #502: métricas de
+>   cloudflared en 0.0.0.0 y los `.env` fuera del respaldo, entre otros); la 3 firmada ese día: el CDC, la AISIA del
+>   servidor (`AISIA-servidor-agentes.md`, con su C3), la revisión 2 de la del grafo y el inventario. Las fases 4 a 7
+>   esperan D-1, D-3, D-4, D-5, D-7, D-8 y D-9.
 > - ~~La ruta REST desde las verticales~~: cerrada con el #460 (fusionado el 2026-12-21). Sí existía: la vertical
 >   compartía red con el grafo, leía sin token y para evaluar recibía 401; el #455 decía que no existía. Opción A: cada
 >   vertical ve solo su puente y el grafo sale de `interna` (medido en `f19`), con la revisión 1 de la AISIA firmada el

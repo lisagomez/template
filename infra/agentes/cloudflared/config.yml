@@ -1,0 +1,31 @@
+# Puerta de Cloudflare del servidor de agentes (PRP-028, fase 2): túnel nombrado + Access. SOLO configuración de
+# ejemplo: nada aquí contacta a Cloudflare, no hay credenciales y no se corrió `tunnel login` ni `tunnel create`.
+# Crear el túnel, el hostname y la aplicación de Access lo hace una persona en el panel (fase 4, gate humano), y la
+# configuración real vive en el VPS (/etc/cloudflared/config.yml), con sus hostnames y su archivo de credenciales.
+#
+# De entrada, la puerta solo sirve el SSH del operador (D-2, decidido el 2026-12-27). Del lado del laboratorio,
+# `cloudflared access ssh` hace de ProxyCommand y el servidor sigue exigiendo su llave SSH: son dos puertas, no una.
+# Nada del grafo pasa por aquí (la AISIA del grafo no lo autoriza), ni los tableros de Hermes, hasta medir qué dejan
+# cambiar.
+#
+# Reglas que exige valida-access.mjs (y que `cloudflared tunnel ingress validate` no revisa por sí solo):
+#   - cada regla que lleva a un servicio tiene Access obligatorio: originRequest.access.required: true, con
+#     teamName y al menos un audTag;
+#   - los servicios son solo de 127.0.0.1 (http, https o ssh);
+#   - la última regla es `http_status:404`: lo que no casa con nada no llega a ningún lado;
+#   - sin warp-routing (no se abre la red privada por el túnel).
+tunnel: agentes-vps-ejemplo
+credentials-file: /etc/cloudflared/agentes-vps-ejemplo.json
+
+ingress:
+  # El SSH del operador. Access (correo y PIN de la política) y, detrás, la llave SSH del servidor.
+  - hostname: ssh-agentes.example.com
+    service: ssh://127.0.0.1:22
+    originRequest:
+      access:
+        required: true
+        teamName: equipo-ejemplo
+        audTag:
+          - aud-ejemplo-ssh-agentes
+  # Ninguna otra ruta: lo demás responde 404 sin tocar el servidor.
+  - service: http_status:404
