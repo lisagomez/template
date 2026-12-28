@@ -8,9 +8,11 @@
 - **`renuevaAcceso` comparte la promesa en vuelo** por base y tenant: quien llega durante una renovación espera la
   misma y recibe el mismo acceso, y Atlassian ve una sola rotación. El `where sobre` sigue guardando lo de antes:
   desconectar y volver a conectar a media renovación, y dos procesos a la vez.
-- **Una actualización descartada suelta su cerrojo.** Con dos procesos renovando a la vez, la que perdía dejaba la
-  fila con `en_curso` puesto, y el tenant quedaba «en curso» una hora (`CERROJO_MUERTO_MS`). Ahora se suelta, solo si
-  sigue siendo el de su turno.
+- **Toda salida de una actualización suelta su cerrojo, en un `finally`.** Con dos procesos renovando a la vez, la que
+  perdía salía «descartada» sin soltarlo, y el tenant quedaba «en curso» una hora (`CERROJO_MUERTO_MS`): soltarlo en
+  cada `return` había dejado uno sin soltar. Ahora lo suelta `sueltaCerrojo` al salir, sea cual sea la salida, y solo
+  si sigue siendo el de su turno. Si la base no responde, no tapa el resultado: el cerrojo caduca solo.
+- La lección, para la próxima fuente con OAuth, en `.claude/rules/aprendizajes-stack.md`.
 - Dos pruebas nuevas en `pruebas/jira-actualizacion.ts`: la lista durante una actualización parada en
   `/oauth/token` (antes salía «no conectada»; ahora las dos terminan y hay un solo refresco), y otro proceso que rota
   el token durante una actualización (antes el cerrojo quedaba puesto; ahora la siguiente actualiza). 223 pruebas.
