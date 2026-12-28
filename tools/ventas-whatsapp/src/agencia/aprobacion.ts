@@ -14,7 +14,8 @@
 import { pliega, type Reloj, type Resultado } from '../comun/base.js';
 import type { Almacen } from '../almacen/almacen.js';
 import type { ModeloLenguaje } from '../agente/modelos.js';
-import type { Cambio, TipoCambio, VersionBot } from '../modelo.js';
+import { MAX_FORMAS, raices } from '../agente/temas.js';
+import type { Cambio, TemaFrenado, TipoCambio, VersionBot } from '../modelo.js';
 import type { Trazabilidad } from '../trazabilidad/cadena.js';
 import { aplicaHoja, leeCsvCatalogo, type Producto } from '../dominios/catalogo.js';
 import { conPlazos } from './guardado.js';
@@ -91,7 +92,7 @@ export function creaAprobacion(o: OpcionesAprobacion) {
     if (pendientes.length) { await a.datos.guarda('cambios', x.cambio.id, x.cambio); return { ok: true, valor: { encendido: false, faltan: pendientes } }; }
     if (x.version) await aplicaVersion(almacen, a.i, x.version);
     else if (x.cambio.tema) {
-      const sin = (a.i.agencia?.temasFrenados ?? []).filter((t) => pliega(t) !== pliega(x.cambio.tema!));
+      const sin = (a.i.agencia?.temasFrenados ?? []).filter((t) => pliega(t.tema) !== pliega(x.cambio.tema!));
       await almacen.guardaInquilino({ ...a.i, agencia: { ...a.i.agencia!, temasFrenados: sin } });
     }
     await a.datos.guarda('cambios', x.cambio.id, { ...x.cambio, estado: 'encendido', encendidoEn: o.reloj() });
@@ -167,16 +168,24 @@ export function creaAprobacion(o: OpcionesAprobacion) {
       return { ok: true, valor: { version: anterior.id } };
     },
 
-    /** RF-156: desde ya, cada conversación de ese tema pasa al cliente. Sin aprobación. */
-    async frenaTema(persona: string, clienteId: string, tema: string): Promise<Resultado<{ temas: string[] }>> {
+    /**
+     * RF-156: desde ya, cada conversación de ese tema pasa al cliente. Sin aprobación. Las formas son las otras maneras
+     * de nombrarlo (`agente/temas.ts`); frenar otra vez el mismo tema le suma las nuevas, porque eso solo frena más.
+     */
+    async frenaTema(persona: string, clienteId: string, tema: string, formas: string[] = []): Promise<Resultado<{ temas: TemaFrenado[] }>> {
       const a = await entra(persona, clienteId);
       if ('ok' in a) return a;
-      const t = typeof tema === 'string' ? tema.trim() : '';
-      if (!t || [...t].length > 60) return falla('el tema es una frase corta, de hasta 60 caracteres');
+      const frases = [tema, ...(Array.isArray(formas) ? formas : [null])].map((f) => (typeof f === 'string' ? f.trim() : ''));
+      if (frases.some((f) => !f || [...f].length > 60)) return falla('el tema y cada forma son frases cortas, de hasta 60 caracteres');
+      if (frases.some((f) => !raices(f).length)) return falla('cada forma necesita una palabra de tres letras o más que no sea un artículo ni una preposición');
+      const [t, ...nuevas] = frases as [string, ...string[]];
       const frenados = a.i.agencia?.temasFrenados ?? [];
-      const temas = frenados.some((f) => pliega(f) === pliega(t)) ? frenados : [...frenados, t];
+      const ya = frenados.find((f) => pliega(f.tema) === pliega(t));
+      const unidas = [...(ya?.formas ?? []), ...nuevas].filter((f, k, xs) => xs.findIndex((y) => pliega(y) === pliega(f)) === k);
+      if (unidas.length > MAX_FORMAS) return falla(`un tema lleva hasta ${MAX_FORMAS} formas`);
+      const temas = [...frenados.filter((f) => f !== ya), { tema: ya?.tema ?? t, formas: unidas }];
       await almacen.guardaInquilino({ ...a.i, agencia: { ...a.i.agencia!, temasFrenados: temas } });
-      await registra(a, persona, 'frena', `freno:${pliega(t)}`);
+      await registra(a, persona, 'frena', `freno:${pliega(t)}`, { formas: unidas.length });
       return { ok: true, valor: { temas } };
     },
 
@@ -184,7 +193,7 @@ export function creaAprobacion(o: OpcionesAprobacion) {
     async quitaFreno(persona: string, clienteId: string, tema: string): Promise<Resultado<Cambio>> {
       const a = await entra(persona, clienteId);
       if ('ok' in a) return a;
-      const frenado = (a.i.agencia?.temasFrenados ?? []).find((f) => pliega(f) === pliega(String(tema ?? '').trim()));
+      const frenado = (a.i.agencia?.temasFrenados ?? []).find((f) => pliega(f.tema) === pliega(String(tema ?? '').trim()))?.tema;
       if (!frenado) return falla('ese tema no está frenado');
       const cambio: Cambio = { id: `freno:${pliega(frenado)}:${o.reloj()}`, tema: frenado, tipos: ['comportamiento'], escritoPor: persona, creadoEn: o.reloj(), aprobaciones: {}, estado: 'pendiente' };
       await a.datos.guarda('cambios', cambio.id, cambio);

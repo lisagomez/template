@@ -13,13 +13,14 @@ import type { AlmacenInquilino } from '../almacen/almacen.js';
 import type { MensajeEntrante } from '../meta/webhook.js';
 import type { MensajeSaliente } from '../meta/mensajes.js';
 import { mesDeFacturacion, type TarjetaDeTarifas } from '../meta/tarifas.js';
-import type { Contacto, Conversacion, Inquilino, MotivoTraspaso } from '../modelo.js';
+import type { Contacto, Conversacion, Faq, Inquilino, MotivoTraspaso } from '../modelo.js';
 import { artefacto, type BusA2A, type Tarea } from './a2a-modelo.js';
 import { esQueja, pideHumano, revisaEntrada, revisaSalida, VOCABULARIO_COMERCIO, type Respaldo } from './barreras.js';
 import { HERRAMIENTAS, formatoPrecio, intencion, textoDeProductos, type LlamadaHerramienta, type MensajeModelo, type ModeloLenguaje, type ResultadoModelo } from './modelos.js';
 import { buscaFaq } from '../dominios/soporte.js';
 import { compacta } from './optimizacion.js';
 import { vistaParaModelo } from './vista-modelo.js';
+import { temaQueToca, textoDeTareas } from './temas.js';
 import { cuandoAbre, dentroDeHorario } from '../agencia/horario.js';
 import { firmaTokenFlow, leeTokenFlow, type TipoFlow } from '../flows/token.js';
 import { pliega, DIA } from '../comun/base.js';
@@ -178,10 +179,19 @@ class Sesion {
     this.bitacora.push({ tipo: 'traspaso', detalle: `${motivo}: ${detalle}` });
   }
 
-  /** RF-156: el tema frenado que menciona el texto, si menciona alguno. */
-  private frenado(texto: string): string | undefined {
-    const t = pliega(texto);
-    return (this.i.agencia?.temasFrenados ?? []).find((tema) => t.includes(pliega(tema)));
+  /**
+   * RF-156: si el texto toca un tema frenado, dicho como sea (`temas.ts`), la conversación pasa al cliente. Se mira lo
+   * que escribió la persona y lo que el bot iba a contestar: así no importa con qué palabras preguntó.
+   */
+  private async frena(texto: string): Promise<boolean> {
+    const tema = temaQueToca(texto, this.i.agencia?.temasFrenados ?? [])?.tema;
+    if (tema) await this.traspasa('tema_frenado', `tema frenado: ${tema}`);
+    return Boolean(tema);
+  }
+
+  /** Una pregunta frecuente, si ni ella ni su respuesta ni las palabras que la disparan tocan un tema frenado. */
+  private async contestaFaq(f: Faq): Promise<void> {
+    if (!(await this.frena(`${f.pregunta} ${f.respuesta} ${f.claves.join(' ')}`))) this.salientes.push({ tipo: 'texto', texto: f.respuesta });
   }
 
   private menu(cuerpo: string): void {
@@ -272,9 +282,7 @@ class Sesion {
     }
     if (id.startsWith('faq:')) {
       const f = this.i.faqs.find((x) => `faq:${x.id}` === id);
-      const tema = f && this.frenado(`${f.pregunta} ${f.respuesta}`);
-      if (tema) { await this.traspasa('tema_frenado', `tema frenado: ${tema}`); return; }
-      if (f) { this.salientes.push({ tipo: 'texto', texto: f.respuesta }); return; }
+      if (f) { await this.contestaFaq(f); return; }
     }
     await this.textoLibre(titulo);
   }
@@ -298,8 +306,7 @@ class Sesion {
     if (esQueja(texto)) { await this.traspasa('queja', texto.slice(0, 140)); return; }
     if (pideHumano(texto)) { await this.traspasa('solicitud', texto.slice(0, 140)); return; }
     // RF-156: un tema frenado pasa al cliente antes que nada más, sin modelo. El detalle es el tema, no lo que escribió.
-    const tema = this.frenado(texto);
-    if (tema) { await this.traspasa('tema_frenado', `tema frenado: ${tema}`); return; }
+    if (await this.frena(texto)) return;
     if (this.conv.turnos >= pol.maxTurnosConversacion || this.conv.tokens >= pol.maxTokensConversacion) { await this.traspasa('presupuesto', `turnos ${this.conv.turnos}, tokens ${this.conv.tokens}`); return; }
     const v = revisaEntrada(texto, pol.temasRestringidos);
     if (v.tipo !== 'permitido') {
@@ -309,7 +316,7 @@ class Sesion {
     }
     if (pliega(texto).includes('privacidad')) {
       const f = this.i.faqs.find((x) => x.id === 'privacidad');
-      if (f) { this.salientes.push({ tipo: 'texto', texto: f.respuesta }); return; }
+      if (f) { await this.contestaFaq(f); return; }
     }
     if ((this.opt.enrutador || this.t.protegido) && await this.sinModelo(texto)) return;
     if (this.t.protegido) {
@@ -343,12 +350,13 @@ class Sesion {
         const r = await this.pide('ventas', 'recomendar', { consulta: i.consulta ?? texto });
         const productos = ((artefacto(r, 'productos') as { productos: ProductoVista[] } | undefined)?.productos) ?? [];
         if (!productos.length) return false;
+        if (await this.frena(productos.map((p) => p.nombre).join(' '))) return true;
         this.productos(productos, textoDeProductos(productos)); marca('producto'); return true;
       }
       case 'politica': {
         const f = buscaFaq(this.i.faqs, texto);
         if (!f) return false;
-        this.salientes.push({ tipo: 'texto', texto: f.respuesta }); marca('politica'); return true;
+        await this.contestaFaq(f); marca('politica'); return true;
       }
       default: return false;
     }
@@ -397,7 +405,10 @@ class Sesion {
       return;
     }
     this.conv.fallosComprension = 0;
-    const cuerpo = await this.revisa(final.texto, resultados.map((x) => x.tarea).filter((x): x is Tarea => !!x));
+    const tareas = resultados.map((x) => x.tarea).filter((x): x is Tarea => !!x);
+    // RF-156, a la salida: lo que va a decir el modelo y lo que le dieron las herramientas.
+    if (await this.frena(`${final.texto} ${textoDeTareas(tareas)}`)) return;
+    const cuerpo = await this.revisa(final.texto, tareas);
     await this.pinta(cuerpo, resultados);
   }
 

@@ -161,7 +161,8 @@
       enciende nunca; un cambio de comportamiento no lo aprueba quien lo escribió; la vuelta atrás y el freno de un
       tema actúan al instante; un caso común con 8 palabras de una conversación guardada se rechaza sin decir de cuál.
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-laboratorio.ts` y `agencia-aprobacion.ts`, una prueba por RF,
-      y veintinueve contrapruebas que las ponen en rojo; el paquete da 162 en verde el 2026-12-27.
+      y `agencia-freno.ts` (el tema dicho con otras palabras); 44 contrapruebas que las ponen en rojo; el paquete da
+      168 en verde el 2026-12-27.
 - [ ] **TAR-42 · Fase 7, costos y salida.** (RF-140, RF-142 y RF-143)
       Hecho cuando: el reporte del mes marca lo no verificado, y tras la salida no queda nada del cliente salvo una
       constancia firmada sin datos personales.

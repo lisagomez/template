@@ -360,8 +360,15 @@ y el BSP.
   corre los casos y deja en la cadena la acción del cliente. Una hoja que no cambia precios se aplica tal cual: las
   existencias y los nombres no son de la versión.
 - RF-147 queda en `ajustesEncendidos`, para el informe del mes de la fase 7.
-- RF-156: el freno se revisa antes del modelo, en el texto libre y en el botón de una pregunta frecuente. El detalle
-  del caso es el tema, no lo que escribió la persona. Quitarlo es un cambio de comportamiento (`quitaFreno`).
+- RF-156: el freno se revisa en las dos puntas, porque quien escribe pregunta con sus palabras (decisión del
+  laboratorio del 2026-12-27, al revisar el PR #505). A la entrada, antes del modelo, contra el tema y sus formas de
+  nombrarlo (`agente/temas.ts`): palabra por palabra, sin acentos, sin plural ni terminación del verbo y en cualquier
+  orden; una forma de varias palabras pide todas. A la salida, contra lo que el bot iba a mandar: la pregunta
+  frecuente con sus claves, los productos de una búsqueda, y el texto del modelo con lo que le dieron sus
+  herramientas. Atrapa de más a propósito: pasar al cliente una conversación de más cuesta poco, contestar lo frenado
+  no. El detalle del caso es el tema, no lo que escribió la persona. Frenar otra vez suma formas sin aprobación, porque
+  solo frena más; quitar el freno es un cambio de comportamiento (`quitaFreno`). (Enmendado el 2026-12-27; antes decía
+  «el freno se revisa antes del modelo, en el texto libre y en el botón de una pregunta frecuente».)
 - El redactor usa patrones y lo que el cliente ya sabe (los nombres de sus fichas, las direcciones de entrega, los
   ids de pedidos y citas), y quita de más. Al guardar el caso vuelve a pasar: si encuentra algo, dice qué tipos y no
   guarda. Se confirma un caso por llamada.
@@ -371,15 +378,19 @@ y el BSP.
   tampoco pase, y recorre a todos aunque ya encontró: el tiempo no dice dónde. Las consultas quedan anotadas en el
   almacén de los comunes, con tope de 20 por persona en 24 horas.
 - Brechas: el almacén de los comunes es de memoria (el de producción va en el esquema de la fase 8); una paráfrasis
-  pasa el filtro, como ya decía el C3.
+  pasa el filtro, como ya decía el C3. El catálogo completo no pasa por el freno: listarlo no es una conversación del
+  tema, y el precio que muestra lo fija la versión. El modelo no sabe qué temas están frenados: decírselo es tocar su
+  prompt, y eso va en un CDC aparte, que firma el laboratorio.
 - Las pruebas del paquete las revisa el typecheck de la raíz, no el `tsconfig` del paquete, que solo ve `src`. El
   primer validate salió en rojo porque el doble de `Personal` de la fase 5 no tenía `asignadasA`. Tras cambiar una
   interfaz, `npx tsc --noEmit` en la raíz antes del validate.
-- Pruebas: 162 en verde, las 139 de antes más 8 en `pruebas/agencia-laboratorio.ts` y 15 en
-  `pruebas/agencia-aprobacion.ts`. Veintinueve contrapruebas, una por control (la corrida que no mira fallas o sin los
-  comunes, cada vía de aprobación aflojada, la clasificación y el orden de la pantalla, la vuelta atrás, el freno, la
-  confirmación, el redactor, el filtro y su plazo y tope, el afinado, la hoja directa, el aviso a la agencia y la
-  versión vieja), y cada una pone en rojo su prueba.
+- Pruebas: 168 en verde, las 139 de antes más 8 en `pruebas/agencia-laboratorio.ts`, 15 en
+  `pruebas/agencia-aprobacion.ts` y 6 en `pruebas/agencia-freno.ts`. Veintinueve contrapruebas, una por control (la
+  corrida que no mira fallas o sin los comunes, cada vía de aprobación aflojada, la clasificación y el orden de la
+  pantalla, la vuelta atrás, el freno, la confirmación, el redactor, el filtro y su plazo y tope, el afinado, la hoja
+  directa, el aviso a la agencia y la versión vieja), y cada una pone en rojo su prueba. Quince más para el freno con
+  otras palabras: la raíz, las formas, las palabras vacías, la entrada, cada fuente de la salida, y las formas que se
+  suman, se repiten o no dicen nada.
 
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 

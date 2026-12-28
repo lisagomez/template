@@ -111,7 +111,9 @@ simulador fiel de Meta, sin un número real.
   - Un cambio del bot enciende solo si pasa los casos de ese cliente y los comunes, y con la aprobación
     que pide lo que toca, que calcula el código: un ajuste, cualquiera asignada; un precio u horario,
     el cliente; un cambio de comportamiento, otra persona. Volver atrás y frenar un tema son al
-    instante. El catálogo que sube el cliente pasa también por sus casos.
+    instante. Un tema frenado se reconoce aunque lo pregunten con otras palabras: lleva sus formas de
+    nombrarlo, y el bot revisa también lo que iba a contestar. El catálogo que sube el cliente pasa
+    también por sus casos.
   - Un caso sale de una conversación sin nombres, teléfonos, correos, direcciones ni folios, y solo
     con la confirmación de una persona; se queda en su cliente. Un caso común es sintético, y si repite
     8 palabras de una conversación guardada se rechaza sin decir de cuál.
@@ -226,7 +228,7 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 
 ## Pruebas
 
-`npm run prueba` corre 162 pruebas en unos 20 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 168 pruebas en unos 20 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -255,7 +257,8 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
   (RF-129 a RF-136 y RF-139: borrado a 30 días, ficha, olvido y aviso de asistente), la revisión
   (RF-112 a RF-118: asignación, cadena de accesos, marcas, versiones y cifras por versión) y el
   laboratorio con su aprobación (RF-119 a RF-128 y RF-144 a RF-156: casos, desidentificación, filtro
-  de 8 palabras, tipos de cambio, quién aprueba, vuelta atrás y freno de tema).
+  de 8 palabras, tipos de cambio, quién aprueba, vuelta atrás y freno de tema, también dicho con
+  otras palabras).
 
 La evidencia por HTTP con la app construida y las capturas salen de
 `npm run build && node tools/ventas-whatsapp/e2e/capturas.mjs`.

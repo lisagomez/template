@@ -144,4 +144,6 @@ conversación lleva su versión; la corrección crea una candidata. Paquete: 139
 como datos y su corrida en un circuito propio, sin envíos), `cambios.ts` (el tipo del diff), `aprobacion.ts` (las tres
 vías, vuelta atrás, freno, catálogo del cliente), `laboratorio.ts` y `desidentifica.ts` (casos de una conversación,
 confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera del afinado). Encender escribe la
-versión en el cliente y sus productos. Paquete: 162 de 162, 29 contrapruebas. Sigue la fase 7 (TAR-42).
+versión en el cliente y sus productos. El freno reconoce el tema con otras palabras (`agente/temas.ts`: formas y
+raíces a la entrada; a la salida, lo que el bot iba a mandar). Que el modelo sepa de los temas frenados toca su prompt:
+CDC aparte, sin firmar. Paquete: 168 de 168, 44 contrapruebas. PR #505. Sigue la fase 7 (TAR-42).
