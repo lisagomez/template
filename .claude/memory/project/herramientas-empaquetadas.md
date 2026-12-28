@@ -1,6 +1,6 @@
 # El template sirve para dos cosas, no una
 
-**Al día al:** 2026-08-28
+**Al día al:** 2026-12-27
 
 > **Corrección del 2026-11-10:** `lisagomez/template` estaba **público** en GitHub; ese día se hizo privado con el «sí» del
 > laboratorio, sin forks ni Pages, y `npm run verifica:privado` quedó en verde. El resto, sin verificar.
@@ -11,6 +11,11 @@
 > descartó hacerlo público para no pagar Actions, porque expone el ERP, eso no se deshace, y el excedente del mes era de
 > ~1,8 USD ([ci-github-no-bloquea](../reference/ci-github-no-bloquea.md)). `verifica:privado` solo corre en `predeploy`:
 > la visibilidad se comprueba, no se supone.
+>
+> **Corrección del 2026-12-27:** el repo está **público** otra vez, y no consta desde cuándo. El laboratorio decidió que **siga
+> así**: firmó la entrada C5 y el CDC que deja `verifica:privado` inactivo (#501), y eso supersede la decisión del 27/11.
+> El hook pre-push sigue frenando los push que tocan `erp/`. Los datos de terceros no los cubre la firma: si aparecen, se
+> retiran (C6).
 >
 > **Corrección del 2026-11-29:** la puerta de entrada ya no está «sin PR y con el CDC sin firmar»: el CDC se firmó el
 > 2026-08-28 y el PR #31 se mergeó ese mismo día (`957f381b`).
