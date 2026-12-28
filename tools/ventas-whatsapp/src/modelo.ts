@@ -76,7 +76,7 @@ export interface DatosAgencia {
   /** Quién encendió el bot y cuándo. El bot atiende solo con todos los requisitos cumplidos. */
   encendido?: { por: string; en: number };
   /** Por qué está en pausa; `falta_de_pago` la pone Meta (RF-106) y no se reintenta nada hasta encender otra vez. */
-  pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal'; detalle: string; en: number };
+  pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal' | 'baja'; detalle: string; en: number };
   /** El mes de facturación en que ya se avisó el 80 % del cupo: un aviso por mes (RF-105). */
   avisoCupo?: string;
   /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, el bot no enciende (RF-157). */
@@ -87,6 +87,11 @@ export interface DatosAgencia {
   version?: string;
   /** RF-156: temas que el bot ya no atiende; la conversación pasa al cliente. Frenar no pide aprobación; quitar, sí. */
   temasFrenados?: TemaFrenado[];
+  /**
+   * RF-142: el cliente deja la agencia. Quién registró la baja y el archivo de salida que se generó, por su huella. Con
+   * la baja el bot no vuelve a encender; al confirmar la entrega del archivo se borra el cliente entero (RF-143).
+   */
+  baja?: { por: string; en: number; archivo?: { huella: string; en: number; por: string } };
 }
 
 /** RF-156: un tema frenado y las otras formas de nombrarlo. Ampliar las formas no pide aprobación: frena más. */
@@ -240,6 +245,10 @@ export interface Mensaje {
   costoEstimadoMicros?: number;
   /** Con el `pricing` de Meta y la tarjeta (micro-dólares). */
   costoMicros?: number;
+  /** El tipo de precio que se estimó al enviar (`regular`, `free_customer_service`, `free_entry_point`). */
+  tipoPrecio?: string;
+  /** Se estimó que consumió uno del cupo mensual de servicio: Meta no dice cómo marca esos (RF-140). */
+  usaCupo?: true;
   categoria?: string;
   /** Modo agencia: la versión del bot que escribió este mensaje (RF-117). */
   version?: string;
@@ -394,6 +403,8 @@ export interface Colecciones {
   casosBot: CasoCliente;
   cambios: Cambio;
   huellas: Huellas;
+  /** RF-140: el informe de cada mes de facturación, por su mes (`2026-12`). */
+  informes: import('./agencia/informe.js').InformeMes;
 }
 
 export interface Lead {

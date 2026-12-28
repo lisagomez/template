@@ -57,3 +57,5 @@ export * from './agencia/desidentifica.js';
 export * from './agencia/huellas.js';
 export * from './agencia/laboratorio.js';
 export * from './agencia/aprobacion.js';
+export * from './agencia/informe.js';
+export * from './agencia/salida.js';

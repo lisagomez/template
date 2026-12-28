@@ -37,6 +37,7 @@ import { creaTraspasos } from './agencia/traspasos.js';
 import { barre, conPlazos, cumpleOlvido, pideOlvido } from './agencia/guardado.js';
 import { conHuellas, llaveDeHuellas } from './agencia/huellas.js';
 import { anotaFicha } from './agencia/ficha.js';
+import { creaInformes } from './agencia/informe.js';
 
 const ETIQUETA = /\[([A-Z0-9-]{2,20})\]/;
 
@@ -95,6 +96,7 @@ export function creaVendedor(o: OpcionesVendedor) {
   const tarjeta = o.tarjeta ?? TARJETA_LABORATORIO;
   const vigila = creaVigilancia({ almacen: almacen, reloj, tarjeta, ...(o.avisos ? { avisos: o.avisos } : {}) });
   const traspasos = creaTraspasos({ almacen: almacen, reloj, ...(o.avisos ? { avisos: o.avisos } : {}) });
+  const informes = creaInformes({ almacen: o.almacen, reloj, tarjeta, ...(o.avisos ? { avisos: o.avisos } : {}) });
   const cola: Array<{ evento: EventoCanal; lote: string }> = [];
   const durable = o.colaDurable ?? colaEnMemoria();
   const faltanDelLote = new Map<string, number>();
@@ -164,7 +166,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     if (!r.ok) { await bitacora(datos, conv.id, 'envio_fallido', `${r.codigo}: ${r.error}`); await vigila.trasFallar(i.id, r.codigo, r.error); return conv; }
     await datos.guarda('mensajes', r.wamid, {
       wamid: r.wamid, conversacionId: conv.id, waId: conv.waId, direccion: 'saliente', autor, tipo: m.tipo, resumen: resumeMensaje(m),
-      instante: ahora, costoEstimadoMicros: d.costoMicros, categoria, ...(version ? { version } : {}),
+      instante: ahora, costoEstimadoMicros: d.costoMicros, tipoPrecio: d.tipo, ...(d.usaCupo ? { usaCupo: true as const } : {}), categoria, ...(version ? { version } : {}),
     });
     if (categoria === 'service' && i.agencia) await vigila.trasEnviar(i.id, servicio + 1);
     if (traza) void traza.registra(i.id, 'MENSAJE_SALIENTE', r.wamid, resumeMensaje(m), { tipo: m.tipo, categoria, costoEstimadoMicros: d.costoMicros, conversacion: conv.id }, autor);
@@ -418,8 +420,8 @@ export function creaVendedor(o: OpcionesVendedor) {
     trazabilidad: traza,
     /** La del modo agencia: `creaAgencia` usa esta misma, para que una pausa se avise igual venga de donde venga. */
     vigilancia: vigila,
-    /** Los plazos (RF-111, RF-129 y RF-133): sin temporizadores en el núcleo, lo llama un cron, o `relojManual` en las pruebas. */
-    async tic() { return { recordatorios: await traspasos.tic(), barrido: await barre(o.almacen, reloj()) }; },
+    /** Los plazos (RF-111, RF-129, RF-133 y RF-140): sin temporizadores en el núcleo, lo llama un cron, o `relojManual` en las pruebas. */
+    async tic() { return { recordatorios: await traspasos.tic(), barrido: await barre(o.almacen, reloj()), informes: await informes.tic() }; },
   };
 }
 

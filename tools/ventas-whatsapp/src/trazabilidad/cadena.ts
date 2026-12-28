@@ -168,6 +168,8 @@ export function creaTrazabilidad(d: DepsTrazabilidad) {
     registra,
     seudonimo,
     huella,
+    /** RF-143: el inquilino se borró; si su id volviera, su cadena empieza de cero y no de la cabeza en memoria. */
+    olvida(inquilino: string) { cabezas.delete(inquilino); colas.delete(inquilino); },
     /** Espera lo que esté en vuelo (pruebas, antes de anclar). */
     async drena() { await Promise.all([...colas.values()].map((p) => p.catch(() => undefined))); },
     async verifica(inquilino: string) { return verificaCadena(await d.eslabones(inquilino)); },

@@ -84,7 +84,7 @@ simulador fiel de Meta, sin un número real.
   - Al tope de crédito frena solo el marketing y deja la decisión a una persona. La baja revoca el
     acceso y le deja a la pyme su WABA y su número.
 - **Modo agencia** (spec 036, en construcción por fases; hoy el alta, el encendido, los traspasos, lo que se
-  guarda, la revisión y el laboratorio con su aprobación): una agencia opera
+  guarda, la revisión, el laboratorio con su aprobación, el informe del mes y la salida): una agencia opera
   los bots de sus clientes, cada uno con su portafolio, su cuenta y su número, y como Tech Provider
   aunque el BSP opere a otros como Solution Partner.
   - No da de alta giros de salud, finanzas ni alcohol, y respeta el límite de Meta de 10 altas nuevas
@@ -117,6 +117,12 @@ simulador fiel de Meta, sin un número real.
   - Un caso sale de una conversación sin nombres, teléfonos, correos, direcciones ni folios, y solo
     con la confirmación de una persona; se queda en su cliente. Un caso común es sintético, y si repite
     8 palabras de una conversación guardada se rechaza sin decir de cuál.
+  - Al cerrar cada mes, el cliente recibe cuántos mensajes salieron en su nombre, cuántos fueron gratis
+    y por qué, cuánto le cobrará Meta y los ajustes que se encendieron. Cada cifra que depende de algo
+    no verificado lo dice.
+  - Cuando un cliente se va, el bot calla y se le avisa; recibe un archivo con sus fichas y sus cifras,
+    y al entregarlo se borra todo lo demás. Queda una constancia firmada, sin datos personales. Su
+    número, su cuenta y su portafolio se quedan con él.
 - **Laboratorio de negocio**: roadmap de costos (ficticio, con presupuesto del piloto) y roadmap de
   conversaciones-plantilla. Los dos se generan del código y una prueba impide que el papel diverja.
 
@@ -228,7 +234,7 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 
 ## Pruebas
 
-`npm run prueba` corre 168 pruebas en unos 20 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 179 pruebas en unos 20 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -258,7 +264,8 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
   (RF-112 a RF-118: asignación, cadena de accesos, marcas, versiones y cifras por versión) y el
   laboratorio con su aprobación (RF-119 a RF-128 y RF-144 a RF-156: casos, desidentificación, filtro
   de 8 palabras, tipos de cambio, quién aprueba, vuelta atrás y freno de tema, también dicho con
-  otras palabras).
+  otras palabras), el informe del mes (RF-140 y RF-147) y la salida del cliente (RF-142 y RF-143:
+  baja, archivo, borrado y constancia firmada).
 
 La evidencia por HTTP con la app construida y las capturas salen de
 `npm run build && node tools/ventas-whatsapp/e2e/capturas.mjs`.

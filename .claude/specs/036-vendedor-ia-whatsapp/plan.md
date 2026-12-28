@@ -393,6 +393,56 @@ y el BSP.
   otras palabras: la raíz, las formas, las palabras vacías, la entrada, cada fuente de la salida, y las formas que se
   suman, se repiten o no dicen nada.
 
+**Fase 7, costos y salida (2026-12-28, TAR-42).** RF-140, RF-142, RF-143 y RF-147, en `agencia/informe.ts` y
+`agencia/salida.ts`, con `borraInquilino` en el almacén.
+- El `tic` arma el informe al cerrar cada mes de facturación de Meta (el de la tarjeta, con su desfase): uno por cliente
+  y por mes desde el de su contrato, y sale una sola vez por los avisos fuera del chat, al cliente y a la agencia.
+  Cuenta lo que salió por la API en nombre del cliente y lo reparte en gratis del cupo, gratis por anuncio, gratis en
+  la ventana de atención y con costo. Manda el precio que dijo Meta en su webhook sobre lo que se estimó al enviar;
+  para eso cada envío guarda ahora el tipo de precio estimado y si consumió cupo.
+- Lo no verificado se marca cifra por cifra: la tarjeta de tarifas sin verificar, los mensajes sin el precio de Meta, la
+  ventana gratis por anuncio supuesta en su tope y el cupo, que cuenta este sistema porque no se ha visto cómo lo marca
+  Meta. Con alguna marca, el monto dice «cerca de». El informe va en dólares, la moneda de la tarjeta.
+- RF-147: el informe lleva los ajustes encendidos en el mes y lo que cambiaron (`ajustesEncendidosEn`, que ahora reusa
+  `ajustesEncendidos` de la aprobación).
+- La salida son tres pasos, cada uno de una persona asignada y en la cadena del cliente: la baja, el archivo y la
+  entrega.
+  - La baja calla al bot y le pide a Meta la baja del BSP: desuscribe y revoca el token, y el número, la cuenta y el
+    portafolio se quedan con el cliente.
+  - La baja le avisa al cliente, así que no puede pasar sin que se entere (O10 y O11). Después, el bot no vuelve a
+    encender: `faltanParaEncender` pide que no haya baja.
+- El archivo lleva las fichas vigentes, porque las vencidas ya no existen, y las cifras: informes del mes, cifras por
+  versión (`cifrasPorVersion`, la de RF-118), pedidos pagados y citas por mes. Va con su huella SHA-256.
+  - La entrega confirma esa huella y vuelve a armar el archivo con el mismo corte.
+  - Si algo cambió entretanto (por ejemplo, un mensaje que llegó con el bot callado), la huella no cuadra y hay que
+    generar otro archivo.
+- Con la entrega se borra el cliente entero en un solo paso del almacén (`borraInquilino`): su registro, todas sus
+  colecciones, su cadena y sus llaves de idempotencia.
+  - Queda una constancia firmada con la llave de la plataforma (Ed25519, como las anclas), fuera del almacén de los
+    clientes.
+  - La constancia lleva el id del cliente, quién pidió y quién entregó, la huella del contrato de encargado y la del
+    archivo, cuántos documentos se borraron por colección y la cabeza de la cadena antes de borrarla. No lleva
+    nombres, teléfonos ni texto.
+  - Los casos comunes se quedan.
+- Brechas:
+  - **Las anclas del cliente se quedan en su almacén aparte.** Son hashes firmados por la plataforma, sin datos; junto
+    con la cabeza que guarda la constancia, prueban qué se borró.
+  - **El registro de altas del BSP guarda su alta con estado «baja»**, con los ids de Meta y del cliente: es la
+    constancia de la agencia ante Meta. Retirar la línea de crédito sigue siendo manual.
+  - **La entrega del archivo es procedimiento.** El código entrega un texto con su huella; que llegue a quien firmó el
+    contrato no lo puede comprobar.
+  - **Un respaldo del almacén conserva lo borrado** hasta que vence: es la misma brecha de TAR-46.
+  - **El almacén de producción tiene que implementar `borraInquilino`**, en el esquema de la fase 8.
+  - **El informe no convierte a pesos.**
+- Pruebas: 179 en verde, las 168 de antes más 5 en `pruebas/agencia-informe.ts` y 6 en `pruebas/agencia-salida.ts`.
+  Hay 32 contrapruebas, una por control, y cada una pone en rojo su prueba:
+  - del informe: el cierre en el `tic`, una vez por mes, solo lo que sale y solo de ese mes, cada marca de lo no
+    verificado, el precio de Meta, los ajustes y su mes, el contrato, el desfase y el cupo que anota el envío;
+  - de la salida: la asignación, la baja repetida, el canal, el bot que calla, el aviso, el encendido tras la baja, el
+    orden de los pasos, la huella, el archivo que se vuelve a armar, las fichas vencidas y las cifras;
+  - del borrado y la constancia: el borrado, el registro, los vistos, la firma, el nombre en la constancia, la
+    constancia guardada y la cadena olvidada.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
@@ -462,10 +512,10 @@ crédito.
 | Compromiso de la plataforma (O6) | Texto a 30 días y fichas a 6 meses (fase 4, hecho): lo que se puede robar es poco por construcción; tokens y llaves fuera del almacén y de la configuración | **P-02 abierta**: hoy los tokens salen del entorno. Con muchos clientes reales, la bóveda es condición, no recomendación |
 | Un respaldo que guarda lo borrado | — | **Abierta**: un respaldo del almacén de más de 30 días rompe RF-129 sin que el código lo vea. El inventario de respaldo (`BUSINESS_LOGIC.md` §4) tiene que fijar 30 días o menos, o dejar el texto fuera |
 | Aviso fuera del chat | Lleva tipo, motivo y una referencia al contacto, nunca texto de la conversación | El canal no está decidido (duda de RF-109), y cada opción cambia quién más lo ve: un correo también lo lee su proveedor |
-| Archivo de salida (O11, O10) | Solo con una baja registrada por una persona de la agencia; se entrega a quien firmó el contrato de encargado; la constancia dice quién lo pidió y a quién se entregó | Saber que quien pide es el cliente es un procedimiento, no código: va en el contrato de encargado |
+| Archivo de salida (O11, O10) | Solo con una baja registrada por una persona de la agencia; se entrega a quien firmó el contrato de encargado; la constancia dice quién lo pidió y a quién se entregó; la baja le avisa al cliente y se entrega la huella del archivo generado (fase 7, hecho) | Saber que quien pide es el cliente es un procedimiento, no código: va en el contrato de encargado |
 | Pausa falsa (O2) | Webhooks con `X-Hub-Signature-256`; la pausa avisa al cliente y es reversible | Con el secreto de la app robado se puede para todos: es el activo 1 |
 | La cuenta de la agencia en Meta (activo 1) | Doble factor primero en la cuenta y luego en el portafolio (`piloto/ALTA-EN-META.md` §1 bis); webhooks verificados; dominio verificado por etiqueta | Rotación del secreto de la app: sin procedimiento escrito, igual que en el C3 del laboratorio |
-| Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita (fase 1, hecho); frontera del número por cliente; reporte mensual | Los límites de la frontera siguen siendo ficticios (TAR-32) |
+| Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita (fase 1, hecho); frontera del número por cliente; reporte mensual con lo no verificado marcado (fase 7, hecho) | Los límites de la frontera siguen siendo ficticios (TAR-32) |
 | La guarda del canal real | Solo el simulador local arranca sin la declaración: cubre el host con punto final y el BSP de otro dominio, con prueba (fase 1, hecho) | Sigue siendo una declaración en el entorno, no la verificación de una firma (TAR-26) |
 
 **Prioridad antes del primer cliente real**: (1) la fase 1 entera, porque son fugas que ya existen; (2) P-02, la

@@ -81,7 +81,7 @@ export async function agenciaConLaboratorio(o: { asignaciones?: (r: string, t: s
   };
   const convDe = async (pyme: Pyme, waId: string) => (await x.c.almacen.de(x[pyme].id).lista('conversaciones')).find((c) => c.waId === waId)!;
   const activa = async (pyme: Pyme) => (await x.c.almacen.inquilino(x[pyme].id))?.agencia?.version;
-  return { ...x, avisos, comunes, revision, lab, aprobacion, escribe, convDe, activa };
+  return { ...x, avisos, personal, comunes, revision, lab, aprobacion, escribe, convDe, activa };
 }
 
 export const CASO_GUAYABERA = {

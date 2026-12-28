@@ -163,9 +163,11 @@
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-laboratorio.ts` y `agencia-aprobacion.ts`, una prueba por RF,
       y `agencia-freno.ts` (el tema dicho con otras palabras); 44 contrapruebas que las ponen en rojo; el paquete da
       168 en verde el 2026-12-27.
-- [ ] **TAR-42 · Fase 7, costos y salida.** (RF-140, RF-142 y RF-143)
+- [x] **TAR-42 · Fase 7, costos y salida.** (RF-140, RF-142 y RF-143)
       Hecho cuando: el reporte del mes marca lo no verificado, y tras la salida no queda nada del cliente salvo una
       constancia firmada sin datos personales.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-informe.ts` (RF-140 y RF-147) y `agencia-salida.ts` (RF-142 y
+      RF-143); 32 contrapruebas que las ponen en rojo; el paquete da 179 en verde el 2026-12-28.
 - [ ] **TAR-43 · Fase 8, panel y recorrido de punta a punta.** (criterios de finalización del modo agencia)
       Hecho cuando: el recorrido de la spec corre entero con dos clientes sintéticos y un contacto que escribe a los
       dos, el esquema extendido se valida en PGlite sin aplicarse y `validate` sale en verde.
