@@ -36,8 +36,8 @@
 >   `skills` y el grafo (9 herramientas), clientes con `file` y el grafo (6); antes, 24. Corridas 7 y 8 (26/12): 0 de
 >   18 veredictos con el grafo caído; de ~19 mil a ~10,9 y ~8,3 mil tokens por vuelta. Lo que decidió el laboratorio
 >   el 26/12: Telegram sale (el canal será Ágora, spec 030, con su CDC, C3 y C4); solo negocio y clientes; negocio sin
->   terminal. Los crons no corren hasta conectar Ágora: vivían en el servidor de Hetzner, que ya no se usa (falta que
->   el laboratorio confirme si está borrado; si sigue encendido, `hermes/pausa-crons.sh`). Hermes y el grafo NO van a
+>   terminal. Los crons no corren hasta conectar Ágora: vivían en el servidor de Hetzner, que ya no se usa (el
+>   28/12 el laboratorio dijo que ya no lo paga: D-4 del PRP-028; su API da 401 y no se pudo ver si sigue). Hermes y el grafo NO van a
 >   Cloudflare (sin disco, se duerme, sin redes entre contenedores): VPS con Docker, se decide al conectar Ágora.
 >   Abierto: el extractor en clientes (su CDC), los plugins sin pin, la revisión en segundo plano vista en los logs
 >   del gateway desplegado, y `v1.1.0`/`v1.1.1` (salieron después del pin; adoptarlas es otro CDC).
