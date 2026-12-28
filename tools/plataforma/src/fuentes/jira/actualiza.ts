@@ -112,7 +112,12 @@ export async function actualizaJira(d: DepsActualiza, tenant: string, o: Opcione
   const inicial = cuenta.puntos
   try {
     const acceso = await renuevaAcceso(d, tenant)
-    if (acceso === null) return { estado: 'descartada' }
+    if (acceso === null) {
+      // Se desconectó en medio, o otro proceso rotó el token a la vez. En el segundo caso la fila sigue ahí: sin soltar
+      // el cerrojo, el tenant quedaba «en curso» una hora. Se suelta solo si sigue siendo el de este turno.
+      await comoRol(d.base, 't25_fuentes', trabajo(tenant, o.actor), (s) => s.consulta('update t25.fuentes_jira set en_curso = null, en_curso_desde = null where en_curso = $1', [turno]))
+      return { estado: 'descartada' }
+    }
     const l: Lector = { f: d.fetch ?? fetch, config: configJira(d.config), acceso, cloudId: f.cloud_id, cuenta, freno: d.freno ?? { hasta: 0 }, reloj, espera: d.espera ?? dormir }
     const metricas = calculaMetricas(await leeJira(l, f.proyectos, f.zona))
     return await comoRol(d.base, 't25_fuentes', trabajo(tenant, o.actor), (s) => escribe(s, d, tenant, turno, metricas, cuenta.puntos - inicial, ahora, o))

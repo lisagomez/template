@@ -1,6 +1,10 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-20
+**Al día al:** 2026-12-27
+
+> 27/12: **0.8.1**, rama `plataforma/renovacion-en-vuelo`: `renuevaAcceso` comparte la renovación en vuelo por base
+> y tenant (dos a la vez rotaban el token de Jira dos veces y una se leía como «desconectado»), y una actualización
+> descartada suelta su cerrojo. Detalle en `CAMBIOS.md`.
 
 > 15/12, después: **construido el goal 1 del entregable** en la sesión «produccion». Está en el worktree
 > `.claude/worktrees/plataforma-entregable`, rama `plataforma/entregable`: 10 commits, **sin push ni PR**. El prototipo

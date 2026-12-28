@@ -1,5 +1,20 @@
 # Cambios de la plataforma
 
+## 0.8.1 — 2026-12-27 (una sola rotación del token de Jira, aunque se pida dos veces a la vez)
+- **Dos renovaciones a la vez rotaban el mismo refresh token dos veces.** La actualización lleva cerrojo, pero la lista
+  de proyectos no, así que podía renovar el acceso a la vez que una actualización (o que otra lista). Las dos rotaban
+  el mismo token, la segunda perdía el `where sobre` de D-14 y su `null` se leía como «desconectado»: la lista
+  respondía «no conectada» con Jira conectado, o la actualización salía «descartada».
+- **`renuevaAcceso` comparte la promesa en vuelo** por base y tenant: quien llega durante una renovación espera la
+  misma y recibe el mismo acceso, y Atlassian ve una sola rotación. El `where sobre` sigue guardando lo de antes:
+  desconectar y volver a conectar a media renovación, y dos procesos a la vez.
+- **Una actualización descartada suelta su cerrojo.** Con dos procesos renovando a la vez, la que perdía dejaba la
+  fila con `en_curso` puesto, y el tenant quedaba «en curso» una hora (`CERROJO_MUERTO_MS`). Ahora se suelta, solo si
+  sigue siendo el de su turno.
+- Dos pruebas nuevas en `pruebas/jira-actualizacion.ts`: la lista durante una actualización parada en
+  `/oauth/token` (antes salía «no conectada»; ahora las dos terminan y hay un solo refresco), y otro proceso que rota
+  el token durante una actualización (antes el cerrojo quedaba puesto; ahora la siguiente actualiza). 223 pruebas.
+
 ## 0.8.0 — 2026-12-15 (la metadata de los workspaces en la D1 de cada tenant)
 - **El borde ya sabe de workspaces.** Hasta aquí, la metadata de los workspaces de una agencia (cuáles hay, quién
   entra a cuál, su contexto estructurado y su índice) vivía solo en el plano de control. Ahora va también en la D1 del
