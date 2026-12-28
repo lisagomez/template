@@ -170,11 +170,26 @@
 
 ## Fase 6 — Hermes
 
-- [ ] **TAR-22 · Propuesta por A2A** de una vertical simulada (RF-12). Hecho cuando: pasa por las mismas reglas que una
-      corrección, y la prueba no encuentra ninguna escritura hacia la vertical.
+- [x] **TAR-22 · Propuesta por A2A** de una vertical simulada (RF-12). Hecho cuando: pasa por las mismas reglas que una
+      corrección, y la prueba no encuentra ninguna escritura hacia la vertical. → `pruebas/evolucion-hermes.ts` (5), en
+      verde el 2026-12-27. La vertical es un cliente A2A real contra la puerta `trio/hermes.ts`, en 127.0.0.1, y verifica
+      la Agent Card firmada antes de delegar. Lo que comprueba:
+      - **las mismas reglas:** seis cápsulas salen igual por la puerta que por el camino de la app (rechazo de entrada,
+        estado, gates y libro);
+      - **lo que la vertical no hace:** no aprueba, ni con una credencial emitida de más; no responde la pregunta de
+        RF-11; no propone en nombre de una persona, de otro cliente ni a otro departamento, y no ve lo ajeno;
+      - **su tope:** 2 al día, y la persona sigue pudiendo proponer;
+      - **quién aprueba:** una persona aprueba, activa y revierte lo que propuso la vertical;
+      - **ninguna escritura hacia la vertical:** su casa (`HOME` y `HERMES_HOME` en un temporal) queda igual archivo
+        por archivo, no hay conexiones de salida, y el código no tiene ruta hacia ella.
+
+      Contrapruebas sobre el `dist`: 10 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
 
 ## Cierre
 
-- [ ] **TAR-23 · `validate` completo** en la rama, después del último commit. Hecho cuando: su salida está en el PR.
-- [ ] **TAR-24 · La spec al día** en el mismo PR: estado en la cabecera, notas fechadas y lo que cambió. Hecho cuando: el
-      PR la incluye.
+- [x] **TAR-23 · `validate` completo** en la rama, después del último commit. Hecho cuando: su salida está en el PR.
+      → Corrido el 2026-12-27 sobre el último commit de `evolucion/f6-hermes`; su salida está en la descripción del PR de
+      la fase 6.
+- [x] **TAR-24 · La spec al día** en el mismo PR: estado en la cabecera, notas fechadas y lo que cambió. Hecho cuando: el
+      PR la incluye. → La cabecera de `spec.md` dice «construida en el laboratorio», con lo que no está hecho; hay una
+      nota fechada en sus criterios de finalización, y `plan.md` cierra con lo que cambió al construir la fase 6.

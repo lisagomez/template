@@ -415,3 +415,49 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
   - las 6 pruebas de la regla de tres y las 2 del conteo, en verde, las dos suites en la plataforma;
   - contrapruebas: 24 cerrojos del `dist` del Estudio y 3 de la migración, cada uno en rojo;
   - sin gasto de modelo.
+
+## Lo que cambió al construir la fase 6 (2026-12-27)
+
+Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o precisó, y por qué.
+
+- **La puerta es un servicio A2A propio de la evolución** (`trio/hermes.ts`), no el Orquestador del trío expuesto tal
+  cual. Usa el servicio A2A del trío (SDK oficial pineado, Agent Card firmada) con un manejador delgado:
+  - solo abre `pide`, y solo al departamento `evolucion`;
+  - no deja responder la pregunta de una recurrencia, que RF-11 manda a una persona, ni aprobar ni decidir;
+  - solo enseña las solicitudes que se abrieron por ella. Lo que propuso una persona en el mismo cliente no existe para
+    la vertical.
+- **«Origen `hermes:<vertical>`» es el autor `hermes-<vertical>`.** El autor de una cápsula es un seudónimo, y su patrón
+  no admite `:`. La vertical no sale de la petición. Sale de la credencial firmada, cuyo servicio es
+  `evolucion-hermes-<vertical>`: un token de otra vertical no abre la puerta. La puerta rechaza la cápsula que no lleve
+  su autor, así que una vertical no propone en nombre de una persona, y el libro dice quién la propuso.
+- **Mismas reglas, comprobado contra la app.** Cada cápsula de prueba sale igual por la puerta que por el camino de la
+  app de la persona:
+  - el mismo rechazo de entrada;
+  - el mismo estado de la tarea y los mismos gates;
+  - el mismo libro.
+
+  Los casos son la buena, la que cita una vuelta que no está en la historia, la que va al revés, la que trae un nombre o
+  código y la que no tiene gene. Para eso la puerta hace lo que hace la app: espera al Supervisor (milisegundos, sin
+  modelo) y asienta en el libro lo que decidió.
+- **Un tope por vertical, nuevo:** 2 candidatas por cliente y día, dentro de las 20 del cliente. Sin él, una vertical que
+  propone sin parar agotaba el tope del cliente y dejaba sin corregir a sus personas. Cuentan sus propuestas y sus
+  recurrencias escaladas.
+- **«Ninguna escritura hacia la vertical» se busca de tres maneras.**
+  - **Su casa:** la prueba corre con `HOME` y `HERMES_HOME` en un temporal con forma de `~/.hermes`, y al final esa
+    casa está igual, archivo por archivo.
+  - **La red:** este proceso no hace ninguna conexión de salida.
+  - **El código:** ningún archivo de `dist/evolucion` nombra la casa de Hermes, y la puerta no importa `fs`, red ni
+    procesos.
+
+  Las contrapruebas incluyen una puerta que escribe en la casa de Hermes y una que avisa por la red, las dos escondidas
+  del chequeo de texto, y cada una sale en rojo.
+- **Lo que no se hizo:**
+  - una vertical real: el autoaprendizaje de Hermes sigue apagado, y la prueba usa una simulada;
+  - exponer la puerta fuera de `127.0.0.1`, que es gate humano con su C3 y su C4;
+  - emitir credenciales de vertical fuera del laboratorio: la emisión es la misma duda abierta de quién emite la
+    credencial de la persona.
+- **Lo medido:**
+  - las 5 pruebas de `pruebas/evolucion-hermes.ts`, en verde, y la suite del Estudio en 105 (104 en verde y 1 que se
+    salta sin los CSV de `.datos/`);
+  - contrapruebas: 10 cerrojos de la puerta quitados del `dist`, uno por uno, cada uno en rojo;
+  - sin gasto de modelo y sin reglas nuevas del Supervisor, así que no lleva CDC.
