@@ -1,6 +1,6 @@
 # AISIA — el servidor de agentes en producción: la puerta, el VPS y el respaldo, con datos sintéticos
 
-> Fecha: 2026-12-27 · Estado: **borrador** (propuesta fuera del registro) · Revisión: antes de la primera pregunta real
+> Fecha: 2026-12-27 · Estado: **firmada** por lisagomez el 2026-12-27 · Revisión: antes de la primera pregunta real
 > en el grafo o en una vertical; al publicar por la puerta algo más que el SSH del operador (un tablero, el grafo, un
 > puente); al conectar Ágora o cualquier canal; al cambiar de proveedor del VPS, de cuenta de Cloudflare o de destino del
 > respaldo; al alargar el bloqueo del bucket; o tras un incidente.
@@ -110,4 +110,4 @@ el SSH del operador.
 canal. Cada uno revisa esta AISIA. Un cliente real en `clientes` o `soporte_sap` toca el límite de C5: el daño a
 terceros no se firma, se rediseña.
 
-Firmada por: (la firma del laboratorio, al pasarla al registro)  Rol: responsable del proyecto  Fecha: (la de la firma)
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-27

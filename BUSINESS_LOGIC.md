@@ -106,7 +106,9 @@ Aquí va lo que es de todo el servidor o de todo el repo; lo de cada producto va
 | **Ficheros en Storage** (buckets) | **No — son la evidencia** | **Crítica** | **Sincronización propia del bucket. `pg_dump` NO los incluye** |
 | `.env.production` | No — contiene secretos | Crítica | Cifrado con `age`, fuera del servidor |
 | Trayectorias (`trayectorias/datos`) | Sí — están en git | Baja | git |
-| Bitácora del grafo (esquema `bitacora`, volumen `grafo_pg`) | **No** — es de solo añadir y no se regenera | **Crítica** | `pg_dump -n bitacora` diario (`docs/FASE0-INFRAESTRUCTURA.md` §9.1); RPO y RTO desconocidos hasta cerrar el GATE 3 |
+| Bitácora del grafo (esquema `bitacora`, volumen `grafo_pg`) | **No** — es de solo añadir y no se regenera | **Crítica** | un `pg_dump` diario por vertical con su rol, cifrado con `age` a R2 y 7 días en el VPS (`infra/agentes/respaldo/`); RPO y RTO desconocidos hasta el ensayo del GATE 3 en producción |
+| HOME de Hermes ×2 (`negocio`, `clientes`) | **No** — memoria, sesiones e instrucciones desplegadas | **Crítica** | en frío, en el mismo archivo cifrado a R2 (sin el relleno de disco ni las cachés) |
+| `.env` del servidor de agentes (uno por vertical y el del grafo) | No — contiene secretos | Crítica | solo dentro del archivo cifrado con `age`; la llave privada, fuera del servidor y de Cloudflare |
 
 > **Los ficheros de Storage van en línea propia y no colgando de «la base de datos».** No es
 > pedantería de inventario: los bytes viven **fuera de Postgres**, así que un `pg_dump` en verde
@@ -120,3 +122,5 @@ Aquí va lo que es de todo el servidor o de todo el repo; lo de cada producto va
 ---
 
 **Firma del índice:**  lisagomez (el laboratorio) · Fecha: 2026-09-30 · CDC del mismo día. Cada contrato de producto lleva la suya.
+
+**Revisión del índice (2026-12-27):** lisagomez (el laboratorio) · la bitácora del grafo pasa a R2 cifrada y entran los HOME y los `.env` del servidor de agentes (PRP-028), con el CDC del mismo día.

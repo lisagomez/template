@@ -561,4 +561,4 @@ D-8 queda instalado. El ensayo de D-7 se corre con la llave del laboratorio.
 
 ---
 
-*PRP aprobado el 2026-12-27. Fases 1 y 2 construidas y probadas en local; la 3, propuestas para la firma.*
+*PRP aprobado el 2026-12-27. Fases 1 y 2 construidas y probadas en local; la 3, firmada por el laboratorio el mismo día. Las fases 4 a 7 esperan sus decisiones.*
