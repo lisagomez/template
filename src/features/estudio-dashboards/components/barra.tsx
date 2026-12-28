@@ -83,7 +83,8 @@ function Correccion({ c, onAprobar, ocupado }: { c: RespuestaCorreccion } & Pick
   const radio = c.gates.find((g) => g.regla === 'radio_impacto');
   const fallos = c.gates.filter((g) => g.estado !== 'paso');
   const a = c.activacion;
-  const desenlace = c.rechazo ? `No sigue: ${c.rechazo}`
+  const desenlace = c.pregunta ? `Va a una persona, y no sale otra cápsula: ${c.pregunta}`
+    : c.rechazo ? `No sigue: ${c.rechazo}`
     : a ? (a.ok ? `Activa en la capa del cliente: versión ${a.version}. Desde la próxima instrucción, el agente la respeta.` : `No se activó: ${a.motivo}`)
       : c.veredicto === 'aprobado' ? 'El Supervisor la deja pasar: espera a que una persona la apruebe sobre su huella.'
         : `El Supervisor no la deja pasar${c.estado === 'escalada' ? ' y la escala' : ''}.`;
@@ -102,14 +103,21 @@ function Correccion({ c, onAprobar, ocupado }: { c: RespuestaCorreccion } & Pick
 }
 
 /** La capa del cliente: su versión y lo que está activo, cada cosa con su «revertir». */
+const ESTRATEGIA: Record<EstadoCapa['estrategia'], string> = {
+  balanced: '',
+  harden: ' · estrategia harden (solo entran reparaciones)',
+  inválida: ' · la estrategia declarada no es balanced ni harden (no entra ninguna cápsula hasta corregirla)',
+};
+
 function Capa({ capa, onRevertir, ocupado }: { capa: EstadoCapa } & Pick<Props, 'onRevertir' | 'ocupado'>) {
-  if (!capa.activas.length) return null;
+  if (!capa.activas.length && capa.estrategia === 'balanced') return null;
+  const respeta = capa.activas.length ? `: el agente respeta ${capa.activas.length === 1 ? 'esta cápsula' : `estas ${capa.activas.length} cápsulas`}` : ' · ninguna cápsula activa';
   return (
     <section className={e.aviso} aria-label="Capa del cliente">
-      <p>Capa del cliente · versión {capa.version}: el agente respeta {capa.activas.length === 1 ? 'esta cápsula' : `estas ${capa.activas.length} cápsulas`}.</p>
-      <ul className={e.pie}>{capa.activas.map((x) => (
+      <p>Capa del cliente · versión {capa.version}{ESTRATEGIA[capa.estrategia]}{respeta}.</p>
+      {capa.activas.length > 0 && <ul className={e.pie}>{capa.activas.map((x) => (
         <li key={x.id}>{x.termino ? `«${x.termino}» ` : ''}{x.entidad ?? x.id} <button type="button" className={e.boton} onClick={() => onRevertir(x.id)} disabled={!!ocupado}>Revertir</button></li>
-      ))}</ul>
+      ))}</ul>}
     </section>
   );
 }

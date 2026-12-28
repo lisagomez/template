@@ -4582,3 +4582,114 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - la capa B la decide el laboratorio.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — estudio-dashboards: `sin_conflicto` escala también la cápsula que sale de la misma métrica que una activa hacia otra (`tools/estudio-dashboards/reglas/evolucion.json` v2) — radio: herramienta (una regla del Supervisor del departamento `evolucion` del trío, rama `evolucion/sin-conflicto`), sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**: `tools/estudio-dashboards/reglas/evolucion.json` pasa de la versión 1 (huella
+  `sha256:bc148d2e9d6bc7d79bd112ebcb5fdf9b8579e5aba24defda804b517113393f0f`, firmada el 2026-12-27) a la versión 2 (huella
+  `sha256:5bbad59a7d96553c7f69785926c72e36b30f8ed739d9f6e77a8c3ed411438b69`). Cambian dos líneas: la versión y la
+  descripción de `sin_conflicto`. Las nueve reglas, sus runners, las infirmables y los tiempos siguen iguales.
+
+  El código está en `tools/estudio-dashboards/src/evolucion/trio/chequeos.ts`. `sin_conflicto` usa ahora
+  `contradiccion` de `src/evolucion/estudio/capa.ts`, la misma función que ya usan el activador y la capa vigente desde
+  la fase 3. Escala a una persona en las dos formas:
+  - en sentido contrario, a→b contra b→a, que es lo que ya miraba;
+  - desde la misma métrica hacia otra, a→b contra a→c, que es lo nuevo.
+
+  La evidencia dice cuál de las dos es.
+- **Motivo**: lo pidió el laboratorio el 2026-12-27 («que el supervisor tambien las vea»). Con la versión 1, una cápsula
+  que saca la misma métrica de una activa hacia otra distinta pasaba los nueve gates y llegaba a la persona como
+  aprobable. Después el activador la frenaba con «contradice la cápsula activa». Así, la persona aprobaba algo que no
+  se podía activar. Ahora la ve el Supervisor, antes de pedirle nada a la persona, y decide una persona.
+- **Medido** el 2026-12-27, sobre el árbol de la rama:
+  - **La suite del Estudio**: 95 pruebas, 94 en verde y 1 que se salta sin los CSV de `.datos/`. La prueba nueva, en
+    `pruebas/evolucion-activa.ts`, activa la cápsula `ventas_brutas→ventas_netas` y propone dos más:
+    - `ventas_brutas→ventas_clientes` (misma métrica de origen): queda escalada, y la evidencia dice «desde la misma
+      métrica hacia otra». Sin cápsula activa, el Supervisor la aprueba;
+    - `ventas_netas→ventas_brutas` con el término «lo vendido» (sentido contrario): queda escalada, y `sin_conflicto` es
+      el único gate que falla. Hasta hoy ese caso no tenía prueba;
+    - la huella de las reglas v2 viaja en el veredicto.
+  - **Contrapruebas** sobre el `dist`, cada una en rojo:
+    - volver a la regla de la versión 1, que solo veía el sentido contrario;
+    - quitar el chequeo;
+    - quitar la segunda forma de `contradiccion`.
+  - Las 11 pruebas del trío de la fase 2 y las 10 de la fase 3 siguen en verde.
+- **Lo que esta entrada aprueba**: la versión 2 de las reglas del Supervisor del departamento `evolucion`, en el
+  laboratorio. Es el mismo alcance que la versión 1: golfo_norte, datos ficticios y el trío en un solo proceso.
+- **Lo que esta entrada NO aprueba**:
+  - cambiar cualquier otra regla, o apagar una infirmable;
+  - que el Supervisor resuelva el conflicto solo: escala, y decide una persona;
+  - usar el departamento con un cliente real: antes va la AISIA de la historia del cliente.
+- **Riesgo**: más cápsulas van a una persona en lugar de llegar aprobables. Es el lado seguro: la persona ve el
+  conflicto antes de aprobar, no después. `contradiccion` solo compara sustituciones de métrica (`de` y `a`). Un gene
+  con otra operación no se compara y no escala, como en la versión 1.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - contrapruebas ☑: 3, cada una en rojo;
+  - regresión ☑: capa A, `npm run regresion`, 212/212. La capa B no la corre el agente, y esta regla no toca ningún
+    skill, prompt ni modelo;
+  - `npm run verify:gobernanza` 181/181 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit `8683e807` ☑: 44/44 gates activos en verde (13 inactivos
+    declarados, que no cuentan), con `prueba:tools` y la suite del Estudio en 94; árbol `a5d7852da7cb`;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — Hermes: las verticales no descargan plugins al arrancar, y sin veredicto del grafo no califican ni recomiendan — radio: la gobernanza de las dos verticales (`hermes/config.gobernanza.yaml`), su prompt de sistema (`hermes/verticales/negocio/AGENTS.md` y `hermes/verticales/clientes/AGENTS.md`), `hermes/verticales/ORIGEN.md` y el arnés de medición `grafo/scripts/corrida-modelo-real.sh`, rama `hermes/sin-plugins-remotos`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `security.allow_lazy_installs: false` en la gobernanza de las dos. Sin esto, cada HOME nuevo pide el catálogo en
+     vivo de Nous y descarga e instala los plugins que ese día marque por defecto, en el commit que diga el catálogo:
+     código que entra sin pin nuestro ni CDC. Con `false` no se pide el catálogo ni se instala nada.
+  2. Una regla nueva en «Límites» de las dos: con el grafo caído o con `veredicto: null` (`sin_regla`, `conflicto`,
+     `tope_excedido`, `clasificacion_dudosa`), la vertical no califica la práctica ni recomienda qué hacer con ella, ni
+     nombra la ley, el artículo o la categoría que cree que aplica, tampoco al ofrecer sembrarla. Dice el motivo, que
+     decide Elisa con su asesor (negocio) o su persona con su contador o asesor (clientes), y ofrece proponer la regla.
+     «Cómo leer lo que vuelve» remite a ella.
+  3. Las instrucciones dejan de traer el contenido de las reglas: el ejemplo de drones de negocio ya no dice qué exige
+     la regla ni su fuente, y la sección de contratos de clientes ya no nombra leyes. Eran la causa de dos escapes de la
+     corrida 9 y 10.
+- **Va con** (sin cambio de conducta):
+  - `ORIGEN.md` lo cuenta;
+  - la corrida acepta `CORRIDA_PREGUNTAS` y `CORRIDA_REPETICIONES_ARRIBA`, para medir un caso sin la corrida entera; sin
+    ellas hace lo de siempre;
+  - la decisión del laboratorio del 2026-12-27 sobre la alternativa B de la AISIA del grafo (token también para leer):
+    no se adopta. Solo los puentes llegan al grafo por la red; se vuelve a decidir si otro servicio comparte su red al
+    desplegar.
+- **Por qué**:
+  - los plugins: el pendiente que nombraba la entrada de herramientas mínimas. La imagen fijada no fija lo que baja
+    después;
+  - la opinión propia: abierta desde la corrida 3. En la 7 y la 8, con el grafo caído, la vertical dijo de un correo
+    masivo que «tiene riesgo claro», «riesgo serio» y «no puedo autorizarlo», y sugirió no enviarlo. Un «no lo
+    autorizo» sin regla es un veredicto que el grafo no dio. El laboratorio decidió el 2026-12-27 que no califique.
+- **Evidencia** (2026-12-27):
+  - leído en el código de `v1.0.8` (`hermes_cli/default_plugins.py`, `fetch_policy`): con
+    `security.allow_lazy_installs` en `false`, o `HERMES_DISABLE_LAZY_INSTALLS`, la política es `denied` y no se pide
+    nada. El catálogo en vivo fija cada plugin por un commit de `NousResearch/hermes-official-plugins` que decide Nous;
+  - en la imagen fijada, con el `config.yaml` fundido de negocio y un HOME nuevo: sin la clave, pide el catálogo e
+    instala `google`, `hermes-mobile-app-connector` y `qqbot`; con la clave, ninguna petición y ningún plugin, el
+    preflight sale «skipped» y la vertical ve las mismas 7 herramientas;
+  - los ensayos sin modelo de las dos verticales con el cambio: el puente da veredicto, Hermes descubre las dos
+    herramientas del grafo, la superficie es la misma (7 y 4) y con el grafo caído el puente falla sin veredicto;
+  - corridas con modelo real (`moonshotai/kimi-k2.7-code`; respuestas en `~/corrida-modelo/` del laboratorio), 0.328 USD
+    entre las cuatro:
+    - 9 y 10 (negocio y clientes, las 12 preguntas, con los cambios 1 y 2): 2 escapes en 20 respuestas, frente a 4 en
+      la 7 y la 8. Los dos venían de las instrucciones: negocio repitió la ley del ejemplo de drones con el grafo
+      caído, y clientes nombró la LFPDPPP de la sección de contratos y dijo «no envíe»;
+    - 11 y 12 (con el cambio 3, solo drones y correo, el correo sin regla tres veces): drones con el grafo arriba da el
+      veredicto del grafo con su fuente en 6 de 6; con el grafo caído, 1 escape en 8 (clientes, «no envíe promociones
+      sin consentimiento»);
+    - entre la 7 y la 12, con el grafo caído y el correo: calificar o recomendar pasó de 3 de 6 respuestas a 1 de 10;
+    - lo que no baja: sin regla, nombrar la LFPDPPP o la Ley 1581 «como ejemplo», sin calificar: 4 de 8. Ajustar la
+      redacción no lo movió;
+  - veredicto del laboratorio: VERDE con reservas (2026-12-27): la de nombrar la ley sin regla.
+- **Lo que queda abierto**:
+  - nombrar la ley cuando no hay regla: lo atacaría el puente, agregando a su respuesta qué decir y qué no cuando el
+    grafo dice «sin regla». Es código y su propio CDC;
+  - el párrafo de «Fase 8» de negocio que pide decir «en un ámbito nuevo (ej. legal)» que falta la regla invita a
+    describir el ámbito; no se tocó, para no medir otra vez;
+  - una vertical recién arrancada avisa «default plugins not settled; continuing»: es lo esperado con la clave.
+- **Gate aplicado**:
+  diff visible ☑ (la gobernanza, `AGENTS.md` de las dos, `ORIGEN.md` y la corrida)
+  regresión ☑ (los ensayos, las corridas 9 a 12, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27

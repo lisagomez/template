@@ -45,13 +45,21 @@
 >   laboratorio con el departamento de landings; faltan el de software (motor con shell = CDC aparte), desplegarlo (C3
 >   y C4), decidir qué pasa con el de Hermes OS y aprobar la spec 031. Negocio le hablará por un puente MCP con token
 >   de solo `pide`/`responde`/`traza`, no por terminal.
-> - **La opinión propia cuando no hay regla**: abierta desde la corrida 3; en la 4, una recomendación y una ley
->   nombrada de memoria; en la 6, «no autorizo el envío». Lo decide el laboratorio.
+> - ~~La opinión propia cuando no hay regla~~: el laboratorio decidió el 2026-12-27 que no califique. Regla nueva en
+>   «Límites» de las dos y las instrucciones sin el contenido de las reglas (#494, fusionado el 2026-12-27;
+>   CDC firmado ese día). Corridas 9 a 12 (0.328 USD): calificar o recomendar con el grafo
+>   caído, de 3/6 a 1/10; sin regla, nombrar la LFPDPPP o la 1581 sigue en 4/8 y no lo movió la redacción. VERDE con
+>   reservas; lo que queda lo atacaría el puente (código, su CDC). La misma rama apaga los plugins remotos
+>   (`security.allow_lazy_installs: false`: sin él, un HOME nuevo instala `google`, `hermes-mobile-app-connector` y
+>   `qqbot` del catálogo en vivo de Nous). Las corridas aceptan `CORRIDA_PREGUNTAS` y `CORRIDA_REPETICIONES_ARRIBA`.
+> - **Producción** (decidido el 2026-12-27): Cloudflare como puerta (Tunnel + Access) y un VPS con Docker, proveedor
+>   por decidir; respaldos cifrados en R2. Plan: PRP-028 (rama `prp/grafo-produccion`), pendiente de aprobar, con nueve
+>   decisiones abiertas (D-1 a D-9).
 > - ~~La ruta REST desde las verticales~~: cerrada con el #460 (fusionado el 2026-12-21). Sí existía: la vertical
 >   compartía red con el grafo, leía sin token y para evaluar recibía 401; el #455 decía que no existía. Opción A: cada
 >   vertical ve solo su puente y el grafo sale de `interna` (medido en `f19`), con la revisión 1 de la AISIA firmada el
->   2026-12-21 y la guía «Cómo llamarlo» de `GRAFO.md`, probada en vivo. Abierta: la alternativa B (token para leer),
->   sin decidir.
+>   2026-12-21 y la guía «Cómo llamarlo» de `GRAFO.md`, probada en vivo. La alternativa B (token para leer): no se
+>   adopta (laboratorio, 2026-12-27); se vuelve a decidir si otro servicio comparte la red del grafo al desplegar.
 >
 > Todo lo del grafo está en `main` (2026-12-25).
 >

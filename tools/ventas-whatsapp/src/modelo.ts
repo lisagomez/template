@@ -79,8 +79,10 @@ export interface DatosAgencia {
   pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal'; detalle: string; en: number };
   /** El mes de facturación en que ya se avisó el 80 % del cupo: un aviso por mes (RF-105). */
   avisoCupo?: string;
-  /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, siempre cuenta como dentro. */
+  /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, el bot no enciende (RF-157). */
   horario?: FranjaAtencion[];
+  /** Las preferencias que la ficha puede guardar (RF-131 y RF-132): lista cerrada, sale del catálogo y las políticas. */
+  vocabulario?: string[];
 }
 
 /** Una franja de atención: días (0 = domingo) y horas locales «HH:MM». No cruza la medianoche. */
@@ -96,6 +98,12 @@ export interface Contacto {
   /** En una ráfaga de contactos nuevos ya recibió su única respuesta de cortesía. */
   contenidoEn?: number;
   creadoEn: number;
+  /** La última vez que escribió: de ahí corren los 6 meses de la ficha (RF-133). */
+  ultimoMensajeEn?: number;
+  /** Modo agencia, la ficha (RF-131): solo preferencias del vocabulario del cliente, nunca texto libre. */
+  preferencias?: string[];
+  /** Modo agencia, la ficha: la referencia a su último pedido o cita, no su contenido. */
+  ultimo?: { tipo: 'pedido' | 'cita'; id: string; en: number };
 }
 
 export type TipoOrigen = 'anuncio' | 'organico' | 'directo';

@@ -48,6 +48,8 @@ export interface RespuestaCorreccion {
   readonly capsula: { readonly id: string; readonly gene: string | null; readonly razon: string; readonly entidad: string | null; readonly activable: boolean; readonly parametros: Readonly<Record<string, string>> };
   readonly fase: string;
   readonly rechazo: string | null;
+  /** RF-11: el mismo código vuelve sobre una cápsula activa; va a una persona y no sale otra cápsula. */
+  readonly pregunta: string | null;
   readonly estado: string | null;
   readonly motivo: string | null;
   readonly veredicto: 'aprobado' | 'rechazado' | null;
@@ -59,7 +61,7 @@ export interface RespuestaCorreccion {
   readonly activacion?: RespuestaCapsula;
 }
 
-/** La capa de un cliente: cada activación y cada reversión es una versión nueva. */
-export interface EstadoCapa { readonly version: number; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
+/** La capa de un cliente: cada activación y cada reversión es una versión nueva. La estrategia la declara el cliente. */
+export interface EstadoCapa { readonly version: number; readonly estrategia: 'balanced' | 'harden' | 'inválida'; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
 /** Lo que vuelve de aprobar o revertir una cápsula. */
 export interface RespuestaCapsula { readonly ok: boolean; readonly version?: number; readonly motivo?: string; readonly capsula: string; readonly capa: EstadoCapa | null }

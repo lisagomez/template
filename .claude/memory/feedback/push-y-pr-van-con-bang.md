@@ -1,10 +1,35 @@
-# Push y PR van con `!`
+# Push y PR en modo automático
 
-**Al día al:** 2026-10-27
+**Al día al:** 2026-12-27
 
-> El clasificador de auto mode bloquea `git push` + `gh pr create`; en modo default corren (14/10); si no, pasos `!` CORTOS (<100 caracteres) o un script en ~/ que el laboratorio corre con `! bash` (25/10)
+> Desde el 2026-12-27 el modo automático deja subir la rama y abrir o editar su PR sin `!`. Fusionar sigue siendo del
+> laboratorio. Antes de subir otro commit a una rama con PR, comprobar que el PR sigue abierto
 >
-> Su línea del índice decía: el clasificador de auto mode los niega (06/10); en modo default sí corren (14/10); `!` de menos de ~100 caracteres o script en ~/ con `! bash` (lo repetí el 25/10); push con `-u origin HEAD`, sin nombre de rama (27/10); `! cd` no persiste: `git -C`
+> Su línea del índice decía: auto mode los niega; `!` corto o script en `~/`.
+
+**2026-12-27, la salida:** el CDC «el modo automático reconoce `lisagomez/template` como repo de confianza» (firmado en
+la bitácora, entró con el #490) suma el template y sus worktrees al `autoMode.environment` de `~/.claude/settings.json`.
+Ese día una sesión en modo automático corrió `git push -u origin HEAD`, `gh pr create --body-file` y
+`gh api -X PATCH …/pulls/N` sin `!` y sin ninguna negación. Durante la firma también pasaron el `cat >>` a la bitácora,
+`git rm`, el commit y el `validate`; la firma siguió con dos `!` del laboratorio ([firmar-un-cdc](../feedback/firmar-un-cdc.md)).
+
+**Why:** cada `!` le costaba una vuelta al laboratorio, y los largos se partían al pegarlos.
+
+**How to apply:**
+- Push y PR los corro yo, con `push -u origin HEAD` y el cuerpo en un archivo del scratchpad, después del validate en verde
+  ([validate-completo-antes-del-pr](../feedback/validate-completo-antes-del-pr.md)).
+- Siguen siendo del laboratorio, porque la regla de confianza los excluye: fusionar, hacer force-push a `main` o borrarla,
+  reescribir su historia, cambiar la visibilidad o las reglas del repo, y subir secretos o datos personales (el repo es público).
+- **Antes de subir otro commit a una rama con PR, comprobar que el PR sigue abierto**
+  (`gh api repos/lisagomez/template/pulls/<n> --jq .state`). El 27/12 el laboratorio fusionó el #487 mientras corría el
+  validate de la firma: el commit firmado subió a una rama ya fusionada, y le puse «firmado» en el título y el cuerpo al PR
+  fusionado, que no era lo que había entrado. Lo devolví a su texto, y la firma entró con el #490.
+- `gh pr edit` sigue fallando por «Projects (classic)» (gh 2.46): se usa `gh api -X PATCH`, ya en
+  `.claude/rules/aprendizajes-stack.md`.
+- La configuración vive fuera del repo y ningún gate la lee. Si el clasificador vuelve a negar: dar el mensaje exacto,
+  mirar si `autoMode.environment` cambió (respaldo en `~/.claude/backups/settings.json.2026-12-27`) y usar lo de abajo.
+
+## Antes del 27/12: lo que funcionaba con `!`
 
 El 2026-10-06, al abrir el PR de `paintpoints`, el clasificador de auto mode negó `git push` + `gh pr create`
 («Out-of-Place Publication») dos veces, **la segunda después de que el laboratorio escribiera «tienes permiso»**.

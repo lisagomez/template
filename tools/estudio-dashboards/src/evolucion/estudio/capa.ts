@@ -7,8 +7,8 @@
  *   conflicto    un gene del paquete que contradice una cápsula vigente del cliente no se le aplica a ese cliente:
  *                gana la del cliente en su capa (caso límite de la spec) y el conflicto queda en su libro, una vez
  *   contradecir  dos sustituciones se contradicen si van en sentido contrario (a→b y b→a) o si salen de la misma
- *                métrica hacia otra distinta (a→b y a→c). La segunda forma la ven esta capa y el activador; el
- *                chequeo `sin_conflicto` del Supervisor, firmado así, mira la primera
+ *                métrica hacia otra distinta (a→b y a→c). Las dos formas las ven esta capa, el activador y, desde la
+ *                versión 2 de `reglas/evolucion.json`, el chequeo `sin_conflicto` del Supervisor
  *   firma        solo se aplica lo que tiene su gene firmado; lo demás se salta y la nota lo dice
  *
  * Un «gene del paquete» es aquí un gene con sus parámetros fijos, que el paquete aplica a todos sus clientes. Hoy no
@@ -48,12 +48,17 @@ export const ACTOR_CAPA = 'capa-evolucion'
 
 type Sustitucion = Pick<Capsula, 'parametros'>
 
-/** Las dos formas de contradecirse dos sustituciones de métrica (arriba). Sin `de` y `a`, no se comparan. */
-export function contradice(x: Sustitucion, y: Sustitucion): boolean {
+export type FormaContradiccion = 'sentido_contrario' | 'mismo_origen'
+
+/** Cómo se contradicen dos sustituciones de métrica (arriba), o `null`. Sin `de` y `a`, no se comparan. */
+export function contradiccion(x: Sustitucion, y: Sustitucion): FormaContradiccion | null {
   const [dx, ax, dy, ay] = [x.parametros['de'], x.parametros['a'], y.parametros['de'], y.parametros['a']]
-  if (!dx || !ax || !dy || !ay) return false
-  return (dx === ay && ax === dy) || (dx === dy && ax !== ay)
+  if (!dx || !ax || !dy || !ay) return null
+  if (dx === ay && ax === dy) return 'sentido_contrario'
+  return dx === dy && ax !== ay ? 'mismo_origen' : null
 }
+
+export const contradice = (x: Sustitucion, y: Sustitucion): boolean => contradiccion(x, y) !== null
 
 interface Pieza { readonly nombre: string; readonly gene: string | null; readonly parametros: Readonly<Record<string, string>> }
 

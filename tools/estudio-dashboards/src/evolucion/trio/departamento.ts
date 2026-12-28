@@ -3,11 +3,15 @@
  * modelo, decide el siguiente paso. Es el único que escribe la propuesta en el libro de la capa (RF-2, RF-3).
  *
  *   cápsula mal formada o de otro cliente   rechazo, y no se anota (no hay capa segura donde anotarla)
+ *   estrategia que no es balanced ni harden rechazo, sin anotar: no se adivina la del cliente (RF-20)
  *   ya propuesta, o el tope del día         rechazo, sin anotar: una avalancha no llena el libro
+ *   mismo código y entidad tras activar     escalada sobre la cápsula activa y pregunta a una persona; la candidata NO
+ *                                           entra al libro: no se crea otra cápsula igual (RF-11)
  *   sin gene que la cubra (RF-23)           propuesta + rechazo: queda registrada y no cambia nada
  *   `harden` y no es reparación (RF-9)      propuesta + rechazo
- *   mismo código y entidad tras activar     propuesta + escalada, y pregunta a una persona (RF-11)
  *   lo demás                                propuesta + una tarea, con un solo intento: el motor es determinista
+ *
+ * Sin estrategia declarada, el cliente es `balanced` (RF-10).
  *
  * Solo importa TIPOS del trío: el Estudio no carga el trío en tiempo de ejecución por usar este archivo.
  */
@@ -15,7 +19,7 @@ import type { Departamento, PasoDepartamento, Solicitud, TareaNueva } from '../.
 import { activas, type LibroCapa } from '../nucleo/libro.js'
 import { admiteCategoria, estrategiaDe } from '../nucleo/estrategia.js'
 import { revisaCapsula } from '../nucleo/revisa.js'
-import type { Capsula, Dominio, Gene } from '../nucleo/esquemas.js'
+import type { Capsula, Dominio, Estrategia, Evento, Gene } from '../nucleo/esquemas.js'
 
 export const DEPARTAMENTO = 'evolucion'
 export const ARCHIVO_CAPSULA = 'capsula.json'
@@ -36,6 +40,18 @@ export interface OpcionesDepartamento {
 }
 
 const rechazo = (motivo: string): PasoDepartamento => ({ tipo: 'rechazo', motivo })
+const ACTOR = 'trio-evolucion'
+
+/** Lo que entró hoy al libro desde el departamento: propuestas y recurrencias escaladas (las dos cuentan para el tope). */
+const deHoy = (eventos: readonly Evento[], ahora: string): number =>
+  eventos.filter((e) => (e.tipo === 'propuesta' || (e.tipo === 'escalada' && e.datos['candidata'] !== undefined)) && e.registrado.slice(0, 10) === ahora.slice(0, 10)).length
+
+/** RF-11: la escalada va sobre la cápsula activa que no bastó; la candidata solo queda citada. */
+async function recurrencia(libro: LibroCapa, s: Solicitud, c: Capsula, previa: Capsula, ahora: string): Promise<PasoDepartamento> {
+  const pregunta = `RF-11: el código ${c.razon} vuelve sobre ${c.entidad} después de activar ${previa.id}. No se propone otra cápsula igual: ¿qué está pasando?`
+  await libro.agregaEvento({ tipo: 'escalada', capsula: previa.id, actor: ACTOR, vigente_desde: c.vigente_desde, registrado: ahora, datos: { motivo: pregunta, candidata: c.id, vuelta: c.evidencia.vuelta, autor: c.autor, solicitud: s.id } })
+  return { tipo: 'pregunta', fase: 'recurrencia', pregunta, datos: { capsula: previa.id, candidata: c.id } }
+}
 
 export function criterios(c: Capsula): string[] {
   return [
@@ -56,14 +72,17 @@ export function departamentoEvolucion(o: OpcionesDepartamento): Departamento {
       if (!r.ok) return rechazo(`cápsula inválida: ${r.errores.map((e) => `${e.ruta}: ${e.mensaje}`).join(' · ')}`)
       const c = r.valor
       if (inquilinoDe(c.cliente) !== s.inquilino) return rechazo(`la cápsula es de ${c.cliente}, no de este inquilino`)
+      let estrategia: Estrategia
+      try { estrategia = estrategiaDe(o.estrategiaDe?.(c.cliente)) } catch (e) { return rechazo(`RF-20: ${e instanceof Error ? e.message : String(e)}. No se anota nada hasta que ${c.cliente} declare una de las dos`) }
       const libro = o.libroDe(c.cliente)
       const eventos = await libro.eventos()
-      if (eventos.some((e) => e.capsula === c.id)) return rechazo(`la cápsula ${c.id} ya se propuso`)
+      if (eventos.some((e) => e.capsula === c.id || e.datos['candidata'] === c.id)) return rechazo(`la cápsula ${c.id} ya se propuso`)
       const ahora = new Date(reloj()).toISOString()
-      const hoy = eventos.filter((e) => e.tipo === 'propuesta' && e.registrado.slice(0, 10) === ahora.slice(0, 10)).length
-      if (hoy >= topeDiario) return rechazo(`tope de ${topeDiario} candidatas por día para ${c.cliente}: no se anota`)
-      const anota = (tipo: 'propuesta' | 'rechazo' | 'escalada', datos: Record<string, unknown>) =>
-        libro.agregaEvento({ tipo, capsula: c.id, actor: tipo === 'propuesta' ? c.autor : 'trio-evolucion', vigente_desde: c.vigente_desde, registrado: ahora, datos })
+      if (deHoy(eventos, ahora) >= topeDiario) return rechazo(`tope de ${topeDiario} candidatas por día para ${c.cliente}: no se anota`)
+      const previa = activas(eventos).find((a) => a.razon === c.razon && a.entidad === c.entidad)
+      if (previa) return recurrencia(libro, s, c, previa, ahora)
+      const anota = (tipo: 'propuesta' | 'rechazo', datos: Record<string, unknown>) =>
+        libro.agregaEvento({ tipo, capsula: c.id, actor: tipo === 'propuesta' ? c.autor : ACTOR, vigente_desde: c.vigente_desde, registrado: ahora, datos })
       await anota('propuesta', { capsula: c, solicitud: s.id })
       const gene = c.gene ? o.genes.get(c.gene) : undefined
       if (!gene) {
@@ -71,17 +90,10 @@ export function departamentoEvolucion(o: OpcionesDepartamento): Departamento {
         await anota('rechazo', { motivo })
         return rechazo(motivo)
       }
-      const estrategia = estrategiaDe(o.estrategiaDe?.(c.cliente))
       if (!admiteCategoria(estrategia, gene.categoria)) {
         const motivo = `RF-9: ${c.cliente} está en harden y ${c.gene} es de ${gene.categoria}, no de reparación`
         await anota('rechazo', { motivo })
         return rechazo(motivo)
-      }
-      const previa = activas(eventos).find((a) => a.razon === c.razon && a.entidad === c.entidad)
-      if (previa) {
-        const pregunta = `RF-11: el código ${c.razon} vuelve sobre ${c.entidad} después de activar ${previa.id}. No se propone otra cápsula igual: ¿qué está pasando?`
-        await anota('escalada', { motivo: pregunta, previa: previa.id })
-        return { tipo: 'pregunta', fase: 'recurrencia', pregunta, datos: { capsula: c.id, previa: previa.id } }
       }
       const tarea: TareaNueva = {
         objetivo: `Cápsula ${c.id}: ${c.gene} sobre ${c.entidad}`,

@@ -35,7 +35,7 @@ export const avisoDeTraspaso = (caso: Caso, nombre?: string): Aviso => ({
 });
 
 export function creaTraspasos(o: { almacen: Almacen; reloj: Reloj; avisos?: Avisos }) {
-  /** Minutos de atención que lleva esperando el caso: dentro del horario si el cliente lo declaró. */
+  /** Minutos de horario que lleva esperando el caso. Sin horario el bot no enciende (RF-157): el otro camino es defensa. */
   const espera = (i: Inquilino, c: Caso, ahora: number) =>
     (i.agencia?.horario ? minutosDentro(i.zonaHoraria, i.agencia.horario, c.abiertoEn, ahora) : (ahora - c.abiertoEn) / 60_000);
 

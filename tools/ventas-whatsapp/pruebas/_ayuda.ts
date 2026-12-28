@@ -35,14 +35,17 @@ export async function compra(x: Circ, pyme: 'restaurante' | 'tienda', waId: stri
   return { cl, flujo, cta };
 }
 
+/** El horario de los clientes de prueba: todos los días de 9:00 a 21:00 en la Ciudad de México. */
+export const HORARIO_DIARIO: FranjaAtencion[] = [{ dias: [0, 1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '21:00' }];
+
 /**
- * Un cliente del circuito como cliente de la agencia, encendido y con todo registrado (contrato, aviso, coexistencia).
- * El alta y el encendido de verdad los prueba `agencia-alta.ts`; aquí se parte de un cliente ya encendido.
+ * Un cliente del circuito como cliente de la agencia, encendido y con todo registrado: contrato, aviso, coexistencia y
+ * horario, que sin él no enciende (RF-157). El alta y el encendido de verdad los prueba `agencia-alta.ts`.
  */
-export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: boolean; zona?: string; horario?: FranjaAtencion[] } = {}) {
+export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: boolean; zona?: string; horario?: FranjaAtencion[]; vocabulario?: string[] } = {}) {
   const constancia = { por: 'Ana, de la agencia', en: c.reloj(), huella: createHash('sha256').update(i.id).digest('hex') };
   await c.almacen.guardaInquilino({
-    ...i, ...(o.zona ? { zonaHoraria: o.zona } : {}), canal: { ...i.canal, coexistencia: true },
-    agencia: { metodoPago: o.metodoPago ?? false, contrato: constancia, avisoPrivacidad: constancia, encendido: { por: 'Ana, de la agencia', en: c.reloj() }, ...(o.horario ? { horario: o.horario } : {}) },
+    ...i, zonaHoraria: o.zona ?? 'America/Mexico_City', canal: { ...i.canal, coexistencia: true },
+    agencia: { metodoPago: o.metodoPago ?? false, contrato: constancia, avisoPrivacidad: constancia, horario: o.horario ?? HORARIO_DIARIO, encendido: { por: 'Ana, de la agencia', en: c.reloj() }, ...(o.vocabulario ? { vocabulario: o.vocabulario } : {}) },
   });
 }

@@ -42,6 +42,12 @@ security:
   # SKILL.md se suma porque `write_file` y `patch` no pasan por `skills.write_approval` (el propio
   # approval/write_approval.py lo dice, #60440): sin el patron, una skill se reescribiria por la puerta de al lado.
   protected_instruction_files: true
+  # Sin esto, cada HOME nuevo pide el catalogo en vivo de Nous (hermes-assets.nousresearch.com) e instala los
+  # plugins que ese dia marque por defecto, cada uno en el commit que el catalogo diga: codigo que entra sin pin
+  # nuestro ni CDC (medido el 2026-12-27: `google`, `hermes-mobile-app-connector` y `qqbot`). Con `false` no se pide
+  # el catalogo ni se instala nada (hermes_cli/default_plugins.py, `fetch_policy`), y las verticales ven las mismas
+  # herramientas. Al arrancar, el contenedor avisa «default plugins not settled; continuing»: es lo esperado.
+  allow_lazy_installs: false
   protected_instruction_extra_patterns:
     - "MEMORY.md"
     - "USER.md"

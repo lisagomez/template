@@ -7,7 +7,7 @@
 - [Casos-trampa](feedback/casos-trampa-fuera-de-la-memoria.md) — esta memoria entra en la capa B fría: ningún caso aquí.
 - [Decir «el laboratorio»](feedback/decir-laboratorio.md) — así se nombra a quien decide.
 - [Secretos sin chat](feedback/pasar-secretos-sin-chat.md) — `read -rsp` en terminal aparte; nunca en chat ni memoria.
-- [Push y PR con `!`](feedback/push-y-pr-van-con-bang.md) — auto mode los niega; `!` corto o script en `~/`.
+- [Push y PR](feedback/push-y-pr-van-con-bang.md) — en auto mode los corro yo, sin `!`; fusionar no; ¿el PR sigue abierto?
 - [Validate completo antes del PR](feedback/validate-completo-antes-del-pr.md) — tras el commit; [en worktree](feedback/validate-en-worktree.md): `npm ci` y `taskset`.
 - [Rama nueva en worktree](feedback/rama-nueva-en-worktree.md) — si otra sesión escribe en el árbol, ni switch ni stash.
 - [Una prueba no importa lo que vigila](feedback/prueba-que-importa-lo-que-vigila.md) — el camino de los consumidores, y contraprueba.

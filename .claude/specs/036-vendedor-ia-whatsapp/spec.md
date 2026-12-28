@@ -22,6 +22,9 @@
 >    datos del negocio, el cliente (si él lo pidió, su pedido cuenta); el comportamiento del bot, otra persona de la
 >    agencia. Lo que hace que el bot diga menos (volver atrás, frenar un tema) es inmediato. Enmienda RF-120 y RF-121
 >    y añade RF-144 a RF-156; cierra la duda de RF-120 y la del catálogo que sube el cliente.
+> 9. **El horario del cliente** (decisión del laboratorio del 2026-12-27, al revisar la fase 3): no es opcional. Sin
+>    el horario de atención declarado, con su zona horaria, el bot no enciende. Añade RF-157 y cierra la mitad de la
+>    duda de RF-111; la de los 15 minutos sigue abierta.
 >
 > Lo que la enmienda NO cambia es lo que sigue de este bloque: el resto de la spec es la retroactiva del 2026-12-25.
 >
@@ -441,6 +444,11 @@ cuándo traspasa el bot, qué puede prometer o qué temas atiende.
 - RF-156: CUANDO una persona de la agencia frene un tema del bot de un cliente, EL SISTEMA pasará al cliente, al
   instante y sin aprobación, cada conversación de ese tema.
 
+### Modo agencia: el horario del cliente (decisión del 2026-12-27)
+
+- RF-157: SI el cliente no declaró su horario de atención con su zona horaria, ENTONCES EL SISTEMA no encenderá su
+  bot.
+
 ## Requisitos no funcionales
 
 - **Medido en el laboratorio** (`piloto/REPORTE.md` y README de la herramienta, WSL2, sin modelo real ni red de Meta):
@@ -526,7 +534,7 @@ cliente le encarga: atender a quien le escribe.
 | Quien escribe al negocio: su texto | Sale a un proveedor de IA; queda guardado; termina sirviendo a otro negocio o dentro de un modelo | RF-103 (compromiso de no entrenar) y RF-138 (sin su teléfono); RF-129 (texto, 30 días); RF-124 (sus casos no salen de su cliente); RF-125 a RF-127 (entre clientes y para afinar, solo casos sintéticos) |
 | Quien escribe al negocio: su ficha | Que lo recuerden más de lo que espera o mezclando negocios | RF-131 y RF-132 (solo nombre, preferencias y último pedido o cita, sin datos sensibles ni de pago); RF-133 (6 meses sin escribir); RF-134 y RF-135 (olvido a pedido); RF-136 y RF-137 (una ficha por negocio); RF-102 (el aviso de privacidad la nombra) |
 | Quien escribe al negocio: transparencia | No sabe que le contesta un bot | RF-139 (lo dice el primer mensaje) |
-| Quien se queda esperando | El bot pasa la conversación y nadie la ve a tiempo | RF-109 (aviso fuera del chat); RF-111 (segundo aviso a los 15 min); RF-110 (fuera de horario, sabe cuándo le contestan); RF-82 (aviso antes de que cierre la ventana); RF-107 (con el bot en pausa, el cliente contesta desde su teléfono) |
+| Quien se queda esperando | El bot pasa la conversación y nadie la ve a tiempo | RF-109 (aviso fuera del chat); RF-111 (segundo aviso a los 15 min); RF-110 y RF-157 (fuera de horario, sabe cuándo le contestan, y sin horario declarado no hay bot); RF-82 (aviso antes de que cierre la ventana); RF-107 (con el bot en pausa, el cliente contesta desde su teléfono) |
 | El cliente de la agencia | El bot habla en su nombre: una mala respuesta o una restricción de Meta le cuesta ventas; lo que el bot envía se cobra en su tarjeta | RF-119 a RF-121; RF-141 (sin mensajes que inicie el negocio salvo utilidad); RF-43 a RF-45 (frontera del número); RF-105 y RF-106 (aviso al 80 % del cupo y pausa sin reintentos); RF-140 (lo que envió y lo que le cobrará Meta, cada mes) |
 | El cliente que deja la agencia | Quedarse sin su número, su cuenta o su historial | RF-97 y RF-95 (número, cuenta y portafolio son suyos y se quedan con él); RF-142 y RF-143 (le entrega sus fichas y cifras y borra lo demás con constancia) |
 
@@ -573,7 +581,7 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   validado en efímero, decisiones abiertas con recomendación y checklist de 13 pasos para el primer número.
 - La aprobación del laboratorio de esta spec retroactiva, que es lo único que falta para darla por cerrada.
 - (Enmienda del 2026-12-26) **El modo agencia, contra el simulador**:
-  - RF-97 a RF-156, cada uno con su prueba en verde.
+  - RF-97 a RF-157, cada uno con su prueba en verde. (Enmendado el 2026-12-27; antes decía «RF-97 a RF-156».)
   - Dos clientes sintéticos de una agencia sintética, y un contacto que escribe a los dos.
   - Un recorrido de punta a punta: alta, conversación, traspaso al teléfono del cliente, corrección, caso, un cambio
     que pasa los casos y se enciende con aprobación, borrado a los 30 días con el reloj desplazado, olvido a pedido y
@@ -617,8 +625,11 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
 
 - [NECESITA ACLARACIÓN: RF-109, ¿por qué canal se avisa al cliente de un traspaso: un mensaje a su número personal,
   un correo u otro? El aviso dentro de la misma app no basta, porque el chat se confunde con los demás.]
-- [NECESITA ACLARACIÓN: RF-111, ¿15 minutos es el plazo correcto, y el horario lo declara cada cliente al darse de
-  alta?]
+- [NECESITA ACLARACIÓN: RF-111, ¿15 minutos es el plazo correcto? (El 2026-12-27 se cerró la otra mitad de esta
+  duda, la del horario: ver la siguiente.)]
+- Resuelta el 2026-12-27 (el laboratorio, al revisar la fase 3): el horario no es opcional. Sin el horario de atención
+  declarado, con su zona, el bot no enciende (RF-157). Antes la duda preguntaba también si el horario lo declara cada
+  cliente al darse de alta.
 - Resuelta el 2026-12-26 (segunda enmienda): quién aprueba un cambio del bot depende de su tipo, RF-144 a RF-156.
   Antes decía: «RF-120, ¿basta la aprobación de la agencia para encender un cambio del bot, o el cliente también
   aprueba, o solo se le avisa?».

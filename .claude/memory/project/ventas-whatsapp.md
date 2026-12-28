@@ -125,4 +125,11 @@ inyectado. El panel del dueño salió a `panel.ts`. Paquete: 120 de 120. PR #486
 cliente en su app (el panel ni lo toma ni contesta); `soporte` avisa por `Avisos` al abrir el caso, con motivo,
 nombre y 4 dígitos; el eco del dueño marca el caso como tomado. `agencia/horario.ts`: franjas en la zona IANA del
 cliente con `Intl`; fuera de horario se dice a qué hora contestan; `vendedor.tic()` recuerda una vez a los 15 min de
-horario. Paquete: 125 de 125. Sigue la fase 4, lo que se guarda (TAR-39).
+horario. El laboratorio decidió que el horario no es opcional: RF-157, sin él no enciende. Paquete: 126 de 126.
+PR #489; RF-157 en el #492.
+
+**2026-12-27, fase 4 (TAR-39), rama `ventas-whatsapp/agencia-fase4` apilada sobre el #492:** dos cerraduras del
+borrado, `conPlazos` (toda lectura del vendedor) y `barre` en `vendedor.tic()`; texto a 30 días, ficha a 6 meses
+desde `ultimoMensajeEn`. Ficha con preferencias de una lista cerrada por cliente (`registraVocabulario`, filtrada
+contra datos sensibles). El olvido se cumple al momento y avisa al cliente. Aviso de asistente al empezar cada
+conversación. Paquete: 132 de 132. Sigue la fase 5, revisar y corregir (TAR-40).

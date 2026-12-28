@@ -276,14 +276,40 @@ y el BSP.
   medianoche. Lo registra la agencia (`registraHorario`) y pasa a ser la `zonaHoraria` del inquilino. La cuenta la
   hace `Intl.DateTimeFormat`, y una prueba cruza el cambio de horario de Tijuana del 1 de noviembre. `dominios/citas.ts`
   sigue con el desfase fijo: no es de esta fase.
-- Sin horario declarado, RF-110 no aplica (no hay «fuera del horario que declaró») y los 15 minutos de RF-111 corren
-  siempre. La duda de RF-111 sigue abierta: si el horario se exige al dar de alta, pasa a ser un requisito de
-  encendido (una línea en `faltanParaEncender`).
+- El horario no es opcional: lo decidió el laboratorio el 2026-12-27, al revisar el PR de esta fase. Sin él el bot no
+  enciende (RF-157, un requisito más en `faltanParaEncender`, con su prueba en `agencia-alta.ts`). La primera versión
+  lo dejaba opcional: sin horario, RF-110 no aplicaba y los 15 minutos de RF-111 corrían a cualquier hora. Ese camino
+  queda en `traspasos.ts` solo como defensa. Sigue abierta la otra mitad de la duda: si 15 minutos es el plazo.
 - RF-111 cuenta minutos de horario: un traspaso a las 20:55 con cierre a las 21:00 se recuerda a las 9:10 del día
   siguiente. Lo revisa `vendedor.tic()`, que en producción llama un cron.
-- Pruebas: 125 en verde, las 120 de antes más 5 en `pruebas/agencia-traspasos.ts`. Ocho contrapruebas (el panel que
-  toma, el panel que contesta, el eco que no toma, sin aviso, sin la hora de apertura, los 15 minutos sin horario, el
-  recordatorio repetido y la zona fija), y cada una pone en rojo su prueba.
+- Pruebas: 126 en verde, las 120 de antes más 5 en `pruebas/agencia-traspasos.ts` y la de RF-157. Nueve contrapruebas
+  (el panel que toma, el panel que contesta, el eco que no toma, sin aviso, sin la hora de apertura, los 15 minutos sin
+  horario, el recordatorio repetido, la zona fija y encender sin horario), y cada una pone en rojo su prueba.
+
+**Fase 4, lo que se guarda (2026-12-27, TAR-39).** RF-129 a RF-136 y RF-139, en `agencia/guardado.ts` y
+`agencia/ficha.ts`.
+- Las dos cerraduras: `conPlazos` envuelve el almacén del vendedor, así que toda lectura del vendedor y del panel pasa
+  por los plazos; `barre` corre en `vendedor.tic()` sobre el almacén crudo. Solo para clientes del modo agencia.
+- El texto vive en `Mensaje.resumen`, `Caso.detalle`, la bitácora, las alertas (que nombran el teléfono), las
+  respuestas de los formularios (`leads`) y el historial de coexistencia, que trae mensajes de hasta 180 días: lo que
+  llega con más de 30 nunca se ve. Pasado el plazo el documento queda sin su texto (RF-130).
+- La ficha guarda nombre, preferencias y la referencia a su último pedido o cita. Las preferencias salen de una lista
+  que registra la agencia por cliente (`registraVocabulario`), filtrada contra datos sensibles y de pago, y se detectan
+  sin modelo en lo que escribe la persona: lo que no está en la lista no tiene dónde guardarse.
+- RF-133 cuenta 6 meses de calendario desde `ultimoMensajeEn`, un campo nuevo del contacto. Brecha: la lista de bloqueo
+  del dueño vive en la ficha y se va con ella.
+- RF-134 se cumple al momento, dentro de cualquier plazo (la duda de los 20 días sigue abierta). A la persona se le
+  confirma en el chat si el bot está encendido; al cliente, por `Avisos`, con los 4 últimos dígitos (RF-135). Brecha:
+  quedan el teléfono como identificador en los metadatos (mensajes, conversaciones, pedidos) y la dirección y el RFC de
+  sus pedidos, que no son texto de mensajes. Si eso también se borra, es una decisión del laboratorio.
+- RF-139: «Te contesta el asistente automático de <negocio>.» en el primer mensaje cuando la persona escribe con la
+  ventana de 24 h cerrada, también en la respuesta de cortesía de la frontera. La pyme del laboratorio queda con su
+  saludo: su duda sigue abierta.
+- `vendedor.tic()` devuelve `{ recordatorios, barrido }`.
+- Pruebas: 132 en verde, las 126 de antes más 6 en `pruebas/agencia-guardado.ts`. Once contrapruebas (sin la vista,
+  sin barrido, la ficha sin lista dos veces, el vocabulario sin filtro, la ficha a 60 meses, el olvido sin detectar,
+  sin borrar la ficha, siguiendo el turno o sin constancia, y sin el aviso de asistente), y cada una pone en rojo su
+  prueba.
 
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
@@ -351,7 +377,7 @@ crédito.
 | El filtro como oráculo (O10) | Responde sí o no, sin cliente, conversación ni fragmento; cada consulta queda en la cadena con quién la hizo; tope de consultas por persona al día | Un sí o no sobre 8 palabras sigue siendo información. Con el tope y el registro, sondear es lento y deja rastro: se acepta así y se vigila en el registro |
 | Envenenar el laboratorio (O1) | Un caso nace de una conversación solo si una persona lo elige, y se queda en ese cliente | Elegir un caso envenenado sin verlo es O3 |
 | Desidentificación sin mirar (O3) | El redactor marca lo que encontró; se confirma caso por caso, nunca en lote; sin confirmar no se guarda (RF-123) | El redactor no lo encuentra todo (un apodo, una calle sin número): la cerradura real es la confirmación, y es humana |
-| Compromiso de la plataforma (O6) | Texto a 30 días y fichas a 6 meses: lo que se puede robar es poco por construcción; tokens y llaves fuera del almacén y de la configuración | **P-02 abierta**: hoy los tokens salen del entorno. Con muchos clientes reales, la bóveda es condición, no recomendación |
+| Compromiso de la plataforma (O6) | Texto a 30 días y fichas a 6 meses (fase 4, hecho): lo que se puede robar es poco por construcción; tokens y llaves fuera del almacén y de la configuración | **P-02 abierta**: hoy los tokens salen del entorno. Con muchos clientes reales, la bóveda es condición, no recomendación |
 | Un respaldo que guarda lo borrado | — | **Abierta**: un respaldo del almacén de más de 30 días rompe RF-129 sin que el código lo vea. El inventario de respaldo (`BUSINESS_LOGIC.md` §4) tiene que fijar 30 días o menos, o dejar el texto fuera |
 | Aviso fuera del chat | Lleva tipo, motivo y una referencia al contacto, nunca texto de la conversación | El canal no está decidido (duda de RF-109), y cada opción cambia quién más lo ve: un correo también lo lee su proveedor |
 | Archivo de salida (O11, O10) | Solo con una baja registrada por una persona de la agencia; se entrega a quien firmó el contrato de encargado; la constancia dice quién lo pidió y a quién se entregó | Saber que quien pide es el cliente es un procedimiento, no código: va en el contrato de encargado |

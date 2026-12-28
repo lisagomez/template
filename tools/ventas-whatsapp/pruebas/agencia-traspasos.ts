@@ -7,19 +7,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avisosEnMemoria, cuandoAbre, dentroDeHorario, minutosDentro, siguienteApertura, validaHorario, type FranjaAtencion } from '../dist/index.js';
-import { circuito, deLaAgencia } from './_ayuda.ts';
+import { circuito, deLaAgencia, HORARIO_DIARIO } from './_ayuda.ts';
 
 const CDMX = 'America/Mexico_City';
-const DIARIO: FranjaAtencion[] = [{ dias: [0, 1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '21:00' }];
+const DIARIO = HORARIO_DIARIO;
 const LUNES_A_SABADO: FranjaAtencion[] = [{ dias: [1, 2, 3, 4, 5, 6], abre: '10:00', cierra: '19:00' }];
 /** El martes 6 de octubre de 2026 a esa hora de la Ciudad de México (UTC−6, sin horario de verano). */
 const martes = (hhmm: string) => Date.parse(`2026-10-06T${hhmm}:00-06:00`);
 const MIN = 60_000;
 
-async function agenciaConTraspasos(horario?: FranjaAtencion[], zona = CDMX) {
+/** El circuito empieza el lunes a las 12:00 de la Ciudad de México: dentro del horario de todos los clientes de aquí. */
+async function agenciaConTraspasos(horario: FranjaAtencion[] = DIARIO, zona = CDMX) {
   const avisos = avisosEnMemoria();
   const x = await circuito({ avisos });
-  await deLaAgencia(x.c, x.restaurante, { ...(horario ? { horario, zona } : {}) });
+  await deLaAgencia(x.c, x.restaurante, { horario, zona });
   const traspaso = async (waId: string, nombre: string, texto = 'Quiero hablar con una persona') => {
     const cl = x.c.meta.cliente(x.restaurante.canal.phoneNumberId, waId, nombre);
     cl.escribe(texto);
@@ -83,7 +84,7 @@ test('RF-110: fuera del horario, quien escribe sabe a qué hora le contestan; de
 test('RF-111: a los 15 minutos de horario sin respuesta sale un recordatorio, uno solo, y ninguno si el dueño contestó', async () => {
   const x = await agenciaConTraspasos(DIARIO);
   const recordatorios = () => x.avisos.enviados.filter((a) => a.tipo === 'recordatorio_traspaso').length;
-  const en = async (t: number) => { x.c.reloj.fija(t); return x.c.vendedor.tic(); };
+  const en = async (t: number) => { x.c.reloj.fija(t); return (await x.c.vendedor.tic()).recordatorios; };
 
   x.c.reloj.fija(martes('10:00'));
   await x.traspaso('5222900040007', 'Fer');

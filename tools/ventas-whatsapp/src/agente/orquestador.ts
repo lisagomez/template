@@ -73,6 +73,8 @@ export interface Turno {
   texto: string;
   /** Ráfaga en el número (frontera): se atiende con el enrutador y los traspasos, sin modelo. */
   protegido?: boolean;
+  /** La persona escribió con la ventana de 24 h cerrada: empieza una conversación (RF-139). */
+  inicioDeConversacion?: boolean;
 }
 
 export interface Bitacora { tipo: string; detalle: string }
@@ -160,6 +162,7 @@ class Sesion {
       this.contacto.optIn ??= { fecha: this.ahora, fuente: 'el cliente inició la conversación (solo mensajes de servicio)' };
       this.salientes[0] = conAviso(this.salientes[0]!);
     }
+    if (this.i.agencia && this.t.inicioDeConversacion) this.salientes.splice(0, this.salientes.length, ...conAsistente(this.salientes, this.i.nombre));
     this.conv.turnos++;
     if (this.salientes.length && this.conv.primeraRespuestaEn === undefined) this.conv.primeraRespuestaEn = this.ahora;
   }
@@ -443,6 +446,19 @@ class Sesion {
     if (cuerpo) this.menu(cuerpo);
     else this.menu(`Te ayudo con lo de ${this.i.nombre}: ${this.i.giro === 'restaurante' ? 'menú, pedidos y reservaciones' : 'catálogo, pedidos y envíos'}.`);
   }
+}
+
+/** RF-139: lo que dice el primer mensaje de cada conversación en el modo agencia. */
+export const diceAsistente = (negocio: string) => `Te contesta el asistente automático de ${negocio}.`;
+
+/** RF-139: el primer mensaje de la conversación dice que contesta un asistente; si no tiene texto, va uno antes. */
+export function conAsistente(salientes: MensajeSaliente[], negocio: string): MensajeSaliente[] {
+  const [m, ...resto] = salientes;
+  const dice = diceAsistente(negocio);
+  if (!m) return salientes;
+  if (m.tipo === 'texto') return [{ ...m, texto: `${dice} ${m.texto}` }, ...resto];
+  if (m.tipo === 'botones' || m.tipo === 'lista' || m.tipo === 'productos' || m.tipo === 'carrusel' || m.tipo === 'cta_url' || m.tipo === 'flow') return [{ ...m, cuerpo: `${dice} ${m.cuerpo}` }, ...resto];
+  return [{ tipo: 'texto', texto: dice }, ...salientes];
 }
 
 /** El primer mensaje lleva el aviso de privacidad (sin gastar un mensaje aparte). */
