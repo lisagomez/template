@@ -1,6 +1,6 @@
 # Validate completo antes del PR
 
-**Al día al:** 2026-12-27
+**Al día al:** 2026-12-28
 
 > En esta nota los ejemplos de la regla van partidos (`T`+`0`): escritos enteros, la propia regla la marcaría.
 
@@ -58,4 +58,10 @@ corría; el laboratorio lo corrió y fusionó, y la descripción decía «verde�
 de la memoria en 1305 de 1300 tokens por una línea alargada (lo arregló el #469). Desde el 2026-12-27 `revisa:memoria`
 avisa pasado el 90 % de ese tope, con el contador de `mide:contexto`; el rojo sigue siendo de `mide:contexto`, así que
 al tocar `MEMORY.md` se corre antes del commit.
+**Una página o una ruta nueva pide cuatro registros que el validate solo ve al final (2026-12-28, fase 8 del modo
+agencia):** costó tres validates de media hora y rehacer un commit. Antes del primero: la pantalla en el `enchufe.json`
+de su feature (`verifica:enchufes`); la ruta de `src/app/api/` en `RUTAS_FUERA_DEL_BRIDGE` de `scripts/prueba-a2a.ts`,
+con su motivo (`prueba:a2a`); color de tokens y campos a 16 px (`revisa:interfaz`); y la regla de arriba sobre los
+nombres de secreto en un esquema Zod (`audita:secretos`), que ya estaba escrita. Esos cuatro corren en segundos. Y si
+igual hay que validar a ciegas, `npm run validate -- --sigue` enseña todos los rojos en una vuelta.
 Relacionado: [supabase-mcp-solo-lectura](../reference/supabase-mcp.md), [crecimiento-demostrado-goal](../project/crecimiento-demostrado.md), [calendario-goal](../project/calendario.md), [landing-nicho-goal](../project/editor-de-landings.md).
