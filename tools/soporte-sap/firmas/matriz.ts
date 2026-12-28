@@ -2351,7 +2351,7 @@ export const FILAS: readonly Fila[] = [
     afirmacion: 'configura:deploy corre en predeploy siempre, también con el sello vigente (H-26)',
     control: '.claude/gates.json · perfiles.predeploy.siempre',
     comprobacion: prueba('superficie.ts', 'H-26 · configura:deploy corre en predeploy SIEMPRE, también con el sello vigente: mide la máquina y el .env del servidor'),
-    sabotaje: { que: 'con sello, predeploy se lo salta', ediciones: [ed('.claude/gates.json', '"siempre": ["verifica:privado", "configura:deploy"],', '"siempre": ["verifica:privado"],')] },
+    sabotaje: { que: 'con sello, predeploy se lo salta', ediciones: [ed('.claude/gates.json', '"siempre": ["configura:deploy"],', '"siempre": [],')] },
   },
   {
     id: 'c3-perfil-ficha', doc: 'C3', ref: 'Perfil de despliegue', estado: 'probado',
