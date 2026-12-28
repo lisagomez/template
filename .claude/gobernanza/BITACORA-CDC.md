@@ -4735,3 +4735,51 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   regresión ☑ (las dos pruebas, la capa A y el `validate`; la capa B la decide el laboratorio)
   aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — servidor de agentes: lo que cazó la revisión del #502 antes de fusionarlo — la puerta deja de abrir el puerto de métricas, el respaldo mete los .env que promete el inventario y el ensayo deja de dar rojo con un respaldo bueno — radio: el compose (`docker-compose.yml`: el comando de `puerta-agentes` y el orden de `HERMES_ENV`), el texto de los dos gates del CDC anterior del mismo día en el padrón (`.claude/gates.json`: `guarda` y `evidencia` de `revisa:puerta-agentes` y `prueba:respaldo-agentes`, sin cambiar `activo` ni perfiles), `infra/agentes/` y la fila de los `.env` en `docs/FASE0-INFRAESTRUCTURA.md` §9.1, rama `prp/grafo-produccion`; sin modelo, skill, prompt ni ruteo
+
+- **Cambio**:
+  1. `puerta-agentes` corre con `--metrics 127.0.0.1:20241`. En un contenedor, la imagen fijada escucha por defecto en
+     `0.0.0.0:20241` (lo dice su propia ayuda); con la red del host, eso abría un puerto en cada interfaz del VPS, y el
+     control «Ninguno abierto» del C3 (`AISIA-servidor-agentes.md` §2 bis) no se cumplía. `revisa:puerta-agentes` lo
+     comprueba.
+  2. `respalda.sh` mete los tres `.env` en el archivo cifrado: el de cada vertical y el del compose, donde viven las
+     claves del grafo. Así lo dice la fila firmada de `BUSINESS_LOGIC.md` §4. Si falta uno, no respalda. FASE0 §9.1
+     deja de apuntar al `/opt/hermes/.env`, que el compose ya no lee.
+  3. La última evaluación se lee antes del volcado, y el ensayo pide que esté, no que sea la última: con las verticales
+     escribiendo, un respaldo bueno podía dar rojo en el GATE 3.
+  4. `HERMES_ENV` va primero: pisa el `.env` de las dos verticales aunque el entorno traiga el de cada una, como decía
+     el CDC anterior.
+  5. Robustez:
+     - si no se puede saber si Hermes corre, no se copia su HOME (antes, un `ps` que fallaba copiaba la base SQLite en
+       caliente);
+     - el HOME montado tiene que ser el configurado;
+     - `git` va con `safe.directory`, y sin commit no hay respaldo (antes, como root sobre un checkout de otro dueño,
+       daba commit «desconocido» y el ensayo no podía pasar);
+     - `RESPALDO_DIAS_LOCAL` se valida (con 0 se borraba la copia de hoy);
+     - el ensayo enseña el error HTTP y compara la identidad del conocimiento;
+     - la imagen que valida las reglas del túnel se lee del compose;
+     - el gate de redes mira todos los perfiles (`grafo-gate` es miembro de `grafo-puerta`, como en la revisión 1).
+  6. Dos pruebas que no podían fallar:
+     - «va cifrado» buscaba texto en algo comprimido; ahora exige la cabecera de age y que no sea un gzip;
+     - el sabotaje del comodín caía porque el YAML no se leía; ahora cada sabotaje tiene que caer por una regla.
+- **Por qué**: lo encontró la revisión del #502 que pidió el laboratorio el 2026-12-27. El laboratorio decidió
+  arreglarlo en el mismo PR, antes de fusionar, y dejar `revisa:puerta-agentes` activo aunque necesite Docker.
+- **Evidencia** (2026-12-27, en la máquina del laboratorio):
+  - `npm run revisa:puerta-agentes`: 23/23 (antes 22: entra la de las métricas). Contraprueba en rojo: sin
+    `--metrics`, con el orden viejo de `HERMES_ENV`, y con el validador sin la regla del comodín.
+  - `npm run prueba:respaldo-agentes`: 17/17 (antes 12). Entra la comprobación de los `.env` dentro y cuatro sabotajes:
+    un `.env` que falta, `RESPALDO_DIAS_LOCAL=0`, la última evaluación cambiada con las mismas filas, y un conocimiento
+    que no es el del respaldo. El ensayo tarda 15 s. Sobre un gzip sin cifrar, la comprobación de cifrado nueva sale en
+    rojo; la vieja salía en verde.
+  - Sin prueba local, porque la prueba no levanta las verticales: parar Hermes y comparar su HOME montado. Tampoco
+    `safe.directory`, que pide otro dueño. Los dos se miden en la fase 5, en el VPS.
+  - `verifica:gates` coherente; el CI no cambia, porque no lleva estos textos.
+  - el `validate` completo: lo cita el PR.
+- **Lo que queda abierto**: lo del CDC anterior. Las cifras del 2026-12-27 que citan la entrada anterior, la AISIA del
+  servidor y la revisión 2 de la del grafo (12/12 y 22/22) eran las de ese momento, y se quedan.
+- **Gate aplicado**:
+  diff visible ☑ (el compose, el padrón, `infra/agentes/`, las dos pruebas y FASE0 §9.1)
+  regresión ☑ (las dos pruebas con sus contrapruebas, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
