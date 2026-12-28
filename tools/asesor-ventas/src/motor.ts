@@ -1,12 +1,3 @@
-/**
- * Motor DETERMINISTA de analisis de discovery. Regla de oro: todo insight cita evidencia (un
- * segmento) y ninguna dimension del score se marca sin explicar el porque. Mismo input → mismo
- * output → mismo porque. NO llama a ningun modelo: el dato del prospecto no sale de la maquina.
- *
- * Adaptado de hermes-os-a2a (features/insights/engine). Cambios: dependencias inline
- * (`fmtTiempo`, `ORDEN_PRIORIDAD`), y null-safety para `noUncheckedIndexedAccess` (cada fila
- * carga su propio `Segmento`, sin re-indexar el arreglo).
- */
 import { ORDEN_PRIORIDAD } from './playbooks.js';
 import {
   ETIQUETA_DIMENSION,
@@ -31,8 +22,6 @@ import {
   type Transcripcion,
 } from './tipos.js';
 
-// ─── Utilidades ───────────────────────────────────────────────────────────────
-
 function norm(texto: string): string {
   return texto
     .toLowerCase()
@@ -40,7 +29,6 @@ function norm(texto: string): string {
     .replace(/[̀-ͯ]/g, '');
 }
 
-/** Segundos → "m:ss". */
 function fmtTiempo(s: number): string {
   const total = Math.max(0, Math.floor(s));
   const min = Math.floor(total / 60);
@@ -50,8 +38,6 @@ function fmtTiempo(s: number): string {
 
 const NUMEROS =
   /\d|\b(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|veinte|treinta|cuarenta|cincuenta|ochenta|cien|ciento|mil|millon)\b/;
-
-// ─── Lexicos (es-MX) ────────────────────────────────────────────────────────────
 
 const LEX = {
   pain: /(perdemos|se nos cae|se nos caen|se nos complica|nos duele|batallamos|retrabajo|cuello de botella|cotizamos lento|tardamos|a mano|desorden|nos falla|caido|reconciliar|(el|este|ese|un) problema|tenemos problemas?|cada (quien|uno) (lo hace|tiene) (a su|una) manera|no tenemos (un )?(registro|control))/,
@@ -89,7 +75,6 @@ function ladoDe(hablante: string, participantes: Participante[]): 'interno' | 'c
   return p ? p.lado : 'desconocido';
 }
 
-/** Fila audible: idx original + lado + texto normalizado + el propio segmento (sin re-indexar). */
 interface Fila {
   idx: number;
   lado: 'interno' | 'cliente' | 'desconocido';
@@ -102,8 +87,6 @@ function construirFilas(reunion: Reunion, transcripcion: Transcripcion): Fila[] 
     .map((seg, idx): Fila => ({ idx, lado: ladoDe(seg.hablante, reunion.participantes), t: norm(seg.texto), seg }))
     .filter((f) => f.seg.confianza >= UMBRAL_INAUDIBLE);
 }
-
-// ─── Extraccion de insights ─────────────────────────────────────────────────────
 
 export function extraerInsights(reunion: Reunion, transcripcion: Transcripcion): Insight[] {
   const filas = construirFilas(reunion, transcripcion);
@@ -154,7 +137,6 @@ export function extraerInsights(reunion: Reunion, transcripcion: Transcripcion):
     }
   }
 
-  // Preguntas sin responder: pregunta del lado interno seguida de evasiva del cliente.
   for (let i = 0; i < filas.length - 1; i += 1) {
     const fila = filas[i];
     const siguiente = filas[i + 1];
@@ -173,8 +155,6 @@ export function extraerInsights(reunion: Reunion, transcripcion: Transcripcion):
 
   return insights;
 }
-
-// ─── Dimensiones del score ────────────────────────────────────────────────────
 
 interface EvalDimension {
   estado: EstadoDimension;
@@ -273,8 +253,6 @@ function evaluarDimension(dimension: DimensionId, reunion: Reunion, filas: Fila[
   }
 }
 
-// ─── Score + huecos + conducta ────────────────────────────────────────────────
-
 function primeraPregunta(playbook: Playbook, dim: DimensionId): string {
   return playbook.bancoPreguntas[dim]?.[0] ?? `Profundiza en ${ETIQUETA_DIMENSION[dim]}.`;
 }
@@ -312,8 +290,6 @@ export function calcularScore(reunion: Reunion, transcripcion: Transcripcion, pl
   return { reunionId: reunion.id, total, dimensiones, conducta, huecos };
 }
 
-// ─── Acciones ─────────────────────────────────────────────────────────────────
-
 export function extraerAcciones(reunion: Reunion, transcripcion: Transcripcion): Accion[] {
   const acciones: Accion[] = [];
   for (const s of transcripcion.segmentos) {
@@ -334,8 +310,6 @@ export function extraerAcciones(reunion: Reunion, transcripcion: Transcripcion):
   }
   return acciones;
 }
-
-// ─── Riesgos ──────────────────────────────────────────────────────────────────
 
 export function evaluarRiesgos(score: ScoreDiscovery, insights: Insight[]): RiesgoDeal[] {
   const riesgos: RiesgoDeal[] = [];
@@ -382,8 +356,6 @@ export function evaluarRiesgos(score: ScoreDiscovery, insights: Insight[]): Ries
   return riesgos;
 }
 
-// ─── Stakeholders ───────────────────────────────────────────────────────────────
-
 export function mapearStakeholders(reunion: Reunion, insights: Insight[]): NodoStakeholder[] {
   const nodos: NodoStakeholder[] = reunion.participantes
     .filter((p) => p.lado === 'cliente')
@@ -401,15 +373,8 @@ export function mapearStakeholders(reunion: Reunion, insights: Insight[]): NodoS
   return nodos;
 }
 
-// ─── Orquestacion + cache ───────────────────────────────────────────────────────
-
 const cache = new Map<string, AnalisisReunion>();
 
-/**
- * Huella del CONTENIDO (segmentos, participantes y lados): la clave del cache no puede depender
- * solo del id, porque quien reutiliza un id con otra transcripcion recibia el analisis anterior
- * (visto el 2026-09-20 en el laboratorio de voz, que analizaba todo con el mismo id). FNV-1a.
- */
 function huella(reunion: Reunion, transcripcion: Transcripcion): string {
   const texto = JSON.stringify([transcripcion.segmentos.map((s) => [s.inicioS, s.finS, s.hablante, s.texto, s.confianza]), reunion.participantes, reunion.asesor, reunion.tipoReunion]);
   let h = 2166136261;
