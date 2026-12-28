@@ -27,7 +27,9 @@ y para los usuarios y agentes del cliente, que consultan los productos (hoy, el 
 - **Trazas OTLP** sin contenido (lista blanca en la fuente y en el colector), errores `t25-<área>-<n> · traza <id>` con
   huella, convenciones GenAI y MCP pineadas.
 - **Grafo de soluciones**: incidente (huella) → solución@versión → aplicación aprobada por una persona → verificación;
-  ranking entre tenants solo por conteos; regla candidata con 3+ tenants verificados.
+  ranking entre tenants solo por conteos; regla candidata con 3+ tenants verificados. También lleva el conteo de la
+  regla de tres de la spec 022 (migración 011): cada capa avisa `(cliente, clave, verificada)` y
+  `clientesConCapsula` devuelve un número y nada más, sin los tenants de baja ni las evidencias caducadas.
 - **Operación**: error budget que congela el anillo, mover un tenant de celda, restaurar una celda, salida de
   Cloudflare desde el mismo release, baja con exportación abierta y constancia, matriz de compatibilidad, costo con
   `null` donde no hay dato. Si una celda quedó «congelada sin fecha» (vista del formato anterior), el agente no

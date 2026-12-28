@@ -12,12 +12,16 @@
  *
  * Revertir escribe otra versión con el evento `reversion` y no borra ni edita nada (RF-16). Una cápsula revertida no
  * vuelve con la misma aprobación: su historia pudo cambiar, y se propone otra vez. Solo importa TIPOS del trío.
+ *
+ * Al activar y al revertir se avisa al conteo central de la regla de tres (`avisa`, inyectado): solo el cliente, la
+ * clave y si vale (RF-18). Si el aviso falla, la activación ya quedó en el libro y el resultado lo dice.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { contradice } from '../estudio/capa.js'
 import { admiteCategoria, estrategiaDe } from '../nucleo/estrategia.js'
 import { RE_SEUDONIMO, type Capsula, type Dominio, type Estrategia, type Evento, type Gene } from '../nucleo/esquemas.js'
+import { claveEquivalencia } from '../nucleo/clave.js'
 import { activas, capsulaDe, versionCapa, type LibroCapa } from '../nucleo/libro.js'
 import { canonico, revisaCapsula } from '../nucleo/revisa.js'
 import { ARCHIVO_CAPSULA, inquilinoDe } from './departamento.js'
@@ -31,10 +35,15 @@ export interface OpcionesActivacion {
   /** La estrategia que declaró el cliente; sin declarar, `balanced` (RF-10). */
   readonly estrategia?: unknown
   readonly reloj?: () => number
+  /** El conteo central de la regla de tres (RF-18): solo cliente, clave y si vale. */
+  readonly avisa?: (a: AvisoConteo) => Promise<void>
 }
 
-export type Activacion = { readonly ok: true; readonly capsula: Capsula; readonly version: number } | { readonly ok: false; readonly motivo: string }
-export type Reversion = { readonly ok: true; readonly version: number } | { readonly ok: false; readonly motivo: string }
+export interface AvisoConteo { readonly cliente: string; readonly clave: string; readonly ok: boolean }
+
+/** `aviso`: por qué no se pudo avisar al conteo central, si falló. */
+export type Activacion = { readonly ok: true; readonly capsula: Capsula; readonly version: number; readonly aviso?: string } | { readonly ok: false; readonly motivo: string }
+export type Reversion = { readonly ok: true; readonly version: number; readonly aviso?: string } | { readonly ok: false; readonly motivo: string }
 
 /**
  * Los formatos que el trío da a una tarea y a la huella con que su Supervisor juzgó el workspace (hex a secas, sin el
@@ -47,6 +56,18 @@ export const RE_HUELLA_TRIO = /^[0-9a-f]{64}$/
 const no = (motivo: string) => ({ ok: false as const, motivo })
 const ahora = (reloj?: () => number) => new Date((reloj ?? Date.now)()).toISOString()
 const SIN_SEUDONIMO = 'quien aprueba o revierte firma con un seudónimo, nunca con su nombre'
+
+/** Avisa al conteo central; un fallo no deshace lo que ya quedó en el libro: vuelve como texto. */
+async function avisaConteo(avisa: OpcionesActivacion['avisa'], c: Pick<Capsula, 'cliente' | 'gene' | 'razon' | 'entidad'>, ok: boolean): Promise<{ aviso?: string }> {
+  const clave = claveEquivalencia(c)
+  if (!avisa || !clave) return {}
+  try {
+    await avisa({ cliente: c.cliente, clave, ok })
+    return {}
+  } catch (e) {
+    return { aviso: `el conteo central no se enteró: ${e instanceof Error ? e.message : String(e)}` }
+  }
+}
 
 /** La cápsula que dejó la tarea en su workspace, revisada con su gene firmado. */
 async function capsulaDeTarea(o: OpcionesActivacion, taskId: string): Promise<{ c: Capsula; huella: string } | { motivo: string }> {
@@ -96,7 +117,7 @@ export async function activa(o: OpcionesActivacion, taskId: string): Promise<Act
   const version = versionCapa(eventos) + 1
   const cuando = ahora(o.reloj)
   await o.libro.agregaEvento({ tipo: 'activacion', capsula: t.c.id, actor: aprobo, vigente_desde: cuando, registrado: cuando, datos: { version, tarea: taskId, huella: t.huella, aprobada_por: aprobo } })
-  return { ok: true, capsula: t.c, version }
+  return { ok: true, capsula: t.c, version, ...(await avisaConteo(o.avisa, t.c, true)) }
 }
 
 /**
@@ -120,12 +141,13 @@ export async function apruebaYActiva(o: OpcionesActivacion, taskId: string, huel
 }
 
 /** Revierte una cápsula activa: otra versión de la capa, sin tocar ninguna anterior (RF-16). */
-export async function revierte(o: Pick<OpcionesActivacion, 'libro' | 'reloj'>, capsula: string, persona: string): Promise<Reversion> {
+export async function revierte(o: Pick<OpcionesActivacion, 'libro' | 'reloj' | 'avisa'>, capsula: string, persona: string): Promise<Reversion> {
   if (!RE_SEUDONIMO.test(persona)) return no(SIN_SEUDONIMO)
   const eventos = await o.libro.eventos()
-  if (!activas(eventos).some((x) => x.id === capsula)) return no(`${capsula} no está activa: no hay nada que revertir`)
+  const activa = activas(eventos).find((x) => x.id === capsula)
+  if (!activa) return no(`${capsula} no está activa: no hay nada que revertir`)
   const version = versionCapa(eventos) + 1
   const cuando = ahora(o.reloj)
   await o.libro.agregaEvento({ tipo: 'reversion', capsula, actor: persona, vigente_desde: cuando, registrado: cuando, datos: { version } })
-  return { ok: true, version }
+  return { ok: true, version, ...(await avisaConteo(o.avisa, activa, false)) }
 }

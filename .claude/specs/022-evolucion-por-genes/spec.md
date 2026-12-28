@@ -33,6 +33,10 @@
 > **2026-12-27, `sin_conflicto` v2 en `main` (#493) y fase 4 en construcción** (rama `evolucion/f4-estrategia`): `harden` y
 > `balanced`, la recurrencia que va a una persona sin crear otra cápsula y la corrección sin gene que no cambia nada.
 > Sin gasto de modelo. Lo que cambió del plan está al final de `plan.md`. Esta spec no cambia de texto.
+>
+> **2026-12-27, fase 4 en `main` (#496) y fase 5 en construcción** (rama `evolucion/f5-regla-de-tres`): la migración 011
+> de la plataforma, el departamento `evolucion-paquete` y su juego de reglas (CDC). Sin gasto de modelo. Lo que cambió
+> del plan está al final de `plan.md`. Esta spec no cambia de texto.
 
 ## Contexto y objetivo
 

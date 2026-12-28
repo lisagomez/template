@@ -80,6 +80,38 @@ export async function promueveCandidatas(base: Base, minimo = 3): Promise<{ solu
   return out
 }
 
+/** La clave de equivalencia de una cápsula (spec 022, RF-19): `sha256:` y 64 hex, sin texto del cliente. */
+const RE_CLAVE = /^sha256:[0-9a-f]{64}$/
+
+export interface CapsulaVerificada {
+  readonly tenant: string
+  readonly clave: string
+  /** `false` cuando el cliente la revirtió o dejó de valer: no se edita la marca anterior, se agrega otra. */
+  readonly ok: boolean
+  /** Hasta cuándo vale la evidencia (ISO); después no cuenta. `null` = sin caducidad. */
+  readonly caduca?: string | null
+}
+
+/**
+ * La capa de un cliente avisa que verificó (o ya no) una cápsula con esa clave (spec 022, RF-18). Solo la clave y el
+ * ok: ni la cápsula ni su evidencia salen de la capa. Un tenant que no existe o está de baja no avisa.
+ */
+export async function registraCapsulaVerificada(base: Base, a: CapsulaVerificada): Promise<string> {
+  if (!RE_CLAVE.test(a.clave)) throw new Error('clave inválida: sha256:<64 hex>, sin texto del cliente')
+  if (a.caduca != null && Number.isNaN(Date.parse(a.caduca))) throw new Error('caduca inválida: una fecha ISO')
+  const [t] = await base.consulta<{ baja: string | null }>('select baja from t25.tenants where id = $1', [a.tenant])
+  if (!t) throw new Error(`tenant inexistente: ${a.tenant}`)
+  if (t.baja) throw new Error(`tenant de baja: ${a.tenant}`)
+  return nodo(base, 'capsula_verificada', { huella: a.clave, tenant: a.tenant, datos: { ok: a.ok, caduca: a.caduca ?? null } })
+}
+
+/** La regla de tres: cuántos clientes tienen verificada una cápsula con esa clave. Solo el número (RF-18). */
+export async function clientesConCapsula(base: Base, clave: string): Promise<number> {
+  if (!RE_CLAVE.test(clave)) throw new Error('clave inválida: sha256:<64 hex>')
+  const [f] = await base.consulta<{ n: string }>('select t25_priv.clientes_con_capsula($1) n', [clave])
+  return Number(f?.n ?? 0)
+}
+
 /** Recalcula la cadena completa en SQL. `rota` = la primera fila que no cuadra. */
 export async function verificaCadenaGrafo(base: Base): Promise<{ ok: boolean; filas: number; rota: number | null }> {
   const f = await base.consulta<{ n: string; ok: boolean }>(`select n, (previo = coalesce(lag(cadena) over (order by n), 'genesis') and cadena = encode(public.digest(previo || '|' || clase || '|' || id || '|' || tipo || '|' || coalesce(desde, '') || '|' || coalesce(hasta, '') || '|' || coalesce(huella, '') || '|' || coalesce(tenant_id, '') || '|' || datos::text, 'sha256'), 'hex')) ok from t25.grafo order by n`)
