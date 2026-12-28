@@ -1,9 +1,16 @@
 # Firmar un CDC: lo que hace el agente y lo que no
 
-**Al día al:** 2026-12-02
+**Al día al:** 2026-12-27
 
-Aprendido el 2026-11-03, al firmar los CDC de #294 y #295. La firma la escribe el laboratorio y el agente prepara la
-propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobernanza.md`. Aquí va lo que se sumó.
+**Desde el 2026-12-27 firmar es fusionar** (GOBERNANZA §2, CDC de ese día):
+- **La entrada.** Escribo la entrada en su registro, en la rama, con «Aprobado por» (o «Firmado por»): `**lisagomez** (el
+  laboratorio), al fusionar el PR` y `aprobación humana ☑ (al fusionar)`.
+- **El cuerpo del PR.** Empieza con la línea de la capa B: «fusionar sin pedir la capa B = capa A basta». Siguen las
+  entradas completas y el diff.
+- **Quién fusiona.** Nunca yo: el hook `frena-fusion` me lo niega, y no se busca otra vía. Ya no hay propuesta fuera
+  del registro, ni `cat >>`, ni casillas que marque el laboratorio.
+- **Antes del 27/12.** La firma la escribía el laboratorio a mano sobre una propuesta fuera del registro (desde el
+  2026-11-03, CDC de #294 y #295). Lo de abajo sigue valiendo, salvo lo que hablaba de esa propuesta.
 
 - **La capa B no la corre el agente que hizo el cambio.** `npm run regresion -- --trampa` decodifica e imprime las
   expectativas, y corrido en esa sesión, o con `!` dentro de ella, las deja en su contexto. Va en una terminal aparte y

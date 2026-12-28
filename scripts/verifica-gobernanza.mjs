@@ -21,6 +21,7 @@ import { revisaFirmas, pruebaFirmas, SIEMBRAS, FECHA_CASILLA, gatesSinCdc, prueb
 import { textoCompleto, revisaRotacion, pruebaRotacion, leeIndice, rutaRotado, leeDisco, BITACORA, INDICE, SIEMBRAS_ROTACION } from './lib/bitacora.mjs';
 import { pruebaVeredicto, SIEMBRAS_VEREDICTO } from './lib/veredicto-regresion.mjs';
 import { pruebaGpu, SIEMBRAS_GPU, SIEMBRAS_COLA } from './despliegue/gpu.mjs';
+import { pruebaFreno, SIEMBRAS_FRENO } from '../.claude/hooks/frena-fusion.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GOB = '.claude/gobernanza';
@@ -1125,6 +1126,27 @@ comprueba(
   `6b caza sus ${SIEMBRAS.length} siembras (firma, cierre y casilla)`,
   siembrasFallidas.length === 0,
   `no ve como debe: ${siembrasFallidas.join(' | ')} — un patron de firma que no caza un hueco lo deja pasar`,
+);
+
+// --- 6b-bis-fusion. La firma por fusion solo vale si el agente no fusiona ---------------------------------
+// Desde el 2026-12-27 la aprobacion humana de un CDC o de un riesgo es la fusion del PR (GOBERNANZA §2). Agente y
+// laboratorio comparten la cuenta de GitHub: lo unico que separa una fusion del laboratorio de la de un agente es el
+// hook `frena-fusion`. Si se desconecta de settings.json, o deja de cazar una forma de fusionar, ninguna otra cosa se
+// pone roja y la firma por fusion pasa a ser decorativa.
+const settings = (() => { try { return JSON.parse(lee('.claude/settings.json') ?? 'null'); } catch { return null; } })();
+const frenoCableado = (settings?.hooks?.PreToolUse ?? []).some((h) => h.matcher === 'Bash'
+  && (h.hooks ?? []).some((x) => x.type === 'command' && /\.claude\/hooks\/frena-fusion\.mjs/.test(x.command ?? '')));
+comprueba(
+  '.claude/settings.json cablea el hook frena-fusion en PreToolUse (Bash)',
+  frenoCableado,
+  'sin ese hook un agente puede fusionar su propio PR, y la firma por fusion (GOBERNANZA §2) deja de ser verdad',
+);
+const frenoFallido = pruebaFreno();
+const frenan = SIEMBRAS_FRENO.filter(([, f]) => f).length;
+comprueba(
+  `frena-fusion caza sus ${SIEMBRAS_FRENO.length} siembras (${frenan} que frena y ${SIEMBRAS_FRENO.length - frenan} controles que deja pasar)`,
+  frenoFallido.length === 0,
+  `no ve como debe: ${frenoFallido.join(' | ')}`,
 );
 
 // --- 6b-ter. Ningun gate entra al padron sin su CDC firmado --------------------------------------

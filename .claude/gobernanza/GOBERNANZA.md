@@ -81,6 +81,21 @@ El gate es **proporcional al radio** del cambio:
   > de igualar las dos situaciones, y al señalarla la responsable del proyecto fijó la práctica.
   > Se escribe aquí porque **una regla que solo vive en la memoria de una sesión no dispara en la
   > siguiente**, que es la misma lección del 2026-08-23 aplicada a la capa de gobernanza.
+- **La aprobación humana es la fusión del PR** (desde el 2026-12-27; vale también para C5).
+  - **Qué escribe el agente.** Escribe la entrada directamente en su registro, en la rama del cambio. «Aprobado por» (o «Firmado por» en C5) dice `**<laboratorio>** (el laboratorio), al fusionar el PR`, y el gate dice `aprobación humana ☑ (al fusionar)`.
+  - **Qué lleva el PR.** El cuerpo abre con tres cosas: las entradas completas, el diff y qué capa de regresión corrió.
+  - **Quién fusiona.** El laboratorio aprueba fusionando en GitHub, nunca a través de un agente. Si no fusiona, la entrada no llega a `main`, así que en `main` cada «al fusionar» es verdad.
+  - **La capa B** la decide el laboratorio antes de fusionar. Fusionar sin pedirla equivale a «capa A basta», y el PR lo dice en su primera línea.
+  - **Qué lo hace cumplir:**
+    - el hook `frena-fusion` (PreToolUse, también sin permisos) le niega al agente fusionar, empujar a `main` y tocar reglas, ajustes o visibilidad del repo;
+    - `verify:gobernanza` comprueba que el hook siga conectado y cazando;
+    - la regla de rama de `main` exige PR y `veredicto` en verde.
+  > **Lo que esto no garantiza.** Agentes y laboratorio comparten la cuenta de GitHub: `merged_by` dice lo
+  > mismo si fusiona una persona o un agente. El hook frena el accidente y la instrucción, no a un agente decidido a
+  > saltárselo. Lo haría cumplir GitHub con una identidad aparte para el agente: una GitHub App sin permiso de
+  > fusionar, con la aprobación del laboratorio como revisión obligatoria. Hasta entonces vale lo mismo que con la
+  > firma a mano: que el agente no escriba lo que el laboratorio no decidió. Los riesgos sobre terceros no se
+  > aprueban así ni de ninguna otra forma (límite de C5).
 - Todo PRP responde en su encabezado: *¿este PRP cambia comportamiento de agentes?
   → CDC aplicable: sí/no*.
 

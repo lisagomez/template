@@ -3,7 +3,7 @@
 > Se importa en cada sesión: una línea por nota, con de qué trata o la regla que no espera; fechas, PR y estado van en la nota. Lo cerrado, en `MEMORY-archivo.md`.
 
 ## feedback/ — Cómo trabajar aquí
-- [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo y su sujeto va fuera de `~/code`.
+- [Firmar un CDC](feedback/firmar-un-cdc.md) — firmar es fusionar, y fusiona el laboratorio; diff antes del sí; la capa B no la corro yo, su sujeto fuera de `~/code`.
 - [Casos-trampa](feedback/casos-trampa-fuera-de-la-memoria.md) — esta memoria entra en la capa B fría: ningún caso aquí.
 - [Decir «el laboratorio»](feedback/decir-laboratorio.md) — así se nombra a quien decide.
 - [Secretos sin chat](feedback/pasar-secretos-sin-chat.md) — `read -rsp` en terminal aparte; nunca en chat ni memoria.
