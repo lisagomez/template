@@ -8,10 +8,14 @@
 # compose PROPIO del ensayo (nunca el de producción: lo baja con sus volúmenes al empezar y al terminar); regenera el
 # conocimiento desde el pin del checkout; carga la bitácora de cada vertical CON SU ROL (la RLS y el disparador de solo
 # añadir quedan como en producción) y corre las tres aserciones:
-#   1. las filas de cada vertical y su última evaluación son las del manifiesto;
+#   1. las filas de cada vertical son las del manifiesto, y está la última evaluación que había al empezar el respaldo
+#      (se lee antes del volcado: las verticales siguen escribiendo, así que el volcado puede traer más, nunca menos);
 #   2. una evaluación de cada vertical se REPRODUCE (`POST /evaluaciones/{id}/reproduccion`) con el mismo resultado,
 #      sobre el conocimiento regenerado: la bitácora restaurada sirve, no solo existe;
 #   3. cada HOME trae SOUL.md, AGENTS.md, MEMORY.md y config.yaml, y los tres primeros son los del commit desplegado.
+# Antes de la 2, la identidad del conocimiento regenerado tiene que ser la del manifiesto: si no, el checkout no está en
+# el commit del respaldo, y eso se dice así y no como «no se reprodujo». Los .env van en el archivo y se comprueba que
+# están; nunca se imprimen.
 # Al final dice cuánto tardó (el RTO de ESTE ensayo, en esta máquina: no incluye levantar un VPS) y la edad de la copia
 # (el RPO de esa copia).
 #
@@ -64,6 +68,7 @@ huellas=$(sed -n 's/^    "\([^"]*\)": "sha256:\([0-9a-f]\{64\}\)".*/\2  \1/p' "$
 ( cd "$DIR/archivo" && echo "$huellas" | sha256sum -c --quiet - ) || rojo "una huella no coincide con el manifiesto"
 for v in "${VERTICALES[@]}"; do [ -f "$DIR/archivo/bitacora-$v.sql" ] && [ -f "$DIR/archivo/home-$v.tar" ] \
   || rojo "al archivo le falta la bitácora o el HOME de $v"; done
+for e in env-negocio env-clientes env-grafo; do [ -s "$DIR/archivo/$e" ] || rojo "al archivo le falta $e (los .env del servidor)"; done
 FECHA=$(campo fecha); COMMIT=$(campo commit)
 echo "· archivo del $FECHA (commit ${COMMIT:0:12}), huellas en orden"
 
@@ -84,17 +89,25 @@ dc up -d grafo >/dev/null 2>&1 || rojo "no arrancó el grafo del ensayo"
 for v in "${VERTICALES[@]}"; do
   esperadas=$(filas "$v"); hay=$(dc exec -T grafo-db psql -U "grafo_$v" -d grafo -Atc 'select count(*) from bitacora.evaluaciones')
   [ -n "$esperadas" ] && [ "$hay" = "$esperadas" ] || rojo "aserción 1: $v tiene $hay filas y el manifiesto dice ${esperadas:-?}"
-  u=$(dc exec -T grafo-db psql -U "grafo_$v" -d grafo -Atc \
-    "select coalesce((select id::text || ' ' || creada::text from bitacora.evaluaciones order by creada desc, id desc limit 1), '')")
-  [ "$u" = "$(ultima "$v")" ] || rojo "aserción 1: la última evaluación de $v no es la del manifiesto"
+  u=$(ultima "$v")
+  if [ -n "$u" ]; then
+    esta=$(echo "select count(*) from bitacora.evaluaciones where id::text || ' ' || creada::text = :'u';" \
+      | dc exec -T grafo-db psql -U "grafo_$v" -d grafo -At -v u="$u")
+    [ "$esta" = 1 ] || rojo "aserción 1: falta la última evaluación de $v que había al respaldar ($u)"
+  fi
 done
-echo "✓ aserción 1: negocio $(filas negocio) filas, clientes $(filas clientes) filas, con su última evaluación"
+echo "✓ aserción 1: negocio $(filas negocio) filas, clientes $(filas clientes) filas, con la última evaluación de cada una"
 
 # --- aserción 2: una evaluación de cada vertical se reproduce ---------------------------------------------------------
 for _ in $(seq 1 60); do
   dc exec -T grafo python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:3000/health", timeout=3)' \
     >/dev/null 2>&1 && break; sleep 1
 done
+IDENTIDAD=$(campo identidad)
+cargada=$(dc exec -T grafo python -c 'import json, urllib.request
+print(json.load(urllib.request.urlopen("http://127.0.0.1:3000/health", timeout=10)).get("identidad") or "")' 2>/dev/null || true)
+[ "$IDENTIDAD" = "no disponible" ] || [ "$cargada" = "$IDENTIDAD" ] \
+  || rojo "el conocimiento regenerado (${cargada:-sin identidad}) no es el del respaldo ($IDENTIDAD): ¿ENSAYO_DIR está en el commit ${COMMIT:0:12}?"
 for v in "${VERTICALES[@]}"; do
   ident=$(ultima "$v"); ident=${ident%% *}
   if [ -z "$ident" ]; then echo "· aserción 2: $v no tiene evaluaciones que reproducir"; continue; fi
@@ -102,7 +115,10 @@ for v in "${VERTICALES[@]}"; do
 token = os.environ["GRAFO_TOKEN_" + os.environ["VERTICAL"].upper()]
 req = urllib.request.Request("http://127.0.0.1:3000/evaluaciones/" + os.environ["IDENT"] + "/reproduccion",
                              method="POST", headers={"Authorization": "Bearer " + token})
-print(json.load(urllib.request.urlopen(req, timeout=20))["reproducida"])' 2>/dev/null || echo error)
+try:
+    print(json.load(urllib.request.urlopen(req, timeout=20))["reproducida"])
+except urllib.error.HTTPError as e:
+    print("HTTP", e.code, e.read(300).decode(errors="replace").replace("\n", " "))' 2>/dev/null || echo "sin respuesta del grafo")
   [ "$r" = True ] || rojo "aserción 2: la evaluación de $v no se reprodujo ($r)"
 done
 echo "✓ aserción 2: una evaluación de cada vertical se reproduce igual sobre el conocimiento regenerado"
@@ -116,7 +132,7 @@ for v in "${VERTICALES[@]}"; do
       || rojo "aserción 3: $a de $v no es el del commit ${COMMIT:0:12}"
   done
 done
-echo "✓ aserción 3: los dos HOME traen sus cuatro archivos, y SOUL, AGENTS y MEMORY son los del commit"
+echo "✓ aserción 3: los dos HOME traen sus cuatro archivos, y SOUL, AGENTS y MEMORY son los del commit; los tres .env, dentro"
 
 FIN=$(date +%s)
 edad=$(( ( $(date +%s) - $(date -d "$FECHA" +%s) ) / 3600 ))

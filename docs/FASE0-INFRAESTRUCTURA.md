@@ -467,7 +467,7 @@ ahora, no después.
 | Activo | Dónde | Método | Criticidad | ¿Aplica? |
 |---|---|---|---|---|
 | Volúmenes `.hermes` ×2 (`negocio`, `clientes`) | `/opt/hermes/*/.hermes` | en frío, en el archivo diario cifrado a R2 (`infra/agentes/respaldo/`) | **Crítica** — memoria irrecuperable | Sí |
-| `.env` del servidor de agentes | `/opt/hermes/.env` | borg, **cifrado con `age` antes** | **Crítica** — contiene secretos | Sí |
+| `.env` del servidor de agentes (uno por vertical y el del compose, con las claves del grafo) | `/opt/hermes/<vertical>/.env` y el `.env` del checkout | en el archivo diario **cifrado con `age`** a R2 (`infra/agentes/respaldo/`) | **Crítica** — contiene secretos | Sí |
 | `.env.production` de la app | servidor de la app | borg, **cifrado con `age` antes** | **Crítica** | Si hay app desplegada |
 | Supabase (tablas del proyecto) | Supabase gestionado | PITR del proveedor + dump lógico mensual | **Crítica** | Si el proyecto usa Supabase |
 | Certificados Caddy (`caddy_data`) | volumen docker | borg | Baja — se regeneran solos | Opcional |

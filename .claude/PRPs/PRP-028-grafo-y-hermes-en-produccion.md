@@ -494,6 +494,22 @@ D-8 queda instalado. El ensayo de D-7 se corre con la llave del laboratorio.
   con ese mismo rol: la RLS y el disparador de solo añadir quedan como en producción. Medido: 3 + 2 = 5, la bitácora
   entera.
 
+### 2026-12-27: la revisión del #502 cazó lo que las pruebas no veían (fases 1 y 2)
+- **Error**: cinco fallos con todo en verde. (1) `cloudflared` en un contenedor escucha sus métricas en
+  `0.0.0.0:20241`; con la red del host, el VPS «sin puertos» abría uno en cada interfaz, y el gate solo miraba
+  `ports:`. (2) El inventario firmado decía que los `.env` iban en el archivo cifrado y `respalda.sh` no los metía.
+  (3) La última evaluación se leía después del volcado, con las verticales escribiendo: un respaldo bueno podía dar
+  rojo en el ensayo. (4) «El archivo va cifrado» buscaba texto en claro en algo que pasa por gzip antes de age: no
+  podía fallar. (5) El sabotaje del comodín caía porque el YAML no se leía, no por la regla del comodín.
+- **Fix**: `--metrics 127.0.0.1:20241` con su comprobación; los tres `.env` dentro, con su comprobación y un sabotaje;
+  la última se lee antes del volcado y el ensayo pide que esté; la cabecera de age y que no sea un gzip; los sabotajes
+  tienen que caer por una regla. Además: `ps` que falla tumba el respaldo, el HOME montado tiene que ser el
+  configurado, `git` con `safe.directory`, `RESPALDO_DIAS_LOCAL` validado, `HERMES_ENV` va primero y el gate de redes
+  mira todos los perfiles. Cada comprobación nueva, con su contraprueba en rojo.
+- **Aplicar en**: todo gate de «cero puertos» (mirar lo que escucha el proceso, no solo lo que publica compose); toda
+  fila de inventario (comprobar que el script la respalda de verdad); y toda prueba de cifrado o sabotaje (que pueda
+  fallar, y por la razón que dice).
+
 ---
 
 ## Gotchas
