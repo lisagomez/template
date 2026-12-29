@@ -10,21 +10,34 @@
 import { createHmac, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { verifyAgentCardSignature } from '@a2a-js/sdk';
-import { almacenArchivo, anclasEnArchivo, colaEnArchivo, poolEnArchivo, registroAltasEnArchivo } from '../../../../../tools/ventas-whatsapp/dist/almacen/archivo.js';
+import { almacenArchivo, anclasEnArchivo, colaEnArchivo, constanciasEnArchivo, poolEnArchivo, registroAltasEnArchivo } from '../../../../../tools/ventas-whatsapp/dist/almacen/archivo.js';
 import { creaMetaBspSimulada, creaRegistroNumerosSimulado, type MetaBspSimulada } from '../../../../../tools/ventas-whatsapp/dist/simulador/index.js';
 import { creaPasarelaA2A, destinoRemoto, emiteTokenA2A } from '../../../../../tools/ventas-whatsapp/dist/a2a/index.js';
 import {
-  agenteAtribucion, agentePedidos, bovedaEnMemoria, canonico, clienteGraphMultiInquilino, conectorPagosHttp, creaBsp, creaGestorNumeros, creaVendedor, idsAleatorios, modeloSimulado,
-  type Almacen, type AlmacenAnclas, type Ancla, type Bsp, type Destino, type GestorNumeros, type Vendedor,
+  agenteAtribucion, agentePedidos, avisosEnMemoria, bovedaEnMemoria, canonico, clienteGraphMultiInquilino, comunesEnMemoria, conectorPagosHttp, creaBsp,
+  creaGestorNumeros, creaModoAgencia, creaVendedor, idsAleatorios, llaveDeHuellas, modeloSimulado,
+  type Almacen, type AlmacenAnclas, type Ancla, type Bsp, type Destino, type GestorNumeros, type ModoAgencia, type Personal, type Vendedor,
 } from '../nucleo.ts';
 import { configuracion } from './configuracion.ts';
 
 const KID = 'plataforma-laboratorio';
 let vendedor: Vendedor | null = null;
+/** El modelo del vendedor, un solo objeto: el modo agencia pregunta si es el real (RF-103). */
+const modelo = modeloSimulado();
+/**
+ * Los avisos fuera del chat (traspasos, informe del mes, baja). El canal no está decidido (duda de RF-109): en el
+ * laboratorio se guardan en memoria y el panel de la agencia los enseña; fuera de él no hay a dónde mandarlos.
+ */
+const avisos = avisosEnMemoria();
+export const avisosDelServidor = () => avisos;
 let almacenProceso: Almacen | null = null;
 let pasarela: ReturnType<typeof creaPasarelaA2A> | null = null;
 /** Anclas de la cadena: su archivo, su llave de firma y su verificador (fuera del almacén del inquilino). */
-let anclaje: { anclas: AlmacenAnclas; firmar: (a: Omit<Ancla, 'firma'>) => string; verifica: (a: Omit<Ancla, 'firma'>, firma: string) => boolean } | null = null;
+let anclaje: {
+  anclas: AlmacenAnclas; firmar: (a: Omit<Ancla, 'firma'>) => string; verifica: (a: Omit<Ancla, 'firma'>, firma: string) => boolean;
+  /** La misma llave para lo demás que la plataforma firma: la constancia de borrado (RF-143). */
+  firma: (v: unknown) => string;
+} | null = null;
 
 export const anclajeDelServidor = () => anclaje;
 
@@ -68,7 +81,7 @@ export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela:
     };
   }
   vendedor = creaVendedor({
-    almacen, graph, pagos, modelo: modeloSimulado(), ids,
+    almacen, graph, pagos, modelo, ids, ...(cfg.VENTAS_WA_LABORATORIO === '1' ? { avisos } : {}),
     // El cuerpo verificado se guarda ANTES del 200; al arrancar se reproduce lo pendiente.
     colaDurable: colaEnArchivo(join(/*turbopackIgnore: true*/ carpeta, 'cola')),
     ...(cfg.VENTAS_WA_TRAZA_LLAVE ? { trazabilidad: { llaveHuella: cfg.VENTAS_WA_TRAZA_LLAVE } } : {}),
@@ -80,9 +93,10 @@ export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela:
   if (cfg.VENTAS_WA_ANCLA_LLAVE) {
     const privada = createPrivateKey(pem(cfg.VENTAS_WA_ANCLA_LLAVE));
     const publica = createPublicKey(privada);
+    const firma = (v: unknown) => sign(null, Buffer.from(canonico(v)), privada).toString('base64');
     anclaje = {
       anclas: anclasEnArchivo(join(/*turbopackIgnore: true*/ carpeta, 'anclas', 'anclas.json')),
-      firmar: (a) => sign(null, Buffer.from(canonico(a)), privada).toString('base64'),
+      firmar: firma, firma,
       verifica: (a, firma) => verify(null, Buffer.from(canonico(a)), publica, Buffer.from(firma, 'base64')),
     };
   }
@@ -122,3 +136,33 @@ export function plataformaDelServidor(): ({ ok: true } & NonNullable<typeof plat
 }
 
 export const almacenDelServidor = () => almacenProceso;
+
+/**
+ * El modo agencia (spec 036), SOLO en el laboratorio hasta el gate humano: los clientes de la agencia son inquilinos del
+ * mismo almacén, y quién ve a quién sale de `VENTAS_WA_AGENCIA_TOKENS` (en producción, de t25). Los casos comunes viven
+ * en memoria (brecha declarada: su almacén de producción va en el esquema propuesto). Las constancias de borrado van en
+ * su archivo, fuera del almacén, firmadas con la llave de las anclas; sin esa llave la salida no borra.
+ */
+let modoAgencia: { modo: ModoAgencia; personal: Personal } | null = null;
+
+export function agenciaDelServidor(): { ok: true; modo: ModoAgencia; personal: Personal; vendedor: Vendedor } | { ok: false; error: string } {
+  const pl = plataformaDelServidor();
+  if (!pl.ok) return pl;
+  const v = vendedorDelServidor();
+  const cfg = configuracion();
+  if (!v.ok || !cfg.ok) return { ok: false, error: 'canal sin configurar' };
+  if (modoAgencia) return { ok: true, ...modoAgencia, vendedor: v.vendedor };
+  const asignaciones = new Map([...cfg.valor.agencia.values()].map((p) => [p.persona, p.clientes]));
+  const personal: Personal = {
+    async asignados(persona) { return [...(asignaciones.get(persona) ?? [])]; },
+    async asignadasA(clienteId) { return [...asignaciones].filter(([, cs]) => cs.includes(clienteId)).map(([p]) => p).sort(); },
+  };
+  const modo = creaModoAgencia({
+    almacen: pl.almacen, personal, traza: v.vendedor.trazabilidad, reloj: Date.now, ids: idsAleatorios(), comunes: comunesEnMemoria(),
+    llaveHuellas: llaveDeHuellas(cfg.valor.VENTAS_WA_APP_SECRET), modelo, vigilancia: v.vendedor.vigilancia, bsp: pl.bsp, avisos,
+    constancias: constanciasEnArchivo(join(/*turbopackIgnore: true*/ carpetaDatos(), 'constancias', 'constancias.json')),
+    firmar: anclaje?.firma ?? null,
+  });
+  modoAgencia = { modo, personal };
+  return { ok: true, modo, personal, vendedor: v.vendedor };
+}

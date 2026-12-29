@@ -59,3 +59,4 @@ export * from './agencia/laboratorio.js';
 export * from './agencia/aprobacion.js';
 export * from './agencia/informe.js';
 export * from './agencia/salida.js';
+export * from './agencia/modo.js';

@@ -112,6 +112,17 @@ export function creaAprobacion(o: OpcionesAprobacion) {
   }
 
   return {
+    /** Lo que espera aprobación: las candidatas sobre la versión activa y los frenos por quitar, sin texto. */
+    async pendientes(persona: string, clienteId: string): Promise<Resultado<Array<{ cambio: string; por: string; en: number }>>> {
+      const a = await entra(persona, clienteId);
+      if ('ok' in a) return a;
+      const cambios = new Map((await a.datos.lista('cambios')).map((c) => [c.id, c]));
+      const candidatas = (await a.datos.lista('versiones'))
+        .filter((v) => v.anterior === a.i.agencia?.version && (cambios.get(v.id)?.estado ?? 'pendiente') === 'pendiente')
+        .map((v) => ({ cambio: v.id, por: v.por, en: v.creadaEn }));
+      const frenos = [...cambios.values()].filter((c) => c.tema && c.estado === 'pendiente').map((c) => ({ cambio: c.id, por: c.escritoPor, en: c.creadoEn }));
+      return { ok: true, valor: [...candidatas, ...frenos].sort((x, y) => x.en - y.en) };
+    },
     /** RF-155: la pantalla de aprobación, con la corrida de sus casos. Mirarla queda en la cadena. */
     async revisa(persona: string, clienteId: string, cambioId: string): Promise<Resultado<Pantalla>> {
       const a = await entra(persona, clienteId);

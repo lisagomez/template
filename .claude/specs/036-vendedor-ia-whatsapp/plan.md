@@ -443,6 +443,45 @@ y el BSP.
   - del borrado y la constancia: el borrado, el registro, los vistos, la firma, el nombre en la constancia, la
     constancia guardada y la cadena olvidada.
 
+**Fase 8, panel y recorrido (2026-12-28, TAR-43).** Los criterios de finalización del modo agencia, en
+`agencia/modo.ts`, la página `/agencia-ventas-whatsapp`, la propuesta de esquema y tres pruebas nuevas.
+- `creaModoAgencia` arma de una vez el encendido, la revisión, el laboratorio, la aprobación y la salida, sobre el mismo
+  almacén, la misma asignación, la misma cadena y el mismo reloj. Lo usan la app y el recorrido; no añade lógica.
+  - Sin llave de firma de la plataforma, la entrega se niega antes de borrar: un borrado sin constancia no se prueba.
+  - Tres lecturas que pedía el panel, cada una por `entra` y en la cadena: los cambios que esperan aprobación
+    (`pendientes`), los informes del mes (`informes`) y los casos del cliente y los comunes (`casos`).
+- El recorrido (`pruebas/agencia-recorrido.ts`) sigue el orden de la spec con dos clientes sintéticos y un contacto que
+  escribe a los dos: alta, conversación, traspaso al teléfono del cliente, corrección, caso, un cambio que pasa los
+  casos y se enciende con aprobación, el informe del mes, el borrado a los 30 días con el reloj desplazado, el olvido a
+  pedido y la salida con su constancia. El alta empieza donde la deja `bsp.recibe`; la ventana de Embedded Signup tiene
+  su prueba en `agencia-alta.ts`.
+- `pruebas/agencia-cobertura.ts` lee los títulos de las pruebas: RF-97 a RF-157, cada uno nombrado por al menos una.
+- El esquema propuesto suma nueve tablas del modo agencia y se valida en PGlite sin aplicarse:
+  - La asignación sale de `t25.workspace_personas`, la de la plataforma, por el workspace de cada cliente: no se copia.
+    SUPUESTO: la persona de t25 es la misma que la sesión.
+  - La versión no se modifica (disparador); la cadena solo se agrega (sin `update` ni `delete`).
+  - Las huellas y las constancias no las lee ninguna sesión. El dueño ve solo su informe del mes.
+  - Sacar a un cliente es borrar su fila: todo lo suyo cae en cascada, y quedan su constancia (sin llave foránea) y los
+    casos comunes (sin cliente).
+- La página de la agencia, solo en el laboratorio (`VENTAS_WA_LABORATORIO=1`):
+  - `VENTAS_WA_AGENCIA_TOKENS` da a cada persona su token y sus clientes; en producción la asignación es la de t25.
+  - Con ella, la persona revisa y marca, saca un caso con su confirmación, corrige, aprueba, frena un tema, vuelve
+    atrás, lee el informe y los avisos que recibió el cliente, y da su salida.
+  - Las constancias van a su archivo, firmadas con la llave de las anclas. Los avisos del laboratorio se guardan en
+    memoria y el panel los enseña.
+- Las capturas (`e2e/capturas.mjs`) recorren la agencia por HTTP con la app construida: los dos clientes pasan a la
+  agencia, un contacto escribe a los dos, la corrección se aprueba y se ve en el bot, un caso sale de una conversación,
+  y la tienda sale con su constancia. Hay fotos a 1440 y 390 px.
+- Brechas:
+  - **El esquema no esconde el teléfono a la persona de la agencia.** Lo esconde el código.
+  - **La página no está detrás del login de la app**: el token de laboratorio decide la persona. En producción, la
+    sesión de t25.
+  - **Los casos comunes de la app viven en memoria.**
+  - **En las capturas no cierra ningún mes**, porque el reloj es el real. El informe del mes lo prueba el recorrido.
+- Pruebas: 196 en verde, las 179 de antes más el recorrido (11), la cobertura (2) y 3 del esquema. Quince contrapruebas
+  ponen en rojo, cada una, la prueba que vigila. La que dejaba en `pendientes` un catálogo del cliente ya descartado no
+  tumbaba ninguna: ahora la atrapa RF-152.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo

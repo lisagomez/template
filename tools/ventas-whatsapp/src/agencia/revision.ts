@@ -13,6 +13,7 @@ import type { Caso, Inquilino, Marca, Mensaje, MotivoMarca, MotivoTraspaso, Vers
 import type { Trazabilidad } from '../trazabilidad/cadena.js';
 import { conPlazos } from './guardado.js';
 import { aplicaCorrecciones, creaVersion, type Correccion } from './versiones.js';
+import type { InformeMes } from './informe.js';
 
 /** Quién de la agencia tiene asignado qué cliente. Una sola fuente: dos listas de quién ve a quién divergen. */
 export interface Personal {
@@ -142,6 +143,13 @@ export function creaRevision(o: OpcionesRevision) {
       const v = await creaVersion(a.datos, nuevo.valor, persona, o.reloj(), base.id);
       await registra(a, persona, 'corrige', v.id, { tipo: lista.map((c) => c.tipo).join(','), desde: base.id });
       return { ok: true, valor: v };
+    },
+    /** RF-140: los informes del mes del cliente, del más reciente al más viejo. */
+    async informes(persona: string, clienteId: string): Promise<Resultado<InformeMes[]>> {
+      const a = await entra(persona, clienteId);
+      if ('ok' in a) return a;
+      await registra(a, persona, 'informes', clienteId);
+      return { ok: true, valor: (await a.datos.lista('informes')).sort((x, y) => y.mes.localeCompare(x.mes)) };
     },
     /** RF-118: por versión y sin texto, resolución, traspasos por motivo y lo que tarda el cliente en contestarlos. */
     async cifras(persona: string, clienteId: string): Promise<Resultado<CifrasVersion[]>> {

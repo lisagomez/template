@@ -214,3 +214,187 @@ create policy vw_miembro_propio on vw_miembro for select to authenticated using 
 drop policy if exists vw_inquilino_propio on vw_inquilino;
 create policy vw_inquilino_propio on vw_inquilino for select to authenticated
   using (id in (select m.inquilino_id from vw_miembro m where m.user_id = auth.uid()));
+
+-- ── Modo agencia (spec 036, fase 8) ──────────────────────────────────────────────────────────────────────────────
+-- Una agencia opera los bots de sus clientes; cada cliente es un inquilino y, en la plataforma t25, un workspace.
+--  * La asignación de personas a clientes tiene UNA fuente: `t25.workspace_personas`
+--    (`tools/plataforma/migraciones/009_workspaces.sql`). Aquí no se copia: el cliente apunta a su workspace y
+--    `vw_asignado` la lee. Dos listas de quién ve a quién divergen, y la que diverge es la que fuga.
+--    SUPUESTO: la persona de t25 se identifica con el mismo id que la sesión (`auth.uid()`); si no, cambia la función.
+--  * Lo de la agencia (versiones, marcas, casos, cambios, informes y la cadena) lo ve quien tiene asignado al cliente.
+--    El dueño, solo su informe del mes.
+--  * Las huellas de 8 palabras (RF-126) y las constancias de borrado (RF-143) no las lee ninguna sesión: las usa el
+--    servidor de la plataforma, que las escribe con su rol declarado (C7).
+--  * Sacar a un cliente (RF-143) es `delete from vw_inquilino`: todo lo suyo cae en cascada. La constancia no tiene
+--    llave foránea, para sobrevivirlo, y los casos comunes no son de ningún cliente.
+--  * Lo que este esquema NO hace: esconder el teléfono de quien escribe a la persona de la agencia. Lo hace el código
+--    (la vista que devuelve la revisión), no una columna; y los plazos de 30 días y 6 meses los cumple el barrido.
+
+alter table vw_inquilino add column if not exists workspace_id text;
+-- `DatosAgencia`: requisitos con su huella, horario, vocabulario, versión activa, temas frenados y baja.
+alter table vw_inquilino add column if not exists agencia jsonb;
+alter table vw_contacto add column if not exists preferencias text[] not null default '{}';
+alter table vw_contacto add column if not exists ultimo jsonb;
+alter table vw_contacto add column if not exists ultimo_mensaje_en timestamptz;
+
+create or replace function vw_asignado(i text) returns boolean language sql stable security definer
+  set search_path = public, pg_temp as $$
+  select exists (
+    select 1 from vw_inquilino q join t25.workspace_personas wp on wp.workspace_id = q.workspace_id
+     where q.id = i and wp.usuario_id = auth.uid()::text
+  )
+$$;
+
+-- Una persona de alguna agencia: tiene asignado al menos un workspace.
+create or replace function vw_de_la_agencia() returns boolean language sql stable security definer
+  set search_path = public, pg_temp as $$
+  select exists (select 1 from t25.workspace_personas wp where wp.usuario_id = auth.uid()::text)
+$$;
+
+-- RF-117: la versión del bot, una foto inmutable con huella. Volver atrás mueve el puntero; nada se reescribe.
+create table if not exists vw_version (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  id text not null,
+  n int not null check (n > 0),
+  huella text not null check (huella ~ '^[0-9a-f]{64}$'),
+  contenido jsonb not null,
+  creada_en timestamptz not null,
+  por text not null,
+  anterior text,
+  primary key (inquilino_id, id),
+  unique (inquilino_id, n)
+);
+
+create or replace function vw_inmutable() returns trigger language plpgsql as $$
+begin
+  raise exception '% no se modifica: se escribe otra fila', tg_table_name using errcode = 'check_violation';
+end $$;
+drop trigger if exists vw_version_inmutable on vw_version;
+create trigger vw_version_inmutable before update on vw_version for each row execute function vw_inmutable();
+
+-- RF-115: una respuesta marcada como mala, con su motivo de la lista. Sin nota: el texto no sale de su plazo.
+create table if not exists vw_marca (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  id text not null,
+  wamid text not null,
+  conversacion_id text not null,
+  motivo text not null check (motivo in ('dato_incorrecto', 'invento', 'debio_traspasar', 'no_entendio', 'tono', 'fuera_de_tema')),
+  por text not null,
+  en timestamptz not null,
+  version text,
+  primary key (inquilino_id, id)
+);
+
+-- RF-119 a RF-124: los casos del cliente, como datos (turnos y aserciones). Uno de una conversación ya va redactado.
+create table if not exists vw_caso_cliente (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  id text not null,
+  titulo text not null,
+  turnos jsonb not null,
+  espera jsonb not null,
+  por text not null,
+  en timestamptz not null,
+  de_conversacion text,
+  primary key (inquilino_id, id)
+);
+
+-- RF-125: los casos comunes son de la agencia, no de un cliente: no llevan `inquilino_id` y no caen con ninguno.
+create table if not exists vw_caso_comun (
+  id text primary key,
+  titulo text not null,
+  turnos jsonb not null,
+  espera jsonb not null,
+  por text not null,
+  en timestamptz not null
+);
+
+-- RF-144 a RF-156: los cambios por encender, con el tipo que calculó el código y quién aprobó cada uno.
+create table if not exists vw_cambio (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  id text not null,
+  version text,
+  desde text,
+  tema text,
+  tipos text[] not null check (tipos <@ array['ajuste', 'dato_negocio', 'comportamiento']),
+  escrito_por text not null,
+  creado_en timestamptz not null,
+  aprobaciones jsonb not null default '{}'::jsonb,
+  estado text not null check (estado in ('pendiente', 'encendido', 'descartado')),
+  encendido_en timestamptz,
+  primary key (inquilino_id, id)
+);
+
+-- RF-126: las huellas HMAC de los 8-gramas de un mensaje. Viven lo que vive su texto.
+create table if not exists vw_huella (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  id text not null,
+  wa_id text not null,
+  instante timestamptz not null,
+  hs text[] not null,
+  primary key (inquilino_id, id)
+);
+
+-- RF-140 y RF-147: el informe de cada mes de facturación, uno por mes.
+create table if not exists vw_informe (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  mes text not null check (mes ~ '^\d{4}-\d{2}$'),
+  datos jsonb not null,
+  generado_en timestamptz not null,
+  primary key (inquilino_id, mes)
+);
+
+-- RF-114: la cadena de hashes del cliente, con los accesos de la agencia. Solo se agrega.
+create table if not exists vw_eslabon (
+  inquilino_id text not null references vw_inquilino(id) on delete cascade,
+  seq int not null check (seq > 0),
+  instante timestamptz not null,
+  tipo text not null check (tipo in ('MENSAJE_ENTRANTE', 'MENSAJE_SALIENTE', 'TAREA_A2A', 'ACCION_DUENO', 'CANAL', 'ACCESO_AGENCIA')),
+  ref text not null,
+  huella text not null,
+  actor text not null,
+  datos jsonb not null default '{}'::jsonb,
+  anterior text not null,
+  hash text not null,
+  primary key (inquilino_id, seq),
+  unique (inquilino_id, hash)
+);
+
+-- RF-143: lo único que queda de un cliente que salió. Sin llave foránea: sobrevive a su borrado. Firmada (Ed25519).
+create table if not exists vw_constancia_borrado (
+  inquilino_id text not null,
+  en timestamptz not null,
+  constancia jsonb not null,
+  firma text not null,
+  primary key (inquilino_id, en)
+);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['vw_version', 'vw_marca', 'vw_caso_cliente', 'vw_caso_comun', 'vw_cambio', 'vw_huella', 'vw_informe', 'vw_eslabon', 'vw_constancia_borrado'] loop
+    execute format('alter table %I enable row level security', t);
+    execute format('revoke all on %I from anon, authenticated', t);
+  end loop;
+  -- Lo de la agencia: quien tiene asignado al cliente. La cadena y las versiones no se reescriben: sin update ni delete.
+  foreach t in array array['vw_version', 'vw_marca', 'vw_caso_cliente', 'vw_cambio', 'vw_informe', 'vw_eslabon'] loop
+    execute format('drop policy if exists %I on %I', t || '_asignado', t);
+    execute format('create policy %I on %I for all to authenticated using (vw_asignado(inquilino_id)) with check (vw_asignado(inquilino_id))', t || '_asignado', t);
+    execute format('grant select, insert on %I to authenticated', t);
+  end loop;
+  foreach t in array array['vw_marca', 'vw_caso_cliente', 'vw_cambio'] loop
+    execute format('grant update on %I to authenticated', t);
+  end loop;
+  -- La persona de la agencia lee las conversaciones de los clientes que tiene asignados (RF-112), además del dueño.
+  foreach t in array array['vw_conversacion', 'vw_mensaje', 'vw_caso'] loop
+    execute format('drop policy if exists %I on %I', t || '_asignado', t);
+    execute format('create policy %I on %I for select to authenticated using (vw_asignado(inquilino_id))', t || '_asignado', t);
+  end loop;
+end $$;
+
+drop policy if exists vw_informe_del_dueno on vw_informe;
+create policy vw_informe_del_dueno on vw_informe for select to authenticated
+  using (inquilino_id in (select m.inquilino_id from vw_miembro m where m.user_id = auth.uid()));
+
+drop policy if exists vw_caso_comun_de_la_agencia on vw_caso_comun;
+create policy vw_caso_comun_de_la_agencia on vw_caso_comun for all to authenticated using (vw_de_la_agencia()) with check (vw_de_la_agencia());
+grant select, insert on vw_caso_comun to authenticated;

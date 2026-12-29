@@ -168,9 +168,12 @@
       constancia firmada sin datos personales.
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-informe.ts` (RF-140 y RF-147) y `agencia-salida.ts` (RF-142 y
       RF-143); 32 contrapruebas que las ponen en rojo; el paquete da 179 en verde el 2026-12-28.
-- [ ] **TAR-43 · Fase 8, panel y recorrido de punta a punta.** (criterios de finalización del modo agencia)
+- [x] **TAR-43 · Fase 8, panel y recorrido de punta a punta.** (criterios de finalización del modo agencia)
       Hecho cuando: el recorrido de la spec corre entero con dos clientes sintéticos y un contacto que escribe a los
       dos, el esquema extendido se valida en PGlite sin aplicarse y `validate` sale en verde.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-recorrido.ts`, `agencia-cobertura.ts` y `esquema.ts`; la
+      página `/agencia-ventas-whatsapp` con sus capturas a 1440 y 390 px; el paquete da 196 en verde el 2026-12-28
+      y 15 contrapruebas en rojo.
 - [ ] **TAR-44 · Firmar el C3 del modo agencia.**
       Hecho cuando: la sección C3 de «Modo agencia» en `plan.md` lleva firma humana con rol y fecha.
 - [ ] **TAR-45 · Rehacer y firmar la AISIA del modo agencia.**

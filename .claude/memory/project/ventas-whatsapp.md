@@ -153,5 +153,13 @@ fase entró por el #505; el freno con otras palabras, por el #509.
 facturación con un informe por cliente (lo que salió, gratis por cupo, anuncio o ventana, con costo, y los ajustes del
 mes), y marca lo no verificado; cada envío guarda su tipo de precio y si usó cupo. `agencia/salida.ts`: baja (calla al
 bot, baja del BSP, aviso al cliente, no vuelve a encender), archivo con huella y entrega de esa huella, que borra el
-cliente entero (`borraInquilino`) y deja una constancia firmada sin datos. Paquete: 179 de 179, 32 contrapruebas. Sigue
-la fase 8 (TAR-43).
+cliente entero (`borraInquilino`) y deja una constancia firmada sin datos. Paquete: 179 de 179, 32 contrapruebas. PR
+#511.
+
+**2026-12-28, fase 8 (TAR-43), rama `ventas-whatsapp/agencia-fase8`, la última del plan:** `agencia/modo.ts`
+(`creaModoAgencia`, sin firma no borra), el recorrido de la spec (`pruebas/agencia-recorrido.ts`), la cobertura de
+RF-97 a RF-157 por títulos (`agencia-cobertura.ts`) y nueve tablas del modo agencia en la propuesta de esquema (la
+asignación sale de `t25.workspace_personas`), en PGlite. La página `/agencia-ventas-whatsapp` (solo laboratorio,
+`VENTAS_WA_AGENCIA_TOKENS`) con capturas a 1440 y 390 px. Paquete: 196 de 196, 15 contrapruebas. Queda lo de fuera
+del código: C3 y AISIA firmados (TAR-44/45), respaldos (TAR-46), revisión de accesos (TAR-47), P-02 y el CDC del
+routing con `ventas-v2`.

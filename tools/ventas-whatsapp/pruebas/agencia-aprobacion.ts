@@ -176,6 +176,8 @@ test('RF-152: si el catálogo del cliente no pasa sus casos, no enciende y la ag
   const aviso = x.avisos.enviados.find((a) => a.tipo === 'catalogo_rechazado');
   assert.ok(aviso && aviso.para === 'agencia' && aviso.inquilinoId === x.tienda.id && aviso.texto.includes('«La guayabera M cuesta 1,250» (guayabera-1250)'));
   assert.ok(!x.avisos.enviados.some((a) => a.tipo === 'catalogo_rechazado' && a.para === 'cliente'));
+  // Su versión cuelga de la activa, pero el cambio quedó descartado: no espera la aprobación de nadie.
+  assert.deepEqual(await x.aprobacion.pendientes('ana', x.tienda.id), { ok: true, valor: [] });
 });
 
 test('RF-153: un cambio de comportamiento no lo aprueba quien lo escribió, sino otra persona asignada', async () => {

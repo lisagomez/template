@@ -47,6 +47,9 @@ const tokensRecurso = { pn_1: TOKENS.pn_1, ds_1: TOKENS.pn_1, pn_2: TOKENS.pn_2,
 const PANEL = { pyme_restaurante: aleatorio(), pyme_tienda: aleatorio() };
 const panelEnv = Object.entries(PANEL).map(([k, v]) => `${k}:${v}`).join(',');
 const plataforma = aleatorio();
+// Modo agencia: ana y beto tienen asignados a los dos clientes; el token decide la persona.
+const AGENCIA = { ana: aleatorio(), beto: aleatorio() };
+const agenciaEnv = Object.entries(AGENCIA).map(([p, t]) => `${p}:${t}:pyme_restaurante|pyme_tienda`).join(',');
 
 // --- Meta y el procesador, simulados y servidos por HTTP -------------------------------------
 const meta = creaMetaSimulada({
@@ -84,7 +87,7 @@ const app = spawn(process.execPath, [join(raiz, 'node_modules/next/dist/bin/next
     VENTAS_WA_APP_SECRET: secretoApp, VENTAS_WA_VERIFY_TOKEN: aleatorio(), VENTAS_WA_FLOW_SECRET: aleatorio(), VENTAS_WA_FLOWS_LLAVE: pem64(flowsLlave.privateKey),
     VENTAS_WA_GRAPH_URL: `http://127.0.0.1:${PUERTO_META}`, VENTAS_WA_TOKENS: JSON.stringify(tokensRecurso),
     VENTAS_WA_PAGOS_URL: `http://127.0.0.1:${PUERTO_PAGOS}`, VENTAS_WA_PAGOS_SECRETO: SECRETO_PAGOS,
-    VENTAS_WA_PANEL_TOKENS: panelEnv, VENTAS_WA_PLATAFORMA_TOKEN: plataforma,
+    VENTAS_WA_PANEL_TOKENS: panelEnv, VENTAS_WA_PLATAFORMA_TOKEN: plataforma, VENTAS_WA_AGENCIA_TOKENS: agenciaEnv,
     VENTAS_WA_A2A_LLAVE: pem64(a2aLlave.privateKey), VENTAS_WA_A2A_SECRETO: aleatorio(),
     VENTAS_WA_TRAZA_LLAVE: aleatorio(), VENTAS_WA_ANCLA_LLAVE: pem64(anclaLlave.privateKey),
   },
@@ -205,8 +208,23 @@ const VISTAS = {
   escritorio: { viewport: { width: 1440, height: 1000 } },
   celular: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
-async function pagina(vista, pyme) {
+/**
+ * La capa común (`(main)/layout.tsx`) abre su guía de primer arranque encima de cada página, y cada contexto de
+ * Playwright es un navegador nuevo. Tapa los botones de la página: se oculta aquí, que no es lo que se fotografía.
+ */
+async function contexto(vista) {
   const ctx = await navegador.newContext(VISTAS[vista]);
+  await ctx.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const estilo = document.createElement('style');
+      estilo.textContent = '.capa-velo[data-capa-ranura="primer-arranque"] { display: none !important; }';
+      document.head.appendChild(estilo);
+    });
+  });
+  return ctx;
+}
+async function pagina(vista, pyme) {
+  const ctx = await contexto(vista);
   await ctx.addInitScript((t) => { localStorage.setItem('ventas-wa-token', t); }, PANEL[pyme]);
   return ctx.newPage();
 }
@@ -254,23 +272,23 @@ const foto = async (p, nombre, selector) => {
   await t.goto(`${APP}/ventas-whatsapp`);
   await t.waitForSelector('[data-prueba="caso-abierto"]');
   await foto(t, 'celular-1-bandeja-traspaso-monto');
-  await t.click('text=Tablero');
+  await t.getByRole('button', { name: 'Tablero', exact: true }).click();
   await foto(t, 'celular-2-tablero-tienda');
   const r = await pagina('celular', 'pyme_restaurante');
   await r.goto(`${APP}/ventas-whatsapp`);
   await r.waitForSelector('[data-prueba="negocio"]');
-  await r.click('text=Tablero');
+  await r.getByRole('button', { name: 'Tablero', exact: true }).click();
   await foto(r, 'celular-3-tablero-restaurante');
 }
 for (const vista of ['escritorio', 'celular']) {
-  const lab = await (await navegador.newContext(VISTAS[vista])).newPage();
+  const lab = await (await contexto(vista)).newPage();
   await lab.goto(`${APP}/laboratorio-ventas-whatsapp`, { timeout: 120_000 });
   await lab.waitForSelector('[data-prueba="tabla-compuertas"]');
   await foto(lab, `${vista}-6-laboratorio`);
   if (vista === 'escritorio') await foto(lab, 'escritorio-7-lineas-de-negocio', '[data-prueba="lineas-de-negocio"]');
 }
 for (const vista of ['escritorio', 'celular']) {
-  const ctx = await navegador.newContext(VISTAS[vista]);
+  const ctx = await contexto(vista);
   await ctx.addInitScript((t) => { localStorage.setItem('ventas-wa-plataforma', t); }, plataforma);
   const pl = await ctx.newPage();
   await pl.goto(`${APP}/plataforma-ventas-whatsapp`);
@@ -282,6 +300,66 @@ for (const vista of ['escritorio', 'celular']) {
   await t.goto(`${APP}/ventas-whatsapp`);
   await t.waitForSelector('[data-prueba="bloqueado"]');
   await foto(t, 'escritorio-9-contacto-bloqueado', '[data-prueba="bandeja"]');
+}
+
+// --- Modo agencia (spec 036): los dos clientes pasan a la agencia; un contacto escribe a los dos; uno sale ----------
+const agencia = async (persona, cuerpo) => {
+  const r = await fetch(`${APP}/api/ventas-whatsapp/agencia`, { method: cuerpo ? 'POST' : 'GET', headers: { authorization: `Bearer ${AGENCIA[persona]}`, 'content-type': 'application/json' }, ...(cuerpo ? { body: JSON.stringify(cuerpo) } : {}) });
+  return { status: r.status, cuerpo: await r.json() };
+};
+const semilla = await agencia('ana', { accion: 'semilla' });
+informe.pasos.push(`agencia, semilla: ${semilla.cuerpo.hechos?.map((h) => `${h.cliente}=${h.resultado.ok ? 'encendido' : JSON.stringify(h.resultado)}`).join(', ')}`);
+const LUCIA = '5222900077701';
+for (const pn of ['pn_1', 'pn_2']) { meta.cliente(pn, LUCIA, 'Lucía').escribe('Hola, ¿qué tienen?'); await asienta(); }
+const lucia = meta.cliente('pn_1', LUCIA, 'Lucía');
+lucia.escribe('Esto es una estafa, quiero mi reembolso');
+await asienta();
+informe.pasos.push(`agencia, traspaso de Lucía: ${lucia.ultimo()?.resumen}`);
+const correccion = await agencia('ana', { accion: 'corrige', clienteId: 'pyme_restaurante', faq: { id: 'ubicacion', pregunta: 'Ubicación', respuesta: 'Estamos frente al malecón, junto al faro.', claves: ['ubicacion', 'direccion', 'donde'] } });
+const aprobada = await agencia('beto', { accion: 'aprueba', clienteId: 'pyme_restaurante', cambio: correccion.cuerpo.valor?.id });
+const pepe = meta.cliente('pn_1', '5222900077702', 'Pepe');
+pepe.escribe('¿Dónde están?');
+await asienta();
+informe.pasos.push(`agencia, corrección ${correccion.status} aprobada ${JSON.stringify(aprobada.cuerpo.valor)}; el bot ahora dice: ${pepe.ultimo()?.resumen}`);
+const sinAsignar = await fetch(`${APP}/api/ventas-whatsapp/agencia`, { headers: { authorization: `Bearer ${PANEL.pyme_restaurante}` } });
+informe.pasos.push(`agencia con el token del dueño: HTTP ${sinAsignar.status}`);
+async function paginaAgencia(vista) {
+  const ctx = await contexto(vista);
+  await ctx.addInitScript((t) => { localStorage.setItem('ventas-wa-agencia', t); }, AGENCIA.ana);
+  const p = await ctx.newPage();
+  p.on('dialog', (d) => d.accept());
+  await p.goto(`${APP}/agencia-ventas-whatsapp`);
+  await p.waitForSelector('[data-prueba="cliente"]');
+  return p;
+}
+{
+  const p = await paginaAgencia('escritorio');
+  // El caso sale de la queja de Lucía, la conversación que pasó al dueño; no de la primera de la lista.
+  await p.locator('[data-prueba="conversaciones"] li', { hasText: '· humano ·' }).getByRole('button', { name: 'Abrir' }).click();
+  await p.waitForSelector('[data-prueba="conversacion-abierta"]');
+  await p.click('text=Sacar un caso de esta conversación');
+  await p.waitForSelector('[data-prueba="caso-redactado"]');
+  await p.fill('[aria-label="Título del caso"]', 'Una queja con reembolso pasa al dueño');
+  await p.check('[data-prueba="caso-redactado"] input[type="checkbox"]');
+  await foto(p, 'escritorio-10-agencia-caso-redactado');
+  await p.click('text=Guardar el caso');
+  await p.waitForSelector('text=Una queja con reembolso pasa al dueño');
+  await foto(p, 'escritorio-11-agencia-cliente');
+  await p.click('[data-prueba="cliente-pyme_tienda"]');
+  await p.waitForSelector('[data-prueba="baja"]');
+  await p.click('[data-prueba="baja"]');
+  await p.waitForSelector('[data-prueba="archivo"]');
+  await p.click('[data-prueba="archivo"]');
+  await p.waitForSelector('[data-prueba="entrega"]');
+  await p.click('[data-prueba="entrega"]');
+  await p.waitForSelector('[data-prueba="constancia"]');
+  await foto(p, 'escritorio-12-agencia-salida-y-constancia');
+  const despues = await agencia('ana');
+  informe.pasos.push(`agencia, tras la salida de la tienda: clientes ${despues.cuerpo.clientes.map((c) => c.id).join(', ')}; Lucía sigue en el restaurante`);
+}
+{
+  const p = await paginaAgencia('celular');
+  await foto(p, 'celular-4-agencia-cliente');
 }
 await navegador.close();
 
