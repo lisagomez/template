@@ -51,15 +51,17 @@
 
 Experiencia propia, no documentación de Meta. Cada punto dice si se **[observó]** o es **[inferencia]**.
 
-**Estado:** verificación enviada el 2026-12-25; Meta estimó unos 2 días. **Resultado: pendiente.** Cuando llegue, se
-anota aquí, y si es un rechazo, con la razón exacta que dé Meta.
+**Estado:** verificación enviada el 2026-12-25; Meta estimó unos 2 días. **Resultado: verificado.** El laboratorio lo
+vio el 2026-12-28 en Business Suite → Configuración → Centro de seguridad, con el caso de uso «App requires access to
+permissions on Meta for Developers». Meta lo fecha el 25/12, «Originally verified on Dec 25, 2026» [observó]. Lo que
+sigue es la sección 2, la revisión de la app.
 
 Antes de enviar:
 
 1. **Persona física: no hay acta constitutiva.** El documento principal es la **constancia de situación fiscal** del
    SAT, reciente y con el régimen de actividad empresarial. El nombre legal del portafolio es el de la persona, letra
-   por letra como en la constancia, y la marca va en **«Alternative business name»** (aquí, «Turno 25»). Que Meta lo
-   acepte así lo dirá el resultado [inferencia, de HC-DOCS].
+   por letra como en la constancia, y la marca va en **«Alternative business name»** (aquí, «Turno 25»). Meta lo
+   aceptó así: verificado el 2026-12-25 [observó].
 2. **Revisar de quién es el portafolio antes de renombrarlo.** El que se iba a convertir en Turno25 resultó ser otro,
    con otro nombre y otra página. El portafolio cuelga de la cuenta de quien firma, con control total [observó].
 3. **El sitio dice lo mismo que Meta.** El nombre legal, el domicilio (con la colonia, en la segunda línea de la
