@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 // Ruta relativa y no `@/`: la prueba de la guarda (tools/ventas-whatsapp/pruebas/agencia-fugas.ts) importa este archivo con node.
-import { guardaCanalReal } from '../../../../../tools/ventas-whatsapp/dist/meta/guarda.js';
+import { guardaCanalReal, guardaCustodio } from '../../../../../tools/ventas-whatsapp/dist/meta/guarda.js';
 
 /** Un secreto del entorno: largo mínimo y sin valor por omisión. */
 const secreto = z.string().min(16);
@@ -16,6 +16,10 @@ const opcional = secreto.optional();
 const texto = (minimo: number) => z.string().min(minimo);
 /** Una lista que se valida elemento por elemento al leerla (cada token, con su propio mínimo). */
 const lista = z.string().optional();
+/** Un JSON `{recurso: token}`, solo contra el simulador: se valida al leerlo. El nombre corto es por `audita:secretos`. */
+const mapa = z.string().default('{}');
+/** La credencial con la que la app le habla al custodio (P-02): 32 caracteres como mínimo, como pide el custodio. */
+const credencialCustodio = z.string().min(32).optional();
 
 const esquema = z.object({
   VENTAS_WA_APP_SECRET: secreto,
@@ -24,8 +28,14 @@ const esquema = z.object({
   /** Llave privada RSA del endpoint de Flows, PEM en base64. */
   VENTAS_WA_FLOWS_LLAVE: z.string().min(100),
   VENTAS_WA_GRAPH_URL: z.string().url(),
-  /** `{"<phone_number_id o dataset_id>": "<token>"}`. En producción, un vault (P-02 abierta). */
-  VENTAS_WA_TOKENS: texto(2),
+  /**
+   * `{"<phone_number_id o dataset_id>": "<token>"}`, SOLO contra el simulador local: los siembra el custodio del
+   * laboratorio. Contra Meta va vacío, porque los tokens viven en el custodio (P-02, `guardaCustodio`).
+   */
+  VENTAS_WA_TOKENS: mapa,
+  /** El custodio de los tokens (P-02, el Worker de Cloudflare). Contra Meta es obligatorio. */
+  VENTAS_WA_CUSTODIO_URL: z.string().url().optional(),
+  VENTAS_WA_CUSTODIO_CREDENCIAL: credencialCustodio,
   VENTAS_WA_PAGOS_URL: z.string().url(),
   VENTAS_WA_PAGOS_SECRETO: secreto,
   /** `pyme_x:<token>,pyme_y:<token>`: el token del panel decide el inquilino. */
@@ -61,6 +71,8 @@ export function configuracion(): { ok: true; valor: Configuracion } | { ok: fals
   if (guarda) return (cache = { ok: false, error: guarda });
   let tokens: Record<string, string>;
   try { tokens = z.record(z.string(), z.string().min(8)).parse(JSON.parse(r.data.VENTAS_WA_TOKENS)); } catch { return (cache = { ok: false, error: 'VENTAS_WA_TOKENS no es un JSON válido' }); }
+  const sinCustodio = guardaCustodio(r.data.VENTAS_WA_GRAPH_URL, { url: r.data.VENTAS_WA_CUSTODIO_URL, credencial: r.data.VENTAS_WA_CUSTODIO_CREDENCIAL }, Object.keys(tokens).length);
+  if (sinCustodio) return (cache = { ok: false, error: sinCustodio });
   const panel = new Map<string, string>();
   for (const par of r.data.VENTAS_WA_PANEL_TOKENS.split(',')) {
     const [inquilino, token] = par.split(':');

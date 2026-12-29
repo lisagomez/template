@@ -29,6 +29,8 @@ se toca. Una fila nueva en el índice del portafolio suma una comprobación: la 
 falso positivo ya commiteado no se arregla con otro commit; si no se publicó, se rehace el commit
 (`reset --soft origin/main` + uno solo) y lo viejo deja de ser alcanzable. Evitar `NOMBRE_SECRET:
 <expresión de 12+ caracteres>` al inicio de línea (esquemas Zod, env de un e2e): expresión con nombre.
+Reincidió el mismo día en dos ramas (fase 8 y custodio, 2026-12-28), con la nota ya escrita: al tocar un esquema Zod,
+`npm run audita:secretos` corre ANTES del commit, no se espera al validate.
 **Y el push va encadenado con `&&` al validate, nunca con `;` (2026-10-02, PR #204):** un documento
 nuevo en `docs/` sumó una unidad a `TPL-especificaciones`, `inventario/INVENTARIO.md` quedó viejo y
 `verifica:inventario` dio rojo; como el commit y el push venían tras `;`, se subieron igual y hubo que

@@ -2,7 +2,8 @@
  * El vendedor del proceso de Next: un solo ejemplar, armado con lo que dice la configuración.
  * - almacén: un archivo JSON en `.datos/ventas-whatsapp/` (fuera de git). La base de datos
  *   compartida NO se toca: el esquema con RLS es una propuesta validada en efímero.
- * - transporte: Graph API multi-inquilino (en el laboratorio, el simulador).
+ * - transporte: por el custodio de los tokens (P-02): el del Worker con su dirección; sin ella, uno en el proceso
+ *   sembrado con los tokens del simulador. La app nunca tiene el token de un cliente real.
  * - pagos: el procesador por su conector HTTP (en el laboratorio, el simulado).
  * - modelo: SIEMPRE el simulado. El real queda fuera hasta el CDC del routing y la firma.
  * - fase 3: con llave de firma, `pedidos` y `atribucion` van por la pasarela A2A (SDK oficial).
@@ -14,11 +15,11 @@ import { almacenArchivo, anclasEnArchivo, colaEnArchivo, constanciasEnArchivo, p
 import { creaMetaBspSimulada, creaRegistroNumerosSimulado, type MetaBspSimulada } from '../../../../../tools/ventas-whatsapp/dist/simulador/index.js';
 import { creaPasarelaA2A, destinoRemoto, emiteTokenA2A } from '../../../../../tools/ventas-whatsapp/dist/a2a/index.js';
 import {
-  agenteAtribucion, agentePedidos, avisosEnMemoria, bovedaEnMemoria, canonico, clienteGraphMultiInquilino, comunesEnMemoria, conectorPagosHttp, creaBsp,
-  creaGestorNumeros, creaModoAgencia, creaVendedor, idsAleatorios, llaveDeHuellas, modeloSimulado,
-  type Almacen, type AlmacenAnclas, type Ancla, type Bsp, type Destino, type GestorNumeros, type ModoAgencia, type Personal, type Vendedor,
+  agenteAtribucion, agentePedidos, avisosEnMemoria, canonico, clienteDelCustodio, clienteGraphHttp, comunesEnMemoria, conectorPagosHttp, creaBsp,
+  creaGestorNumeros, creaModoAgencia, creaVendedor, custodioDelLaboratorio, idsAleatorios, llaveDeHuellas, modeloSimulado,
+  type Almacen, type BovedaTokens, type ClienteGraph, type GraphBsp, type AlmacenAnclas, type Ancla, type Bsp, type Destino, type GestorNumeros, type ModoAgencia, type Personal, type Vendedor,
 } from '../nucleo.ts';
-import { configuracion } from './configuracion.ts';
+import { configuracion, type Configuracion } from './configuracion.ts';
 
 const KID = 'plataforma-laboratorio';
 let vendedor: Vendedor | null = null;
@@ -42,6 +43,24 @@ let anclaje: {
 export const anclajeDelServidor = () => anclaje;
 
 const pem = (b64: string) => Buffer.from(b64, 'base64').toString('utf8');
+
+/** El Meta del alta, simulado en el proceso (solo en el laboratorio): el custodio y la plataforma usan el mismo. */
+let metaBspLab: MetaBspSimulada | null = null;
+const metaBspDelLaboratorio = () => (metaBspLab ??= creaMetaBspSimulada({ reloj: Date.now }));
+
+/**
+ * El custodio de los tokens (P-02). Con `VENTAS_WA_CUSTODIO_URL`, el Worker; sin ella, el del laboratorio, que la
+ * configuración solo deja armar contra el simulador local (`guardaCustodio`).
+ */
+let custodio: { graph: ClienteGraph; bsp: GraphBsp; boveda: BovedaTokens; seudonimo(inquilino: string, waId: string): Promise<string> } | null = null;
+function custodioDelServidor(cfg: Configuracion) {
+  if (custodio) return custodio;
+  if (cfg.VENTAS_WA_CUSTODIO_URL && cfg.VENTAS_WA_CUSTODIO_CREDENCIAL) {
+    return (custodio = clienteDelCustodio({ url: cfg.VENTAS_WA_CUSTODIO_URL, credencial: cfg.VENTAS_WA_CUSTODIO_CREDENCIAL, fetch }));
+  }
+  const meta = { graph: (token: string) => clienteGraphHttp({ base: cfg.VENTAS_WA_GRAPH_URL, fetch, token }), bsp: metaBspDelLaboratorio().graph };
+  return (custodio = custodioDelLaboratorio({ tokens: cfg.tokens, meta, reloj: Date.now }));
+}
 const carpetaDatos = () => resolve(/*turbopackIgnore: true*/ process.env['VENTAS_WA_DATOS'] || '.datos/ventas-whatsapp');
 
 export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela: ReturnType<typeof creaPasarelaA2A> | null } | { ok: false; error: string } {
@@ -53,7 +72,7 @@ export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela:
   const carpeta = carpetaDatos();
   const almacen = almacenArchivo(join(/*turbopackIgnore: true*/ carpeta, 'almacen.json'));
   almacenProceso = almacen;
-  const graph = clienteGraphMultiInquilino({ base: cfg.VENTAS_WA_GRAPH_URL, fetch, token: (id) => cfg.tokens[id] });
+  const graph = custodioDelServidor(cfg).graph;
   const pagos = conectorPagosHttp({ base: cfg.VENTAS_WA_PAGOS_URL, secreto: cfg.VENTAS_WA_PAGOS_SECRETO, fetch });
   const ids = idsAleatorios();
   let remotos: Partial<Record<'pedidos' | 'atribucion', Destino>> | undefined;
@@ -84,7 +103,8 @@ export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela:
     almacen, graph, pagos, modelo, ids, ...(cfg.VENTAS_WA_LABORATORIO === '1' ? { avisos } : {}),
     // El cuerpo verificado se guarda ANTES del 200; al arrancar se reproduce lo pendiente.
     colaDurable: colaEnArchivo(join(/*turbopackIgnore: true*/ carpeta, 'cola')),
-    ...(cfg.VENTAS_WA_TRAZA_LLAVE ? { trazabilidad: { llaveHuella: cfg.VENTAS_WA_TRAZA_LLAVE } } : {}),
+    // El seudónimo de quien escribe lo calcula el custodio con su llave (P-02); la app no la tiene.
+    ...(cfg.VENTAS_WA_TRAZA_LLAVE ? { trazabilidad: { llaveHuella: cfg.VENTAS_WA_TRAZA_LLAVE, seudonimo: custodioDelServidor(cfg).seudonimo } } : {}),
     secretos: { app: cfg.VENTAS_WA_APP_SECRET, verifyToken: cfg.VENTAS_WA_VERIFY_TOKEN, tokensFlow: cfg.VENTAS_WA_FLOW_SECRET },
     llavePrivadaFlows: createPrivateKey(pem(cfg.VENTAS_WA_FLOWS_LLAVE)),
     dominiosLiga: cfg.VENTAS_WA_DOMINIOS_LIGA.split(',').map((d) => d.trim()).filter(Boolean),
@@ -106,7 +126,7 @@ export function vendedorDelServidor(): { ok: true; vendedor: Vendedor; pasarela:
 /**
  * La plataforma (N-01 números, N-02 BSP propio), SOLO en el laboratorio: Embedded Signup y el alta de
  * números corren contra simuladores en proceso. Las altas, el embudo, los nonces y el pool viven en
- * archivo; los tokens de negocio, en una bóveda en memoria (P-02 abierta: nunca en un archivo). El
+ * archivo; los tokens de negocio, en el custodio (P-02): la plataforma solo ve sus referencias. El
  * secreto de las ligas y los PIN se derivan del secreto de la app con su propia etiqueta.
  */
 let plataforma: { bsp: Bsp; numeros: GestorNumeros; metaBsp: MetaBspSimulada; almacen: Almacen } | null = null;
@@ -123,12 +143,13 @@ export function plataformaDelServidor(): ({ ok: true } & NonNullable<typeof plat
   const pin = (id: string) => String(deriva(`pin|${id}`).readUInt32BE(0) % 1_000_000).padStart(6, '0');
   const carpeta = carpetaDatos();
   const reloj = Date.now;
-  const metaBsp = creaMetaBspSimulada({ reloj });
+  const metaBsp = metaBspDelLaboratorio();
+  const tokens = custodioDelServidor(cfg.valor);
   const regNumeros = creaRegistroNumerosSimulado({ reloj, portafolioVerificado: true });
   const numeros = creaGestorNumeros({ pool: poolEnArchivo(join(/*turbopackIgnore: true*/ carpeta, 'numeros.json')), meta: regNumeros.registro, buzon: regNumeros.buzon, reloj, pin });
   const almacen = almacenProceso!;
   const bsp = creaBsp({
-    graph: metaBsp.graph, boveda: bovedaEnMemoria(), almacen, reloj, modalidad: 'tech_provider', pin, numeros,
+    graph: tokens.bsp, boveda: tokens.boveda, almacen, reloj, modalidad: 'tech_provider', pin, numeros,
     registro: registroAltasEnArchivo(join(/*turbopackIgnore: true*/ carpeta, 'altas.json')), secretoLigas: deriva('ligas-alta').toString('base64url'),
   });
   plataforma = { bsp, numeros, metaBsp, almacen };

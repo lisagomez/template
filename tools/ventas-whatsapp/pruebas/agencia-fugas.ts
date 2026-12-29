@@ -137,16 +137,17 @@ test('TAR-26: solo el simulador local arranca sin C3 y C4; un host con punto fin
   }
 });
 
-test('TAR-26 en la app: configuracion() no arranca contra graph.facebook.com. ni contra un BSP sin la declaración', async () => {
+test('TAR-26 y P-02 en la app: contra graph.facebook.com. o un BSP no arranca sin la declaración, ni sin el custodio', async () => {
   const base = {
     VENTAS_WA_APP_SECRET: 'a'.repeat(16), VENTAS_WA_VERIFY_TOKEN: 'b'.repeat(16), VENTAS_WA_FLOW_SECRET: 'c'.repeat(16), VENTAS_WA_FLOWS_LLAVE: 'd'.repeat(100),
     VENTAS_WA_TOKENS: '{"pn_1":"token-de-prueba"}', VENTAS_WA_PAGOS_URL: 'http://127.0.0.1:3129', VENTAS_WA_PAGOS_SECRETO: 'e'.repeat(16), VENTAS_WA_PANEL_TOKENS: 'pyme_x:panel-token-de-prueba',
   };
   const previo = { ...process.env };
   let n = 0;
-  const corre = async (graph: string, firmados?: '1') => {
-    Object.assign(process.env, base, { VENTAS_WA_GRAPH_URL: graph }, firmados ? { VENTAS_WA_C3_C4_FIRMADOS: firmados } : {});
-    if (!firmados) delete process.env['VENTAS_WA_C3_C4_FIRMADOS'];
+  const custodio = { VENTAS_WA_TOKENS: '{}', VENTAS_WA_CUSTODIO_URL: 'https://custodio.ejemplo', VENTAS_WA_CUSTODIO_CREDENCIAL: 'f'.repeat(32) };
+  const corre = async (graph: string, firmados?: '1', extra: Record<string, string> = {}) => {
+    for (const k of ['VENTAS_WA_C3_C4_FIRMADOS', 'VENTAS_WA_CUSTODIO_URL', 'VENTAS_WA_CUSTODIO_CREDENCIAL']) delete process.env[k];
+    Object.assign(process.env, base, { VENTAS_WA_GRAPH_URL: graph }, firmados ? { VENTAS_WA_C3_C4_FIRMADOS: firmados } : {}, extra);
     // Un módulo nuevo por caso: `configuracion()` guarda el resultado de la primera lectura.
     const m = await import(`../../../src/features/ventas-whatsapp/services/servidor/configuracion.ts?caso=${++n}`) as { configuracion(): { ok: boolean; error?: string } };
     return m.configuracion();
@@ -157,8 +158,15 @@ test('TAR-26 en la app: configuracion() no arranca contra graph.facebook.com. ni
       const r = await corre(u);
       assert.equal(r.ok, false, u);
       assert.match(r.error ?? '', /C3 y C4/);
-      assert.equal((await corre(u, '1')).ok, true, `${u} con la declaración`);
+      const conTokens = await corre(u, '1');
+      assert.equal(conTokens.ok, false, `${u} con la declaración pero con tokens en el entorno`);
+      assert.match(conTokens.error ?? '', /custodio/);
+      assert.match((await corre(u, '1', { VENTAS_WA_TOKENS: '{}' })).error ?? '', /custodio/, 'sin tokens, pero sin custodio');
+      assert.match((await corre(u, '1', { ...custodio, VENTAS_WA_CUSTODIO_URL: 'http://custodio.ejemplo' })).error ?? '', /https/);
+      assert.match((await corre(u, '1', { ...custodio, VENTAS_WA_TOKENS: base.VENTAS_WA_TOKENS })).error ?? '', /no en el entorno/, 'con custodio, los tokens del entorno sobran');
+      assert.equal((await corre(u, '1', custodio)).ok, true, `${u} con la declaración y el custodio`);
     }
+    assert.equal((await corre('http://127.0.0.1:3128', undefined, custodio)).ok, true, 'el simulador local también puede usar el custodio');
   } finally {
     for (const k of Object.keys(process.env)) if (!(k in previo)) delete process.env[k];
     Object.assign(process.env, previo);

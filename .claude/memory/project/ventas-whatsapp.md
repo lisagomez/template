@@ -169,3 +169,11 @@ el PR, con el CDC que extiende la firma por fusión a C3 y C4. La AISIA no autor
 ocho condiciones antes del gate del primer número. Los borradores de `piloto/` siguen sin firmar. El laboratorio
 fusionó el #513 el 28/12: los tres quedaron firmados. La condición 1 va a medias: la verificación de Meta, aprobada;
 la revisión de la app, pendiente.
+
+**2026-12-28, el custodio de los tokens (P-02, TAR-29), rama `ventas-whatsapp/custodio`:** de la propuesta del doc
+«Propuesta de la bóveda de tokens» (Claude Docs), el laboratorio eligió Cloudflare, que el custodio envíe y token de
+sistema de 60 días. Construido contra el simulador: `src/custodio/` (cifrado por compartimento, referencias en vez de
+tokens, registro de aperturas, `recierra`, seudónimo con llave propia), `custodio/worker.mjs` (un Durable Object por
+cliente), `meta/bsp-http.ts` y la app por el custodio, con `guardaCustodio`. Paquete: 215 de 215, 28 contrapruebas.
+Falta desplegarlo: antes, la revisión de la AISIA del borde firmada; el Worker no se corrió en Miniflare ni en la
+cuenta. La rama sale de `ventas-whatsapp/meta-verificado` (la nota de que Meta aprobó la verificación, sin PR aún).
