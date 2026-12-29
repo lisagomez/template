@@ -15,7 +15,7 @@
 >
 > **Lo hecho el 25/12:**
 > - turno25.com, verificado como dominio del portafolio Turno25.
-> - La verificación del negocio, enviada como persona física; Meta estimó unos 2 días y el resultado está pendiente.
+> - La verificación del negocio, enviada como persona física. **Meta la aprobó** (vista el 28/12; la fecha el 25/12).
 > - Lo aprendido (constancia del SAT, dos pasos primero en la cuenta propia, la etiqueta que no se borra), en
 >   `piloto/ALTA-EN-META.md` §1 bis.
 > - Los interruptores de «Data sharing», apagados (C4).
@@ -160,10 +160,12 @@ cliente entero (`borraInquilino`) y deja una constancia firmada sin datos. Paque
 (`creaModoAgencia`, sin firma no borra), el recorrido de la spec (`pruebas/agencia-recorrido.ts`), la cobertura de
 RF-97 a RF-157 por títulos (`agencia-cobertura.ts`) y nueve tablas del modo agencia en la propuesta de esquema (la
 asignación sale de `t25.workspace_personas`), en PGlite. La página `/agencia-ventas-whatsapp` (solo laboratorio,
-`VENTAS_WA_AGENCIA_TOKENS`) con capturas a 1440 y 390 px. Paquete: 196 de 196, 15 contrapruebas. Queda lo de fuera
-del código: respaldos (TAR-46), revisión de accesos (TAR-47), P-02 y el CDC del routing con `ventas-v2`.
+`VENTAS_WA_AGENCIA_TOKENS`) con capturas a 1440 y 390 px. Paquete: 196 de 196, 15 contrapruebas. Entró por el #512.
+Queda lo de fuera del código: respaldos (TAR-46), revisión de accesos (TAR-47), P-02 y el CDC del routing con `ventas-v2`.
 
 **2026-12-28, firmas del modo agencia (rama `gobernanza/firma-c3-c4-agencia`, apilada sobre la fase 8):** el C3 del
 modo agencia (plan de la spec) y su AISIA (`.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`), firmados al fusionar
 el PR, con el CDC que extiende la firma por fusión a C3 y C4. La AISIA no autoriza conectar ningún cliente real: pone
-ocho condiciones antes del gate del primer número. Los borradores de `piloto/` siguen sin firmar.
+ocho condiciones antes del gate del primer número. Los borradores de `piloto/` siguen sin firmar. El laboratorio
+fusionó el #513 el 28/12: los tres quedaron firmados. La condición 1 va a medias: la verificación de Meta, aprobada;
+la revisión de la app, pendiente.

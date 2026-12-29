@@ -1,6 +1,6 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-13
+**Al día al:** 2026-12-28
 
 > 13/12 (tarde): **firmados el anexo B (clínica dental, DD-1 a DD-5) y el CDC del catálogo 0.3.0** (rama
 > `growth-nova/firmas-pendientes`). DD-1 solo «contacto»; DD-2 conteos chicos con condiciones; DD-3 y DD-4 como se
@@ -13,7 +13,7 @@
 > - **D-3**: 30 días desde la carga, como mucho 90 con prórrogas. Lo exigen la carga, el contrato, la prórroga, el
 >   almacén y la base (`gn_lotes_plazo_maximo`, `NOT VALID`). D-4 y D-5, como se propusieron.
 > - **DM-1**: (b), el cliente comparte su cuenta con el Business del laboratorio (`ANALYZE`, token `ads_read`), con la
->   condición de verificar el negocio, acceso avanzado a `ads_read` y el nivel Full de Meta (pide 500 llamadas en 15
+>   condición de verificar el negocio (hecho: Meta lo aprobó, visto el 28/12), acceso avanzado a `ads_read` y el nivel Full de Meta (pide 500 llamadas en 15
 >   días: cómo llegar sin cliente, preguntarlo a Meta). DM-2: 60 días. DM-5: usuario de Linux aparte, lo crea el
 >   laboratorio (sin `sudo` aquí). DM-3, DM-4 y DM-6, como se propusieron.
 > - **Abierto**: antes del primer cliente, el contrato con `/new-app` y la aceptación escrita (D-5). Para abrir la

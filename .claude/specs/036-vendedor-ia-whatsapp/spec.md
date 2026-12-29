@@ -596,7 +596,8 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
     que pasa los casos y se enciende con aprobación, borrado a los 30 días con el reloj desplazado, olvido a pedido y
     salida del cliente con su constancia.
 - (Enmienda del 2026-12-26) **Antes del primer cliente real**, fuera del código:
-  - La verificación del negocio aprobada por Meta (enviada el 2026-12-25, resultado pendiente).
+  - La verificación del negocio aprobada por Meta (enviada el 2026-12-25). (Hecho: Meta la aprobó, vista el
+    2026-12-28.)
   - La revisión de la app con los dos permisos.
   - C3 y C4 rehechos para la agencia y firmados. (Hecho el 2026-12-28, al fusionar su PR.)
   - La custodia de los tokens resuelta (P-02).

@@ -580,7 +580,7 @@ Firmada por: **lisagomez** (el laboratorio), al fusionar el PR  Rol: responsable
 
 Los criterios de finalización de la spec, con lo que pide cada uno:
 - La verificación del negocio aprobada por Meta (enviada el 2026-12-25) y la revisión de la app con los dos permisos
-  (`piloto/ALTA-EN-META.md` §1 y §2).
+  (`piloto/ALTA-EN-META.md` §1 y §2). La verificación quedó aprobada (vista el 2026-12-28); falta la revisión.
 - Este C3 firmado, y la AISIA rehecha para la agencia y firmada: hechos al fusionar su PR. La AISIA vive en
   `.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`; la de `piloto/C4-AISIA-BORRADOR.md` era del modelo de una
   pyme. (Enmendado el 2026-12-28; antes decía «Este C3 firmado, y la AISIA rehecha para la agencia y firmada: la de
