@@ -1,5 +1,22 @@
 # Cambios de la plataforma
 
+## 0.8.1 — 2026-12-27 (una sola rotación del token de Jira, aunque se pida dos veces a la vez)
+- **Dos renovaciones a la vez rotaban el mismo refresh token dos veces.** La actualización lleva cerrojo, pero la lista
+  de proyectos no, así que podía renovar el acceso a la vez que una actualización (o que otra lista). Las dos rotaban
+  el mismo token, la segunda perdía el `where sobre` de D-14 y su `null` se leía como «desconectado»: la lista
+  respondía «no conectada» con Jira conectado, o la actualización salía «descartada».
+- **`renuevaAcceso` comparte la promesa en vuelo** por base y tenant: quien llega durante una renovación espera la
+  misma y recibe el mismo acceso, y Atlassian ve una sola rotación. El `where sobre` sigue guardando lo de antes:
+  desconectar y volver a conectar a media renovación, y dos procesos a la vez.
+- **Toda salida de una actualización suelta su cerrojo, en un `finally`.** Con dos procesos renovando a la vez, la que
+  perdía salía «descartada» sin soltarlo, y el tenant quedaba «en curso» una hora (`CERROJO_MUERTO_MS`): soltarlo en
+  cada `return` había dejado uno sin soltar. Ahora lo suelta `sueltaCerrojo` al salir, sea cual sea la salida, y solo
+  si sigue siendo el de su turno. Si la base no responde, no tapa el resultado: el cerrojo caduca solo.
+- La lección, para la próxima fuente con OAuth, en `.claude/rules/aprendizajes-stack.md`.
+- Dos pruebas nuevas en `pruebas/jira-actualizacion.ts`: la lista durante una actualización parada en
+  `/oauth/token` (antes salía «no conectada»; ahora las dos terminan y hay un solo refresco), y otro proceso que rota
+  el token durante una actualización (antes el cerrojo quedaba puesto; ahora la siguiente actualiza). 231 pruebas, con lo que trajo `main` el 27/12.
+
 ## Sin versión nueva — 2026-12-27 (el conteo de la regla de tres, spec 022)
 - **Migración 011 (`011_capsulas_verificadas.sql`).** La función `t25_priv.clientes_con_capsula(clave)` cuenta los
   clientes cuya última marca `capsula_verificada` para esa clave está en ok. No cuenta un tenant de baja (desde su

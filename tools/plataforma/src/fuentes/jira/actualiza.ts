@@ -112,6 +112,8 @@ export async function actualizaJira(d: DepsActualiza, tenant: string, o: Opcione
   const inicial = cuenta.puntos
   try {
     const acceso = await renuevaAcceso(d, tenant)
+    // Se desconectó en medio, o otro proceso rotó el token a la vez: en el segundo caso la fila sigue ahí, y el cerrojo
+    // lo suelta el `finally`.
     if (acceso === null) return { estado: 'descartada' }
     const l: Lector = { f: d.fetch ?? fetch, config: configJira(d.config), acceso, cloudId: f.cloud_id, cuenta, freno: d.freno ?? { hasta: 0 }, reloj, espera: d.espera ?? dormir }
     const metricas = calculaMetricas(await leeJira(l, f.proyectos, f.zona))
@@ -121,6 +123,22 @@ export async function actualizaJira(d: DepsActualiza, tenant: string, o: Opcione
     await anotaFallo(d, tenant, turno, cuenta.puntos - inicial, ahora, e instanceof FalloJira ? e.motivo : 'interno', e instanceof FalloJira ? e.hasta : null, o)
     if (!(e instanceof FalloJira)) throw e
     return { estado: 'fallo', motivo: e.motivo, mensaje: e.message }
+  } finally {
+    await sueltaCerrojo(d, tenant, turno, o.actor)
+  }
+}
+
+/**
+ * Toda salida de una actualización suelta el cerrojo de su turno, también la que nadie ha escrito todavía: soltarlo en
+ * cada `return` dejó una sin soltar (0.8.1), y el tenant quedó «en curso» una hora. Si ya lo soltó `escribe` o
+ * `anotaFallo`, o la fila se borró o es de otra conexión, no toca nada. Si la base no responde, no tapa el resultado ni
+ * el error de arriba: el cerrojo caduca solo (`CERROJO_MUERTO_MS`).
+ */
+async function sueltaCerrojo(d: DepsActualiza, tenant: string, turno: string, actor: string): Promise<void> {
+  try {
+    await comoRol(d.base, 't25_fuentes', trabajo(tenant, actor), (s) => s.consulta('update t25.fuentes_jira set en_curso = null, en_curso_desde = null where en_curso = $1', [turno]))
+  } catch {
+    // El respaldo es la caducidad del cerrojo: ver arriba.
   }
 }
 

@@ -100,12 +100,14 @@ Resumidos el 2026-09-29 sin quitar ninguna lección (el largo:
   la prueba la fuerza leyendo `/proc/<pid>/stat` con el bucle parado (`tools/dictado/pruebas/hook-habla.ts`).
 
 ### 2026-12-13: el manejador de errores de un `spawnSync` escondió qué binario faltaba
-- Cuando el binario no existe, `spawnSync` vuelve con `status: null`, `stderr: undefined` y el ENOENT en `r.error`:
-  `r.stderr.slice(...)` en la rama de fallo revienta con un `TypeError` y se lleva el mensaje que explicaba la causa.
-  `cli-sync alta` de la plataforma murió así levantando el laboratorio de cero, sin nombrar el venv que faltaba.
-- El patrón correcto ya existía en el MISMO paquete (`capa.ts`: `r.error ? 'no arrancó …' : …` y `?? ''`). El punto
-  ciego llegó copiando el otro: el arreglo vive en un solo sitio (`tools/plataforma/src/base/proceso.ts`).
-- **Aplicar en**: todo `spawnSync`/`spawn` cuyo mensaje de error lea `stderr`, `stdout` o `status`. Probar la rama de
-  fallo con el binario inexistente, no solo con el que sale en rojo: son dos formas distintas de volver.
-- Y el gemelo documental: el README prometía que el entorno de Python «lo crea el preflight». No lo creaba nadie.
-  Una promesa de las instrucciones que nunca se ejecutó (misma clase que el CLI de Playwright del 2026-08-25).
+- Sin el binario, `spawnSync` vuelve con `status: null`, `stderr: undefined` y el ENOENT en `r.error`: `r.stderr.slice()`
+  revienta con un `TypeError` y se lleva la causa (`cli-sync alta` murió sin nombrar el venv). El patrón bueno ya estaba
+  en `capa.ts`; el punto ciego llegó copiando el otro, y ahora vive en un sitio: `tools/plataforma/src/base/proceso.ts`.
+- **Aplicar en**: todo `spawn`/`spawnSync` cuyo error lea `stderr`, `stdout` o `status`; probar la rama de fallo con el
+  binario inexistente, no solo con el que sale en rojo.
+- El gemelo documental: el README decía que el venv «lo crea el preflight», y no lo creaba nadie (misma clase que el
+  CLI de Playwright del 2026-08-25).
+
+### 2026-12-27: un `null` con dos causas se lee como la peor (token de Jira, plataforma 0.8.1)
+- Dos renovaciones a la vez: la que perdía el `where sobre` decía «desconectado». Una renovación por proceso, y el
+  cerrojo se suelta en `finally`, no en cada `return`. A todo centinela, una prueba por causa.

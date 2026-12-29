@@ -176,8 +176,32 @@ export class Revocado extends Error {
  * valer a los 10 minutos y el tenant quedaría desconectado por un fallo nuestro. Se guarda solo si la credencial sigue
  * siendo la que se leyó: si en medio se desconectó, o se desconectó y se volvió a conectar, el token rotado de la
  * conexión vieja no pisa la nueva ni resucita la fila (hallazgo del revisor fresco). Entonces devuelve `null`.
+ *
+ * Dos renovaciones a la vez del mismo tenant (la lista de proyectos durante una actualización, o dos listas) comparten
+ * la misma promesa: si no, las dos rotaban el mismo refresh token, la segunda perdía el `where sobre` y su `null` se
+ * leía como «desconectado» (y `actualizaJira` dejaba su cerrojo puesto una hora). Cubre un proceso; entre procesos
+ * sigue guardando el `where sobre`.
  */
-export async function renuevaAcceso(d: DepsConexion, tenant: string): Promise<string | null> {
+export function renuevaAcceso(d: DepsConexion, tenant: string): Promise<string | null> {
+  const enCurso = enVueloDe(d.base)
+  const ya = enCurso.get(tenant)
+  if (ya) return ya
+  const p = rotaYGuarda(d, tenant).finally(() => {
+    if (enCurso.get(tenant) === p) enCurso.delete(tenant)
+  })
+  enCurso.set(tenant, p)
+  return p
+}
+
+/** Las renovaciones en vuelo, por base (una por proceso en la plataforma, una por prueba en el laboratorio) y tenant. */
+const enVuelo = new WeakMap<Base, Map<string, Promise<string | null>>>()
+function enVueloDe(base: Base): Map<string, Promise<string | null>> {
+  let m = enVuelo.get(base)
+  if (!m) enVuelo.set(base, (m = new Map()))
+  return m
+}
+
+async function rotaYGuarda(d: DepsConexion, tenant: string): Promise<string | null> {
   const [fila] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta<{ sobre: string }>('select sobre from t25_priv.jira_secretos'))
   if (!fila) return null
   let refresco: string

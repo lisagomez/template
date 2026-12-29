@@ -14,11 +14,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, beforeEach, test } from 'node:test'
 import { migra } from '../dist/base/pglite.js'
-import { comoRol, type Base } from '../dist/base/tipos.js'
+import { comoRol, type Base, type Sesion } from '../dist/base/tipos.js'
 import { almacenEnCarpeta, type AlmacenJira } from '../dist/fuentes/jira/almacen.js'
 import { actualizaDiarias, actualizaJira, estadoJira, type DepsActualiza } from '../dist/fuentes/jira/actualiza.js'
 import type { Fetch } from '../dist/fuentes/jira/cliente.js'
-import { completaConsentimiento, horaDe, iniciaConsentimiento, leeRefresco, type Quien } from '../dist/fuentes/jira/conexion.js'
+import { completaConsentimiento, horaDe, iniciaConsentimiento, leeRefresco, renuevaAcceso, type Quien } from '../dist/fuentes/jira/conexion.js'
 import { desconecta } from '../dist/fuentes/jira/desconecta.js'
 import { calculaMetricas, type MetricasJira } from '../dist/fuentes/jira/metricas.js'
 import { eligeProyectos, proyectosDisponibles } from '../dist/fuentes/jira/proyectos.js'
@@ -515,6 +515,45 @@ test('revisor: desconectar y volver a conectar mientras una actualización renue
   assert.equal((await vieja).estado, 'descartada')
   assert.equal(await leeRefresco({ base, llave }, 't-golfo'), nueva, 'la credencial de la conexión nueva sigue siendo la suya')
   assert.equal(await almacen.lee('t-golfo'), null, 'la actualización vieja no escribió agregados')
+})
+
+test('revisor · D-14: dos renovaciones a la vez del mismo tenant rotan el token una sola vez, y ninguna se lee como desconexión', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  let refrescos = 0
+  const cuenta = (f: Fetch): Fetch => async (u, init) => {
+    if (u.pathname.endsWith('/oauth/token')) refrescos += 1
+    return f(u, init)
+  }
+  const p = conPausa((u) => u.pathname.endsWith('/oauth/token'))
+  const act = actualizaJira(deps({ fetch: cuenta(p.f) }), 't-golfo', aMano(GOLFO))
+  await p.llego(act)
+  const lista = proyectosDisponibles(deps({ fetch: cuenta(espia) }), GOLFO)
+  p.suelta()
+  assert.ok((await lista).ok, 'la lista no se queda en «no conectada»')
+  assert.equal((await act).estado, 'actualizada', 'la actualización no se descarta ni deja su cerrojo puesto')
+  assert.equal(refrescos, 1, 'una sola rotación en Atlassian')
+})
+
+test('revisor · D-14: si otro proceso rota el token durante una actualización, esta se descarta y suelta su cerrojo', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  const p = conPausa((u) => u.pathname.endsWith('/oauth/token'))
+  const act = actualizaJira(deps({ fetch: p.f }), 't-golfo', aMano(GOLFO))
+  await p.llego(act)
+  /** Otro proceso: la misma base de datos, sin compartir las renovaciones en vuelo de este. */
+  const otroProceso: Base = {
+    motor: base.motor,
+    consulta: <T,>(sql: string, ps?: readonly unknown[]) => base.consulta<T>(sql, ps),
+    transaccion: <T,>(fn: (s: Sesion) => Promise<T>) => base.transaccion(fn),
+    ejecuta: (sql) => base.ejecuta(sql),
+    cierra: async () => {},
+  }
+  assert.ok(await renuevaAcceso({ ...deps(), base: otroProceso }, 't-golfo'), 'el otro proceso rota y guarda su token')
+  p.suelta()
+  assert.equal((await act).estado, 'descartada')
+  assert.equal((await filas("select en_curso from t25.fuentes_jira where tenant_id = 't-golfo'"))[0]?.['en_curso'], null, 'el cerrojo quedó suelto')
+  assert.equal((await actualizaJira(deps(), 't-golfo', { manual: false, actor: 'plataforma:jira-diaria' })).estado, 'actualizada', 'la siguiente no espera una hora')
 })
 
 test('revisor · D-13: los puntos del día se suman, no se pisan, aunque una consulta termine durante una actualización', async () => {
