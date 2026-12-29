@@ -1,12 +1,15 @@
 # Firmar un CDC: lo que hace el agente y lo que no
 
-**Al día al:** 2026-12-27
+**Al día al:** 2026-12-28
 
 **Desde el 2026-12-27 firmar es fusionar** (GOBERNANZA §2, CDC de ese día):
 - **La entrada.** Escribo la entrada en su registro, en la rama, con «Aprobado por» (o «Firmado por»): `**lisagomez** (el
   laboratorio), al fusionar el PR` y `aprobación humana ☑ (al fusionar)`.
 - **El cuerpo del PR.** Empieza con la línea de la capa B: «fusionar sin pedir la capa B = capa A basta». Siguen las
   entradas completas y el diff.
+- **C3 y AISIA (desde el 2026-12-28, CDC de ese día).** Igual: la línea de firma dice `Firmada por: **lisagomez** (el
+  laboratorio), al fusionar el PR`, con rol, y la fecha es la de la fusión. El documento va entero en el PR, y su
+  decisión dice qué autoriza y qué no. El primero fue el del modo agencia de la spec 036.
 - **Quién fusiona.** Nunca yo: el hook `frena-fusion` me lo niega, y no se busca otra vía. Ya no hay propuesta fuera
   del registro, ni `cat >>`, ni casillas que marque el laboratorio.
 - **Antes del 27/12.** La firma la escribía el laboratorio a mano sobre una propuesta fuera del registro (desde el

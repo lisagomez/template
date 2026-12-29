@@ -74,6 +74,9 @@ siguen diciendo 1.1.0.
 - (2026-12-26) **El C3 del modo agencia** está en «Modo agencia», al final de este plan. Extiende el borrador de
   `piloto/` y no lo sustituye. Al planear se encontró otra forma de saltar la guarda: un host con punto final
   (`graph.facebook.com.`) no termina en `facebook.com` para la expresión regular.
+- (2026-12-28) **El C3 del modo agencia y su AISIA** (`.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`) quedan
+  firmados al fusionar su PR. Los borradores de `piloto/` siguen sin firmar para el vendedor de una pyme sola. La guarda
+  no cambia: la declaración del entorno la pone una persona en el gate del primer número.
 
 ## CDC pendiente
 
@@ -482,12 +485,20 @@ y el BSP.
   ponen en rojo, cada una, la prueba que vigila. La que dejaba en `pendientes` un catálogo del cliente ya descartado no
   tumbaba ninguna: ahora la atrapa RF-152.
 
-### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
+### Modelo de amenazas del modo agencia (C3) — firmado al fusionar su PR
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
 > para cada bot. Aquí va lo que cambia cuando una agencia opera los bots de muchos clientes reales. Sin este C3 firmado,
-> la AISIA del modo agencia firmada y el gate humano, no se conecta el número de ningún cliente. La firma es humana y
-> ningún agente la fabrica.
+> la AISIA del modo agencia firmada y el gate humano, no se conecta el número de ningún cliente. La firma es del
+> laboratorio, al fusionar el PR que la trae (GOBERNANZA §2, desde el CDC del 2026-12-28). Ningún agente la escribe
+> por su cuenta. (Enmendado el 2026-12-28; antes decía «La firma es humana y ningún agente la fabrica».)
+>
+> **Lo que firma esta firma.** Este C3 y, por referencia, las filas del C3 del laboratorio que valen para cada bot en el
+> modo agencia: inyección y tema ajeno (O1), precio inventado, pago falso, carrito manipulado, `ctwa_clid`, `flow_token`
+> y webhook falso (O2), duplicados y denial-of-wallet (O4), cruce entre inquilinos (O6), secretos y tokens juntos
+> (activos 1 y 7) y alta fraudulenta (O7), con su brecha tal como está escrita. No firma las de N-01 (pool de números,
+> cuarentena y O9) ni la línea de crédito (O8): no son del modo agencia, y siguen en borrador para el vendedor de una
+> pyme sola.
 
 **Activos que toca** (por daño si se comprometen):
 1. **El acceso de la agencia a Meta**: su portafolio, la app de Tech Provider (un solo secreto firma los webhooks de
@@ -555,22 +566,25 @@ crédito.
 | Pausa falsa (O2) | Webhooks con `X-Hub-Signature-256`; la pausa avisa al cliente y es reversible | Con el secreto de la app robado se puede para todos: es el activo 1 |
 | La cuenta de la agencia en Meta (activo 1) | Doble factor primero en la cuenta y luego en el portafolio (`piloto/ALTA-EN-META.md` §1 bis); webhooks verificados; dominio verificado por etiqueta | Rotación del secreto de la app: sin procedimiento escrito, igual que en el C3 del laboratorio |
 | Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita (fase 1, hecho); frontera del número por cliente; reporte mensual con lo no verificado marcado (fase 7, hecho) | Los límites de la frontera siguen siendo ficticios (TAR-32) |
+| El panel de la agencia (fase 8, O10 con la cuenta robada) | La persona entra a sus clientes asignados y a nada más; cada apertura en la cadena del cliente. En el laboratorio, un token por persona; en producción, la sesión de t25 y su asignación (`t25.workspace_personas`), que el esquema propuesto no copia | La página del laboratorio no está detrás del login de la app: el token decide la persona. El esquema no esconde el teléfono a la persona de la agencia, lo esconde el código. SUPUESTO: la persona de t25 es la misma que la sesión |
 | La guarda del canal real | Solo el simulador local arranca sin la declaración: cubre el host con punto final y el BSP de otro dominio, con prueba (fase 1, hecho) | Sigue siendo una declaración en el entorno, no la verificación de una firma (TAR-26) |
 
 **Prioridad antes del primer cliente real**: (1) la fase 1 entera, porque son fugas que ya existen; (2) P-02, la
 bóveda, con la llave de los seudónimos dentro; (3) la corrida con el modelo real (TAR-28); (4) la retención de los
 respaldos; (5) quién revisa el registro de accesos (TAR-47). Quién aprueba un cambio quedó decidido el 2026-12-26
-(RF-144 a RF-156).
+(RF-144 a RF-156). La AISIA del modo agencia (§5) pone las mismas condiciones y las numera.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: **lisagomez** (el laboratorio), al fusionar el PR  Rol: responsable del proyecto  Fecha: la de la fusión
 
 ### Antes del primer cliente real (fuera del código)
 
 Los criterios de finalización de la spec, con lo que pide cada uno:
 - La verificación del negocio aprobada por Meta (enviada el 2026-12-25) y la revisión de la app con los dos permisos
   (`piloto/ALTA-EN-META.md` §1 y §2).
-- Este C3 firmado, y la AISIA rehecha para la agencia y firmada: la de `piloto/C4-AISIA-BORRADOR.md` es del modelo de
-  una pyme.
+- Este C3 firmado, y la AISIA rehecha para la agencia y firmada: hechos al fusionar su PR. La AISIA vive en
+  `.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`; la de `piloto/C4-AISIA-BORRADOR.md` era del modelo de una
+  pyme. (Enmendado el 2026-12-28; antes decía «Este C3 firmado, y la AISIA rehecha para la agencia y firmada: la de
+  `piloto/C4-AISIA-BORRADOR.md` es del modelo de una pyme».)
 - P-02, la custodia de los tokens, resuelta.
 - La clase `agente-ventas-whatsapp` en el routing con su CDC, y la corrida real del arnés de 200 (TAR-28).
 - El contrato de encargado y el texto para el aviso de privacidad del cliente. Los redacta alguien con conocimiento

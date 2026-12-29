@@ -1,6 +1,6 @@
 # WhatsApp: vendedor IA y modo agencia
 
-**Al día al:** 2026-12-26
+**Al día al:** 2026-12-28
 
 > **25/12, el modo agencia:** el laboratorio quiere operar WhatsApp Business por API **como agencia** que maneja los
 > WhatsApp de sus clientes. El diagnóstico de ese día:
@@ -161,5 +161,9 @@ cliente entero (`borraInquilino`) y deja una constancia firmada sin datos. Paque
 RF-97 a RF-157 por títulos (`agencia-cobertura.ts`) y nueve tablas del modo agencia en la propuesta de esquema (la
 asignación sale de `t25.workspace_personas`), en PGlite. La página `/agencia-ventas-whatsapp` (solo laboratorio,
 `VENTAS_WA_AGENCIA_TOKENS`) con capturas a 1440 y 390 px. Paquete: 196 de 196, 15 contrapruebas. Queda lo de fuera
-del código: C3 y AISIA firmados (TAR-44/45), respaldos (TAR-46), revisión de accesos (TAR-47), P-02 y el CDC del
-routing con `ventas-v2`.
+del código: respaldos (TAR-46), revisión de accesos (TAR-47), P-02 y el CDC del routing con `ventas-v2`.
+
+**2026-12-28, firmas del modo agencia (rama `gobernanza/firma-c3-c4-agencia`, apilada sobre la fase 8):** el C3 del
+modo agencia (plan de la spec) y su AISIA (`.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`), firmados al fusionar
+el PR, con el CDC que extiende la firma por fusión a C3 y C4. La AISIA no autoriza conectar ningún cliente real: pone
+ocho condiciones antes del gate del primer número. Los borradores de `piloto/` siguen sin firmar.
