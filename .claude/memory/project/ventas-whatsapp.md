@@ -177,3 +177,7 @@ tokens, registro de aperturas, `recierra`, seudónimo con llave propia), `custod
 cliente), `meta/bsp-http.ts` y la app por el custodio, con `guardaCustodio`. Paquete: 215 de 215, 28 contrapruebas.
 Falta desplegarlo: antes, la revisión de la AISIA del borde firmada; el Worker no se corrió en Miniflare ni en la
 cuenta. La rama sale de `ventas-whatsapp/meta-verificado` (la nota de que Meta aprobó la verificación, sin PR aún).
+La revisión de la AISIA del borde es su Anexo A (rama `gobernanza/aisia-borde-custodio`, apilada sobre la del custodio):
+firmado al fusionar, autoriza desplegarlo y probarlo con el número de prueba; un token real pide 5 condiciones más
+(cuenta con dos pasos, límite de peticiones, llaves respaldadas fuera de Cloudflare, Cloudflare como subencargado en el
+contrato y el aviso, y una corrida de punta a punta).

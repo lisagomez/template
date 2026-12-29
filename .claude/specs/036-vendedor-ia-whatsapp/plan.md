@@ -609,7 +609,8 @@ usuario de sistema de 60 días. Lo construido, contra el simulador:
   entorno (`guardaCustodio`).
 - 19 pruebas nuevas (215 en el paquete) y 28 contrapruebas, cada una en rojo en la prueba que vigila.
 
-Falta: desplegarlo, que pide firmar la revisión de la AISIA del borde (hoy cubre solo datos de prueba); correrlo en
+La revisión de la AISIA del borde es su Anexo A, firmado al fusionar su PR: autoriza desplegarlo y probarlo con el número
+de prueba de la app de Meta, y para el token de un cliente real pone cinco condiciones más. Falta: desplegarlo; correrlo en
 Miniflare o en la cuenta, porque el Worker se probó con Durable Objects de prueba; decidir cada cuánto se rota
 (propuesta: una vez al año y ante cualquier sospecha); y un límite de peticiones en el custodio, que hoy no tiene.
 
