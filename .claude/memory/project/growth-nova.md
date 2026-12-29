@@ -1,6 +1,11 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-28
+**Al día al:** 2026-12-29
+
+> 29/12: **las dos advertencias de anuncios del Centro de seguridad** (Business Suite → Configuración, donde se vio la
+> verificación), resueltas por el laboratorio: `turno25.com` quedó como dominio de confianza, y la aprobación de
+> anuncios por otra persona queda **apagada** mientras el laboratorio sea la única persona con acceso a la cuenta
+> publicitaria. Esa advertencia seguirá a la vista y es esperado. Se enciende al dar acceso a una segunda persona.
 
 > 13/12 (tarde): **firmados el anexo B (clínica dental, DD-1 a DD-5) y el CDC del catálogo 0.3.0** (rama
 > `growth-nova/firmas-pendientes`). DD-1 solo «contacto»; DD-2 conteos chicos con condiciones; DD-3 y DD-4 como se

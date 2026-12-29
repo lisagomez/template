@@ -1,6 +1,6 @@
 # WhatsApp: vendedor IA y modo agencia
 
-**Al día al:** 2026-12-28
+**Al día al:** 2026-12-29
 
 > **25/12, el modo agencia:** el laboratorio quiere operar WhatsApp Business por API **como agencia** que maneja los
 > WhatsApp de sus clientes. El diagnóstico de ese día:
@@ -175,9 +175,8 @@ la revisión de la app, pendiente.
 sistema de 60 días. Construido contra el simulador: `src/custodio/` (cifrado por compartimento, referencias en vez de
 tokens, registro de aperturas, `recierra`, seudónimo con llave propia), `custodio/worker.mjs` (un Durable Object por
 cliente), `meta/bsp-http.ts` y la app por el custodio, con `guardaCustodio`. Paquete: 215 de 215, 28 contrapruebas.
-Falta desplegarlo: antes, la revisión de la AISIA del borde firmada; el Worker no se corrió en Miniflare ni en la
-cuenta. La rama sale de `ventas-whatsapp/meta-verificado` (la nota de que Meta aprobó la verificación, sin PR aún).
-La revisión de la AISIA del borde es su Anexo A (rama `gobernanza/aisia-borde-custodio`, apilada sobre la del custodio):
-firmado al fusionar, autoriza desplegarlo y probarlo con el número de prueba; un token real pide 5 condiciones más
+Falta desplegarlo; el Worker no se corrió en Miniflare ni en la cuenta. Entró por el #515, sobre el #514 (la nota de
+que Meta aprobó la verificación). La revisión de la AISIA del borde es su Anexo A y entró por el #516: **el laboratorio
+fusionó los tres el 29/12 y el anexo quedó firmado**. Autoriza desplegarlo y probarlo con el número de prueba; un token real pide 5 condiciones más
 (cuenta con dos pasos, límite de peticiones, llaves respaldadas fuera de Cloudflare, Cloudflare como subencargado en el
 contrato y el aviso, y una corrida de punta a punta).
