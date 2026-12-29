@@ -1,0 +1,33 @@
+# EJEMPLO del custodio de los tokens en una cuenta de Cloudflare (P-02, TAR-29; decidido por el laboratorio el
+# 2026-12-28). NO se despliega sin la revisión de la AISIA del borde firmada: hoy esa AISIA cubre solo datos de prueba.
+#
+# Los secretos NUNCA van aquí: `npx wrangler secret put <NOMBRE> -c custodio/wrangler.toml` para CUSTODIO_LLAVES,
+# CUSTODIO_LLAVE_SEUDONIMOS, CUSTODIO_CREDENCIAL_APP, CUSTODIO_CREDENCIAL_ADMIN, META_APP_ID, META_APP_SECRET y, solo si se usa,
+# META_TOKEN_SISTEMA con META_TOKEN_SISTEMA_VENCE (60 días como mucho). Lo que leen y en qué forma: `worker.mjs`.
+#
+# Uso, desde `tools/ventas-whatsapp` con el paquete construido (`npm run build`) y el token de la cuenta por entorno:
+#   npx wrangler deploy -c custodio/wrangler.toml
+
+name = "custodio-ventas-whatsapp"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+# Nada del tráfico (que lleva el texto de los mensajes hacia Meta) se guarda en la telemetría del proveedor.
+logpush = false
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "CUSTODIA"
+class_name = "Custodia"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Custodia"]
+
+[vars]
+GRAPH_URL = "https://graph.facebook.com"
+# Cloudflare ofrece jurisdicciones en Estados Unidos, la Unión Europea o FedRAMP; ninguna en México.
+CUSTODIA_JURISDICCION = "us"

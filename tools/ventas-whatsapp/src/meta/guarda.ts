@@ -16,6 +16,19 @@ export function esSimuladorLocal(url: string): boolean {
   return host === 'localhost' || host === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(host);
 }
 
+/**
+ * P-02 (decidido por el laboratorio el 2026-12-28): contra un transporte real, los tokens viven en el custodio. La app no
+ * arranca con tokens en el entorno, ni sin la dirección https y la credencial del custodio. Contra el simulador local, el
+ * custodio corre dentro del proceso (`custodioDelLaboratorio`).
+ */
+export function guardaCustodio(url: string, custodio: { url?: string | undefined; credencial?: string | undefined }, tokensEnEntorno: number): string | null {
+  if (esSimuladorLocal(url)) return null;
+  if (tokensEnEntorno > 0) return 'con un transporte real los tokens viven en el custodio, no en el entorno (P-02): VENTAS_WA_TOKENS va vacío';
+  if (!custodio.url || !custodio.credencial) return 'un transporte real exige el custodio de los tokens (P-02): faltan su dirección o su credencial';
+  if (!custodio.url.startsWith('https://') && !esSimuladorLocal(custodio.url)) return 'al custodio se le habla por https (P-02)';
+  return null;
+}
+
 /** El motivo para no arrancar, o `null` si el canal puede arrancar contra `url`. */
 export function guardaCanalReal(url: string, c3c4Firmados: boolean): string | null {
   if (esSimuladorLocal(url) || c3c4Firmados) return null;

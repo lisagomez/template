@@ -60,7 +60,7 @@ export interface OpcionesVendedor {
   /** Palancas de costo del orquestador (todas encendidas por omisión). */
   optimizacion?: Partial<Optimizacion>;
   /** Cadena de hashes por inquilino. Sin llave, no hay cadena (y el panel lo dice). */
-  trazabilidad?: { llaveHuella: string };
+  trazabilidad?: { llaveHuella: string; seudonimo?: (inquilino: string, waId: string) => Promise<string> };
   /** Modo agencia: los avisos fuera del chat al cliente y a la agencia (RF-105, RF-107, RF-109 y RF-111). */
   avisos?: Avisos;
 }
@@ -106,7 +106,7 @@ export function creaVendedor(o: OpcionesVendedor) {
   const huerfanos = new Map<string, EstadoEntrante[]>();
 
   const traza: Trazabilidad | null = o.trazabilidad ? creaTrazabilidad({
-    llaveHuella: o.trazabilidad.llaveHuella, reloj,
+    llaveHuella: o.trazabilidad.llaveHuella, reloj, ...(o.trazabilidad.seudonimo ? { seudonimo: o.trazabilidad.seudonimo } : {}),
     eslabones: (i) => almacen.de(i).lista('cadena'),
     guarda: (e: Eslabon) => almacen.de(e.inquilino).guarda('cadena', String(e.seq).padStart(10, '0'), e),
   }) : null;

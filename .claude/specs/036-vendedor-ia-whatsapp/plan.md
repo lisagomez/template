@@ -585,13 +585,33 @@ Los criterios de finalización de la spec, con lo que pide cada uno:
   `.claude/gobernanza/AISIA-ventas-whatsapp-agencia.md`; la de `piloto/C4-AISIA-BORRADOR.md` era del modelo de una
   pyme. (Enmendado el 2026-12-28; antes decía «Este C3 firmado, y la AISIA rehecha para la agencia y firmada: la de
   `piloto/C4-AISIA-BORRADOR.md` es del modelo de una pyme».)
-- P-02, la custodia de los tokens, resuelta.
+- P-02, la custodia de los tokens, resuelta. Decidida y construida el 2026-12-28 (sección siguiente); falta
+  desplegarla.
 - La clase `agente-ventas-whatsapp` en el routing con su CDC, y la corrida real del arnés de 200 (TAR-28).
 - El contrato de encargado y el texto para el aviso de privacidad del cliente. Los redacta alguien con conocimiento
   legal; el código solo registra que existen (RF-101 y RF-102).
 - El almacén de producción y su respaldo. El JSON sirve al laboratorio; aplicar el esquema propuesto es una migración y
   pasa por gate humano.
 - El gate humano del primer número.
+
+### El custodio de los tokens (P-02, TAR-29; decidido por el laboratorio el 2026-12-28)
+
+De la propuesta de ese día, el laboratorio eligió Cloudflare, que el custodio envíe él los mensajes y un token de
+usuario de sistema de 60 días. Lo construido, contra el simulador:
+- `src/custodio/`: el núcleo y el protocolo con la app. Cada token va cifrado con AES-GCM en su compartimento, con el
+  nombre como dato asociado; la app recibe referencias, nunca tokens; cada apertura queda registrada sin el token ni
+  el mensaje; la llave maestra rota con `recierra`; y el seudónimo sale de una llave propia del custodio (condición
+  2 de la AISIA del modo agencia).
+- `custodio/worker.mjs`: el Worker, con un Durable Object por compartimento, uno para el índice y otro para el
+  registro. `custodio/wrangler.toml` es de ejemplo.
+- `meta/bsp-http.ts`: las llamadas del alta contra la Graph API. Solo las hace el custodio.
+- La app envía, da de alta y pide seudónimos por el custodio. Contra Meta no arranca sin él, ni con tokens en el
+  entorno (`guardaCustodio`).
+- 19 pruebas nuevas (215 en el paquete) y 28 contrapruebas, cada una en rojo en la prueba que vigila.
+
+Falta: desplegarlo, que pide firmar la revisión de la AISIA del borde (hoy cubre solo datos de prueba); correrlo en
+Miniflare o en la cuenta, porque el Worker se probó con Durable Objects de prueba; decidir cada cuánto se rota
+(propuesta: una vez al año y ante cualquier sospecha); y un límite de peticiones en el custodio, que hoy no tiene.
 
 ### Lo que este plan no decide
 

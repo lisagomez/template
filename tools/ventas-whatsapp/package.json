@@ -12,7 +12,7 @@
     "./almacen-archivo": { "types": "./dist/almacen/archivo.d.ts", "import": "./dist/almacen/archivo.js" },
     "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" }
   },
-  "files": ["dist", "flows", "migraciones", "README.md"],
+  "files": ["dist", "flows", "migraciones", "custodio", "README.md"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "peerDependencies": {

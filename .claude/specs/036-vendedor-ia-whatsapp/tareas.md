@@ -106,6 +106,9 @@
       `modelo-real-200` deja de decir «no medido».
 - [ ] **TAR-29 · Custodia de los tokens** (P-02).
       Hecho cuando: los tokens viven en un vault fuera del entorno y de la memoria del proceso, con rotación escrita.
+      Avance (2026-12-28): decidida por el laboratorio (Cloudflare, el custodio envía, token de sistema de 60 días) y
+      construida contra el simulador, con la rotación escrita en el README de la herramienta. Falta desplegarla, con
+      la revisión de la AISIA del borde firmada.
 - [ ] **TAR-30 · Procesador de pagos** (P-03).
       Hecho cuando: el pago se verifica contra la API del procesador elegido antes de marcar «pagado».
 - [ ] **TAR-31 · Retención y borrado** (P-07).

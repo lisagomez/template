@@ -600,7 +600,8 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
     2026-12-28.)
   - La revisión de la app con los dos permisos.
   - C3 y C4 rehechos para la agencia y firmados. (Hecho el 2026-12-28, al fusionar su PR.)
-  - La custodia de los tokens resuelta (P-02).
+  - La custodia de los tokens resuelta (P-02). (Decidida el 2026-12-28 y construida contra el simulador; falta
+    desplegarla.)
   - El modelo real medido, con su CDC del routing.
   - Un contrato de encargado y un texto para el aviso de privacidad del cliente.
   - El gate humano del primer número.
@@ -614,8 +615,10 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   antes con lo que añadió la puerta de OpenWA (OW-10: los mensajes salen al integrador)?».)
 - [NECESITA ACLARACIÓN: la guarda de RF-5 lee una variable que se declara a mano, no la firma, y solo se dispara si el
   host termina en facebook.com: un BSP ajeno con otro dominio pasaría sin ella. ¿Se endurece antes del piloto?]
-- [NECESITA ACLARACIÓN: el goal pide los tokens «detrás de un almacén inyectado y cifrado»; lo construido es inyectado
-  pero sin cifrar (bóveda en memoria; la app los lee del entorno). ¿El cifrado entra con P-02 o es requisito de aquí?]
+- Resuelta el 2026-12-28: el cifrado entra con P-02. El custodio cifra cada token en su compartimento, y contra Meta la
+  app no arranca con tokens en el entorno. (Antes decía: «[NECESITA ACLARACIÓN: el goal pide los tokens "detrás de un
+  almacén inyectado y cifrado"; lo construido es inyectado pero sin cifrar (bóveda en memoria; la app los lee del
+  entorno). ¿El cifrado entra con P-02 o es requisito de aquí?]».)
 - [NECESITA ACLARACIÓN: el goal pide el presupuesto «con la contabilidad de la casa»; el núcleo lleva su propia cuenta
   con la misma regla (costo nulo, nunca cero) y no usa el módulo de la casa. ¿Basta para el piloto?]
 - Resuelta el 2026-12-27 (fase 0 del plan aprobado): el cupo de 1,000 respuestas de servicio gratis está en la página

@@ -134,6 +134,11 @@ export interface DepsTrazabilidad {
   /** Llave de las huellas (HMAC). Nunca se imprime. */
   llaveHuella: string;
   reloj: () => number;
+  /**
+   * El seudónimo de quien escribe, calculado por el custodio con SU llave (P-02, condición 2 de la AISIA del modo
+   * agencia): la app no la tiene y no puede recalcularlo. Sin él (pruebas y laboratorio viejo), sale de `llaveHuella`.
+   */
+  seudonimo?: (inquilino: string, waId: string) => Promise<string>;
 }
 
 /** El registrador: serializa por inquilino (la secuencia no se pisa aunque lleguen dos a la vez). */
@@ -143,10 +148,14 @@ export function creaTrazabilidad(d: DepsTrazabilidad) {
   const cabezas = new Map<string, { seq: number; hash: string }>();
   const huella = (contenido: unknown) => createHmac('sha256', d.llaveHuella).update(canonico(contenido)).digest('hex');
   /** Uno por inquilino (RF-137): la misma persona no se enlaza de un cliente a otro por su seudónimo. */
-  const seudonimo = (inquilino: string, waId: string) => `cliente:${createHmac('sha256', d.llaveHuella).update(`contacto|${inquilino}|${waId}`).digest('hex').slice(0, 8)}`;
-  function registra(inquilino: string, tipo: TipoEslabon, ref: string, contenido: unknown, datos: Eslabon['datos'], actor: string): Promise<Eslabon> {
+  const seudonimo = (inquilino: string, waId: string): string | Promise<string> => d.seudonimo
+    ? d.seudonimo(inquilino, waId).catch(() => 'cliente:sin-seudonimo')
+    : `cliente:${createHmac('sha256', d.llaveHuella).update(`contacto|${inquilino}|${waId}`).digest('hex').slice(0, 8)}`;
+  /** `actor` puede llegar como promesa (el seudónimo del custodio): el lugar en la cola se toma al llamar, no al resolver. */
+  function registra(inquilino: string, tipo: TipoEslabon, ref: string, contenido: unknown, datos: Eslabon['datos'], actorDado: string | Promise<string>): Promise<Eslabon> {
     const previa = colas.get(inquilino) ?? Promise.resolve();
     const siguiente = previa.catch(() => undefined).then(async () => {
+      const actor = await actorDado;
       let cabeza = cabezas.get(inquilino);
       if (!cabeza) {
         const ultimo = (await d.eslabones(inquilino)).reduce<Eslabon | null>((m, e) => (!m || e.seq > m.seq ? e : m), null);

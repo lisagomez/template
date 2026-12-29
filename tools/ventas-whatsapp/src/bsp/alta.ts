@@ -33,6 +33,10 @@ export const MONEDAS_CREDITO = ['AUD', 'EUR', 'GBP', 'IDR', 'INR', 'USD'] as con
  */
 export const LIMITE_ALTAS_META = { cantidad: 10, ventanaMs: 7 * DIA } as const;
 
+/**
+ * Las llamadas del alta. Donde dice `token`, con el custodio (P-02, `custodio/`) va su REFERENCIA (`custodio:…`):
+ * el canje devuelve una referencia y el custodio la cambia por el token solo dentro de él, al llamar a Meta.
+ */
 export interface GraphBsp {
   canjeaCodigo(code: string): Promise<{ ok: true; token: string } | { ok: false; error: string }>;
   suscribe(wabaId: string, token: string): Promise<{ ok: boolean; error?: string }>;
@@ -46,11 +50,16 @@ export interface GraphBsp {
 /** Solo los dígitos: Meta muestra el número con espacios y guiones, el pool lo guarda en E.164. */
 const digitos = (t: string) => t.replace(/\D/g, '');
 
-/** Dónde viven los tokens de negocio (P-02: vault). La implementación en memoria es del laboratorio. */
+/**
+ * Dónde viven los tokens de negocio (P-02). La implementación en memoria es de las pruebas; la de la app es el
+ * custodio (`custodio/`), que guarda el token y devuelve referencias: `lee` nunca entrega el token a la app.
+ */
 export interface BovedaTokens {
   guarda(wabaId: string, token: string): Promise<void>;
   lee(wabaId: string): Promise<string | undefined>;
   revoca(wabaId: string): Promise<void>;
+  /** Qué números y datasets usan el token de esa WABA: el custodio los necesita para enviar en su nombre. */
+  asocia?(wabaId: string, recursos: string[]): Promise<void>;
 }
 
 export function bovedaEnMemoria(): BovedaTokens & { cuantos(): number } {
@@ -256,6 +265,7 @@ export function creaBsp(o: OpcionesBsp) {
     const { cuentaWhatsappId, coexistencia, datasetIds, catalogIds } = s.evento;
     const canal: Inquilino['canal'] = { wabaId: a.wabaId, phoneNumberId, telefonoVisible: telefono, datasetId: datasetIds[0] ?? '', catalogoId: catalogIds[0] ?? '', flows: {}, coexistencia, ...(cuentaWhatsappId ? { cuentaWhatsappId } : {}) };
     const base = { ...s.perfil(canal), id: s.inquilinoId };
+    await o.boveda.asocia?.(a.wabaId, [phoneNumberId, ...datasetIds]);
     const tp = a.modalidad === 'tech_provider';
     // Modo agencia: sin tarjeta, Meta le entrega el cupo de servicio (RF-105), así que no se pausa por eso. El bot
     // queda apagado hasta que la agencia lo encienda con todos sus requisitos (`agencia/encendido.ts`).

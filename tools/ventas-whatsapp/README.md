@@ -74,7 +74,7 @@ simulador fiel de Meta, sin un número real.
     facebook.com (más estricto que la muestra de Meta).
   - Lee el mensaje de la ventana en la forma de Embedded Signup v5: la Messaging account (el antiguo id de
     la WABA), la cuenta de WhatsApp aparte y si el número sigue en la app de WhatsApp Business.
-  - Canjea el código (vive 5 min) y guarda el token de negocio en una bóveda, nunca en el inquilino, y
+  - Canjea el código (vive 5 min) y guarda el token de negocio en el custodio, nunca en el inquilino, y
     solo después de que Meta acepte que la WABA es suya.
   - Suscribe la WABA, comparte la línea de crédito (Solution Partner) y registra el número. La ventana de
     Meta ya no termina sin número: si la pyme no trae uno, el del pool se le reserva antes, con su liga,
@@ -123,6 +123,19 @@ simulador fiel de Meta, sin un número real.
   - Cuando un cliente se va, el bot calla y se le avisa; recibe un archivo con sus fichas y sus cifras,
     y al entregarlo se borra todo lo demás. Queda una constancia firmada, sin datos personales. Su
     número, su cuenta y su portafolio se quedan con él.
+- **Custodio de los tokens (P-02)**: el único que abre el token de negocio de un cliente, y el que llama a
+  Meta con él. Lo decidió el laboratorio el 2026-12-28: en Cloudflare, el custodio envía y el token del
+  usuario de sistema vence a los 60 días.
+  - La app pide envíos y altas y nunca recibe un token: del canje recibe una referencia (`custodio:p:…`) y de
+    la bóveda, otra (`custodio:waba:…`). Contra Meta, la app no arranca sin custodio ni con tokens en el
+    entorno.
+  - Cada token va cifrado (AES-GCM) en su propio compartimento, con el nombre del compartimento como dato
+    asociado: un sobre copiado a otro cliente no abre. Cada apertura queda registrada sin el token ni el
+    mensaje, y la baja borra el compartimento.
+  - Guarda también la llave de los seudónimos, aparte: la app pide el seudónimo de quien escribe y no puede
+    recalcularlo.
+  - El mismo núcleo corre en el proceso (laboratorio, contra el simulador) y en un Worker de Cloudflare con
+    un Durable Object por cliente (`custodio/worker.mjs`, ejemplo de configuración en `custodio/wrangler.toml`).
 - **Laboratorio de negocio**: roadmap de costos (ficticio, con presupuesto del piloto) y roadmap de
   conversaciones-plantilla. Los dos se generan del código y una prueba impide que el papel diverja.
 
@@ -141,6 +154,8 @@ simulador fiel de Meta, sin un número real.
   conversación detrás, no sale.
 - No es la plataforma multi-pyme de la fase 4 ni el multipaís de la fase 5. La arquitectura no las
   impide, pero no están construidas (`piloto/REPORTE.md`).
+- **No despliega el custodio.** El Worker está listo y probado con cajones de prueba, pero no corre en
+  ninguna cuenta de Cloudflare ni en Miniflare: antes se firma la revisión de la AISIA del borde.
 - **No da de alta pymes reales ni comparte crédito real**: el BSP y la línea de números corren
   contra el simulador. Falta ser Tech Provider y elegir proveedor de números (`piloto/`, P-09 y P-10).
 - No reasigna un número liberado antes de su cuarentena, aunque sobre presupuesto: los clientes del
@@ -187,15 +202,20 @@ simulador fiel de Meta, sin un número real.
     línea de crédito);
   - un proveedor de números (SIM o virtuales mexicanos) con un buzón donde llegue el código;
   - un procesador de pagos con ligas y webhook firmado;
-  - un proveedor de LLM.
+  - un proveedor de LLM;
+  - Cloudflare para el custodio: Workers y Durable Objects (de 0 a 5 USD al mes), en la jurisdicción de
+    Estados Unidos.
 
   En el laboratorio, todos son simuladores locales.
 - **Variables de entorno**: el núcleo no lee ninguna. La app lee `VENTAS_WA_APP_SECRET`,
   `VENTAS_WA_VERIFY_TOKEN`, `VENTAS_WA_FLOW_SECRET`, `VENTAS_WA_FLOWS_LLAVE`, `VENTAS_WA_GRAPH_URL`,
-  `VENTAS_WA_TOKENS`, `VENTAS_WA_PAGOS_URL`, `VENTAS_WA_PAGOS_SECRETO`, `VENTAS_WA_PANEL_TOKENS`,
+  `VENTAS_WA_TOKENS` (solo contra el simulador), `VENTAS_WA_CUSTODIO_URL`, `VENTAS_WA_CUSTODIO_CREDENCIAL`,
+  `VENTAS_WA_PAGOS_URL`, `VENTAS_WA_PAGOS_SECRETO`, `VENTAS_WA_PANEL_TOKENS`,
   `VENTAS_WA_DOMINIOS_LIGA`, `VENTAS_WA_LABORATORIO`, `VENTAS_WA_C3_C4_FIRMADOS`,
   `VENTAS_WA_A2A_LLAVE`, `VENTAS_WA_A2A_SECRETO`, `VENTAS_WA_TRAZA_LLAVE`, `VENTAS_WA_ANCLA_LLAVE` y
-  `VENTAS_WA_DATOS`.
+  `VENTAS_WA_DATOS`. El Worker del custodio lee sus secretos (`CUSTODIO_LLAVES`, `CUSTODIO_LLAVE_SEUDONIMOS`,
+  `CUSTODIO_CREDENCIAL_APP`, `CUSTODIO_CREDENCIAL_ADMIN`, `META_APP_ID`, `META_APP_SECRET` y, si se usa,
+  `META_TOKEN_SISTEMA` con `META_TOKEN_SISTEMA_VENCE`): la lista con su forma está en `custodio/worker.mjs`.
 - **Almacenamiento**: el almacén se inyecta. Hay uno en memoria (pruebas) y otro en un archivo JSON
   con una cola en carpeta (la app, en `.datos/ventas-whatsapp/`, fuera de git). El esquema para
   Postgres/Supabase con RLS es una **propuesta validada en efímero y no aplicada**
@@ -204,8 +224,11 @@ simulador fiel de Meta, sin un número real.
   - a Meta: mensajes, catálogo y eventos de conversión con `ctwa_clid`, sin datos personales en el
     evento;
   - al procesador: monto y referencia;
-  - con el BSP propio, nada nuevo sale: el token de negocio entra (a la bóveda) y el cobro de Meta
+  - con el BSP propio, nada nuevo sale: el token de negocio entra (al custodio) y el cobro de Meta
     llega en su factura;
+  - al custodio en Cloudflare: los tokens, cifrados, y de paso hacia Meta el texto de cada envío con el
+    teléfono de destino, que no se guarda. Pide revisar la AISIA del borde, que hoy cubre solo datos de
+    prueba;
   - al proveedor de LLM, el texto del cliente. Esto es una decisión abierta (P-04): seudonimizar
     antes y firmar la AISIA.
 
@@ -232,9 +255,27 @@ const bsp = creaBsp({ graph: graphBsp, boveda, almacen, reloj, modalidad: 'tech_
 await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mensaje)!, perfil, telefonoVisible });
 ```
 
+### Rotar llaves y credenciales del custodio
+
+Cada cuánto lo decide el laboratorio; la propuesta es una vez al año y ante cualquier sospecha.
+
+1. **La llave maestra.** Se agrega la versión nueva como `activa` en `CUSTODIO_LLAVES`, sin quitar la vieja, y
+   se despliega. Con la credencial de administración se llama `recierra`, que vuelve a cerrar cada sobre con la
+   nueva. Si responde `sinAbrir: []`, se quita la vieja y se despliega otra vez.
+2. **La credencial de la app.** La nueva va en `CUSTODIO_CREDENCIAL_APP_SIGUIENTE` y se despliega: mientras
+   tanto valen las dos. Se cambia `VENTAS_WA_CUSTODIO_CREDENCIAL` en la app, la nueva pasa a
+   `CUSTODIO_CREDENCIAL_APP` y se quita la siguiente.
+3. **La llave de los seudónimos.** Rotarla cambia todos los seudónimos: la cadena vieja se queda con los de
+   antes. Solo ante un incidente.
+4. **El token del usuario de sistema.** Vence a los 60 días, y `estado` avisa una semana antes. Se genera uno
+   nuevo en Business Suite y se actualizan `META_TOKEN_SISTEMA` y `META_TOKEN_SISTEMA_VENCE`.
+5. **El token de negocio de un cliente.** Meta no documenta que venza ni cómo revocar uno solo. Si se filtra,
+   se da de baja al cliente y se le da un alta nueva. Revocar todos los tokens del usuario de sistema corta a
+   todos los clientes a la vez.
+
 ## Pruebas
 
-`npm run prueba` corre 196 pruebas en unos 25 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 215 pruebas en unos 25 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -257,6 +298,11 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 - BSP (Embedded Signup, crédito, baja, factura y conciliación);
 - alta segura (liga, origen, WABA ajena, persistencia);
 - frontera del número (granja, ráfaga, bloqueo);
+- custodio de los tokens (P-02): un alta, un envío y una baja sin que la app vea un token, por el proceso, por
+  HTTP y por el Worker con Durable Objects de prueba; el sobre que no abre en otro compartimento, con otra
+  llave o alterado; el registro de aperturas sin token ni mensaje; la rotación de la llave maestra y de la
+  credencial; el seudónimo con la llave del custodio; el token de sistema de 60 días; y la guarda que no
+  deja arrancar contra Meta sin custodio o con tokens en el entorno;
 - modo agencia: lo que fugaba (modelo espía, seudónimo por cliente, plantillas, guarda del canal), el
   alta y encendido (una prueba por requisito, de RF-97 a RF-107, y RF-157: sin horario no enciende) y
   los traspasos al teléfono del cliente (RF-108 a RF-111, con el horario en su zona) y lo que se guarda
