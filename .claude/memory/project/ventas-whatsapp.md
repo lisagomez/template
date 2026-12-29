@@ -180,3 +180,12 @@ que Meta aprobó la verificación). La revisión de la AISIA del borde es su Ane
 fusionó los tres el 29/12 y el anexo quedó firmado**. Autoriza desplegarlo y probarlo con el número de prueba; un token real pide 5 condiciones más
 (cuenta con dos pasos, límite de peticiones, llaves respaldadas fuera de Cloudflare, Cloudflare como subencargado en el
 contrato y el aviso, y una corrida de punta a punta).
+
+**2026-12-29, desplegado.** En una cuenta de Cloudflare solo para él, `t25-custodio` (la cuarta; cuenta 4 de
+`docs/CLOUDFLARE-PANEL.md`), con la app de Meta «Turno25 Agencia» del portafolio Turno25 (el verificado; App ID y
+secreto cargados, Meta aceptó el par). El token de la cuenta es de 7 días (vence el 2027-01-05): revocarlo al terminar.
+Las llaves son de prueba: antes del primer token real, otras, respaldadas. Comprobado en vivo: 401 y 403, el canje
+llega a Meta, seudónimo y registro. La URL y el id de la cuenta no van al repo, que es público. Para probar con el
+número de prueba, el laboratorio eligió (opción A) una **puerta de prueba** (rama `ventas-whatsapp/custodio-puerta-de-prueba`):
+la administración siembra el token temporal de 24 h; abierta, no entra ningún cliente real, y con uno guardado no se
+usa; se abre solo con `--var CUSTODIO_PUERTA_PRUEBA:1`. Paquete: 219 de 219; 45 contrapruebas (28 + 17).

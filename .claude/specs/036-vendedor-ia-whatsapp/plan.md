@@ -603,16 +603,32 @@ usuario de sistema de 60 días. Lo construido, contra el simulador:
   el mensaje; la llave maestra rota con `recierra`; y el seudónimo sale de una llave propia del custodio (condición
   2 de la AISIA del modo agencia).
 - `custodio/worker.mjs`: el Worker, con un Durable Object por compartimento, uno para el índice y otro para el
-  registro. `custodio/wrangler.toml` es de ejemplo.
+  registro. Su configuración, `custodio/wrangler.toml`.
 - `meta/bsp-http.ts`: las llamadas del alta contra la Graph API. Solo las hace el custodio.
 - La app envía, da de alta y pide seudónimos por el custodio. Contra Meta no arranca sin él, ni con tokens en el
   entorno (`guardaCustodio`).
 - 19 pruebas nuevas (215 en el paquete) y 28 contrapruebas, cada una en rojo en la prueba que vigila.
 
 La revisión de la AISIA del borde es su Anexo A, firmado al fusionar su PR: autoriza desplegarlo y probarlo con el número
-de prueba de la app de Meta, y para el token de un cliente real pone cinco condiciones más. Falta: desplegarlo; correrlo en
-Miniflare o en la cuenta, porque el Worker se probó con Durable Objects de prueba; decidir cada cuánto se rota
-(propuesta: una vez al año y ante cualquier sospecha); y un límite de peticiones en el custodio, que hoy no tiene.
+de prueba de la app de Meta, y para el token de un cliente real pone cinco condiciones más.
+
+**Desplegado el 2026-12-29** en una cuenta de Cloudflare solo para él, `t25-custodio` (cuenta 4 de
+`docs/CLOUDFLARE-PANEL.md`), con la app de Meta «Turno25 Agencia» del portafolio verificado. En vivo se comprobó: sin
+credencial o con una inventada, 401; la de la app no administra (403); el canje de un código falso llega a Meta con los
+datos de la app y Meta lo rechaza; el seudónimo y el registro de aperturas. Los Durable Objects quedaron con
+almacenamiento SQLite y la jurisdicción `us`; los logs, la telemetría y las URL de vista previa, apagados.
+
+**La puerta de prueba (decidida por el laboratorio el 2026-12-29).** Por diseño, un token solo entra por el canje del
+alta, y ese camino no sirve con el número de prueba: el alta pide un número real y ser Tech Provider. La puerta deja a la
+administración sembrar el token temporal del número de prueba (24 h), y nada más:
+- viene cerrada; se abre solo desplegando con `--var CUSTODIO_PUERTA_PRUEBA:1`, y cualquier despliegue sin esa opción
+  la cierra;
+- abierta, el custodio no acepta ningún cliente real (ni canje ni guarda), y no se usa si ya guarda uno;
+- lo sembrado vence a las 24 h, como el token temporal de Meta, y `retira_prueba` lo borra antes;
+- 4 pruebas nuevas (219 en el paquete) y 17 contrapruebas más.
+
+Falta: la prueba con el número de prueba, por esa puerta; decidir cada cuánto se rota (propuesta: una vez al año y ante
+cualquier sospecha); y un límite de peticiones en el custodio, que hoy no tiene.
 
 ### Lo que este plan no decide
 

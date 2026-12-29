@@ -135,7 +135,10 @@ simulador fiel de Meta, sin un número real.
   - Guarda también la llave de los seudónimos, aparte: la app pide el seudónimo de quien escribe y no puede
     recalcularlo.
   - El mismo núcleo corre en el proceso (laboratorio, contra el simulador) y en un Worker de Cloudflare con
-    un Durable Object por cliente (`custodio/worker.mjs`, ejemplo de configuración en `custodio/wrangler.toml`).
+    un Durable Object por cliente (`custodio/worker.mjs`, con su configuración en `custodio/wrangler.toml`).
+  - Una **puerta de prueba** (2026-12-29), cerrada por omisión: con ella la administración siembra el token temporal
+    del número de prueba de Meta, que vence a las 24 h. Abierta, no entra ningún cliente real, y con uno guardado no
+    se usa. Se abre solo desplegando con `--var CUSTODIO_PUERTA_PRUEBA:1`.
 - **Laboratorio de negocio**: roadmap de costos (ficticio, con presupuesto del piloto) y roadmap de
   conversaciones-plantilla. Los dos se generan del código y una prueba impide que el papel diverja.
 
@@ -154,8 +157,9 @@ simulador fiel de Meta, sin un número real.
   conversación detrás, no sale.
 - No es la plataforma multi-pyme de la fase 4 ni el multipaís de la fase 5. La arquitectura no las
   impide, pero no están construidas (`piloto/REPORTE.md`).
-- **No despliega el custodio.** El Worker está listo y probado con cajones de prueba, pero no corre en
-  ninguna cuenta de Cloudflare ni en Miniflare: antes se firma la revisión de la AISIA del borde.
+- **No guarda todavía ningún token real.** El custodio corre desde el 2026-12-29 en la cuenta de Cloudflare
+  `t25-custodio` del laboratorio (cuenta 4 de `docs/CLOUDFLARE-PANEL.md`), solo para el número de prueba de
+  Meta: un token de cliente pide antes las cinco condiciones del Anexo A de la AISIA del borde.
 - **No da de alta pymes reales ni comparte crédito real**: el BSP y la línea de números corren
   contra el simulador. Falta ser Tech Provider y elegir proveedor de números (`piloto/`, P-09 y P-10).
 - No reasigna un número liberado antes de su cuarentena, aunque sobre presupuesto: los clientes del
@@ -216,6 +220,8 @@ simulador fiel de Meta, sin un número real.
   `VENTAS_WA_DATOS`. El Worker del custodio lee sus secretos (`CUSTODIO_LLAVES`, `CUSTODIO_LLAVE_SEUDONIMOS`,
   `CUSTODIO_CREDENCIAL_APP`, `CUSTODIO_CREDENCIAL_ADMIN`, `META_APP_ID`, `META_APP_SECRET` y, si se usa,
   `META_TOKEN_SISTEMA` con `META_TOKEN_SISTEMA_VENCE`): la lista con su forma está en `custodio/worker.mjs`.
+  `CUSTODIO_PUERTA_PRUEBA` abre la puerta de prueba: se pasa solo al desplegar para la prueba (`--var`), nunca
+  en `wrangler.toml`.
 - **Almacenamiento**: el almacén se inyecta. Hay uno en memoria (pruebas) y otro en un archivo JSON
   con una cola en carpeta (la app, en `.datos/ventas-whatsapp/`, fuera de git). El esquema para
   Postgres/Supabase con RLS es una **propuesta validada en efímero y no aplicada**
@@ -275,7 +281,7 @@ Cada cuánto lo decide el laboratorio; la propuesta es una vez al año y ante cu
 
 ## Pruebas
 
-`npm run prueba` corre 215 pruebas en unos 25 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 219 pruebas en unos 25 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -301,8 +307,9 @@ Cada cuánto lo decide el laboratorio; la propuesta es una vez al año y ante cu
 - custodio de los tokens (P-02): un alta, un envío y una baja sin que la app vea un token, por el proceso, por
   HTTP y por el Worker con Durable Objects de prueba; el sobre que no abre en otro compartimento, con otra
   llave o alterado; el registro de aperturas sin token ni mensaje; la rotación de la llave maestra y de la
-  credencial; el seudónimo con la llave del custodio; el token de sistema de 60 días; y la guarda que no
-  deja arrancar contra Meta sin custodio o con tokens en el entorno;
+  credencial; el seudónimo con la llave del custodio; el token de sistema de 60 días; la guarda que no
+  deja arrancar contra Meta sin custodio o con tokens en el entorno; y la puerta de prueba (cerrada por
+  omisión, solo la administración siembra, ningún cliente real mientras está abierta, 24 h);
 - modo agencia: lo que fugaba (modelo espía, seudónimo por cliente, plantillas, guarda del canal), el
   alta y encendido (una prueba por requisito, de RF-97 a RF-107, y RF-157: sin horario no enciende) y
   los traspasos al teléfono del cliente (RF-108 a RF-111, con el horario en su zona) y lo que se guarda

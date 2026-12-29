@@ -2,7 +2,8 @@
  * El custodio en su Worker de Cloudflare (P-02, TAR-29), probado SIN cuenta y sin Miniflare: el mismo `worker.mjs` que
  * se despliega, con Durable Objects de prueba y un Meta de prueba detrás de `fetch`. Lo que persigue: el alta y el envío
  * pasan por el Worker con el token verdadero hacia Meta, ningún cajón guarda un token legible, ninguna respuesta a la
- * app lo lleva, y sin sus secretos (o con un token de sistema sin fecha, o de más de 60 días) no arranca.
+ * app lo lleva, y sin sus secretos (o con un token de sistema sin fecha, o de más de 60 días) no arranca. La puerta de
+ * prueba solo se abre con `CUSTODIO_PUERTA_PRUEBA=1`, la variable con que se despliega para la prueba.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -164,5 +165,31 @@ test('P-02: el alta por HTTP contra Meta canjea con el secreto de la app y regis
     assert.equal((await b.cliente.bsp.registra('pn_2', '246801', canje.token)).ok, true);
     assert.equal(b.meta.llamadas.at(-1)?.autorizacion, `Bearer ${b.meta.real('codigo-2')}`);
     assert.equal((await b.cliente.bsp.comparteCredito('linea', 'waba_2', 'USD')).ok, false, 'sin token de sistema no se comparte crédito');
+  });
+});
+
+test('P-02 en el Worker: la puerta de prueba se abre solo con CUSTODIO_PUERTA_PRUEBA=1; abierta, envía con el token sembrado', async () => {
+  const temporal = 'EAAG-temporal-del-numero-de-prueba';
+  const siembra = (b: ReturnType<typeof banco>) => b.alWorker('https://custodio.ejemplo/v1/siembra_prueba', { method: 'POST', headers: { authorization: `Bearer ${b.admin}` }, body: JSON.stringify({ wabaId: 'waba_t', phoneNumberId: 'pn_t', token: temporal }) });
+  for (const valor of [undefined, '0', 'true']) {
+    const r = await siembra(banco(valor === undefined ? {} : { CUSTODIO_PUERTA_PRUEBA: valor }));
+    assert.equal(r.status, 422, `con ${String(valor)} sigue cerrada`);
+  }
+  const b = banco({ CUSTODIO_PUERTA_PRUEBA: '1' });
+  await conMeta(b.meta, async () => {
+    assert.equal((await siembra(b)).status, 200);
+    assert.ok((await b.cliente.graph.enviaMensaje('pn_t', { text: { body: 'hola' } })).ok);
+    assert.equal(b.meta.llamadas.find((l) => l.url.endsWith('/pn_t/messages'))?.autorizacion, `Bearer ${temporal}`);
+    const canje = await b.cliente.bsp.canjeaCodigo('codigo-real');
+    assert.ok(!canje.ok && /puerta de prueba/.test(canje.error), 'abierta, no entra ningún cliente real');
+    assert.ok(!b.meta.llamadas.some((l) => l.url.includes('oauth/access_token')), 'ni se le pide el token a Meta');
+    const guardado = JSON.stringify([...b.cajones].map(([n, m]) => [n, [...m]]));
+    assert.ok(!guardado.includes(temporal), 'ningún cajón guarda el token legible');
+    assert.ok(b.cajones.has('c:prueba:waba_t'));
+    const r = await b.alWorker('https://custodio.ejemplo/v1/retira_prueba', { method: 'POST', headers: { authorization: `Bearer ${b.admin}` }, body: JSON.stringify({ wabaId: 'waba_t' }) });
+    assert.equal(r.status, 200);
+    assert.equal(b.cajones.get('c:prueba:waba_t')?.size, 0, 'retirar vacía el cajón');
+    assert.ok(![...(b.cajones.get('indice')?.keys() ?? [])].includes('r:pn_t'), 'y el número deja de apuntar a él en el índice');
+    assert.ok(!JSON.stringify(b.respuestas).includes(temporal), 'ninguna respuesta lleva el token');
   });
 });

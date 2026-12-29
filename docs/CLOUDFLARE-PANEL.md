@@ -7,18 +7,21 @@
 > marca se nombran solo por su buzón (`soporte@`, `atencion@`).
 > **Al 2026-12-20** se sumó la cuenta 3, la de `turno25.com`. Sale del informe de la sesión que desplegó la landing, no
 > del repo: el sitio vive fuera de él.
+> **Al 2026-12-29** se sumó la cuenta 4, `t25-custodio`, solo para el custodio de los tokens de WhatsApp (P-02). La
+> recorrió el laboratorio en el panel con el agente viendo capturas, y el despliegue lo hizo el agente con el token de
+> esa cuenta.
 
 ## Resumen: qué hay en cada cuenta
 
-| | Cuenta «Default account» (la mesa del experto) | Cuenta «t25-plataforma» (el borde) | Cuenta de `turno25.com` (la landing) |
-|---|---|---|---|
-| Plan | **Workers Paid** (US$5/mes) | Gratuito | **Free Website** en la zona. El plan de Workers no está verificado |
-| Workers | `soporte-sap-laboratorio`, con su contenedor y su Durable Object | Nada: se creó, se midió y se borró el 2026-11-28 | `turno25-web` (archivos estáticos) |
-| R2 | Activado (nivel gratuito) · bucket `mesa-del-experto` (jurisdicción US) | Sin activar (pide tarjeta) | No |
-| D1 | No | Ninguna tras la medición del 2026-11-28. **El 2026-12-20 se vieron tres `t25-medida-*`**, sin revisar | No |
-| Zero Trust | Equipo propio, plan **Free**, con Access delante del Worker | No | No |
-| Tokens | Un token de R2 (solo ese bucket) y dos tokens de servicio de Access | Ninguno: el de 7 días se revocó. Hay una sesión OAuth de wrangler en `~/.wrangler` | Ningún token: una sesión OAuth de wrangler aislada, sin D1 |
-| Dominio / DNS | No: se sirve en `*.workers.dev` | No | **Sí**: zona `turno25.com`, con Email Routing y Web Analytics |
+| | Cuenta «Default account» (la mesa del experto) | Cuenta «t25-plataforma» (el borde) | Cuenta de `turno25.com` (la landing) | Cuenta «t25-custodio» (el custodio) |
+|---|---|---|---|---|
+| Plan | **Workers Paid** (US$5/mes) | Gratuito | **Free Website** en la zona. El plan de Workers no está verificado | Gratuito |
+| Workers | `soporte-sap-laboratorio`, con su contenedor y su Durable Object | Nada: se creó, se midió y se borró el 2026-11-28 | `turno25-web` (archivos estáticos) | `custodio-ventas-whatsapp`, con su Durable Object (SQLite, jurisdicción `us`) |
+| R2 | Activado (nivel gratuito) · bucket `mesa-del-experto` (jurisdicción US) | Sin activar (pide tarjeta) | No | No |
+| D1 | No | Ninguna tras la medición del 2026-11-28. **El 2026-12-20 se vieron tres `t25-medida-*`**, sin revisar | No | No |
+| Zero Trust | Equipo propio, plan **Free**, con Access delante del Worker | No | No | No, a propósito: Access cortaría las llamadas de la app |
+| Tokens | Un token de R2 (solo ese bucket) y dos tokens de servicio de Access | Ninguno: el de 7 días se revocó. Hay una sesión OAuth de wrangler en `~/.wrangler` | Ningún token: una sesión OAuth de wrangler aislada, sin D1 | Uno de 7 días (vence el 2027-01-05), solo esta cuenta y Workers Scripts: Edit; se revoca al terminar la prueba |
+| Dominio / DNS | No: se sirve en `*.workers.dev` | No | **Sí**: zona `turno25.com`, con Email Routing y Web Analytics | No: se sirve en `*.workers.dev`, con un subdominio neutro |
 
 Las dos primeras cuentas no tienen zona DNS, dominio propio, túnel ni reglas de WAF. La tercera sí tiene zona y
 dominio, pero tampoco tiene túnel ni reglas de WAF propias. El túnel del cerebro personal solo existe como archivo de
@@ -273,6 +276,57 @@ y comprueba en vivo el 200, la CSP y las redirecciones 301.
 ### Pendiente
 
 - Verificar el plan de Workers de la cuenta y que tenga 2FA.
+
+---
+
+## Cuenta 4: «t25-custodio» (el custodio de los tokens de WhatsApp)
+
+Una cuenta solo para el custodio (P-02): quien pueda subir programas a una cuenta puede subir uno que lea sus secretos,
+y así ningún permiso de las otras tres llega a él (Anexo A de `.claude/gobernanza/AISIA-borde-cloudflare.md`). El
+Anexo A autoriza tenerlo aquí y probarlo con el número de prueba de Meta; el token de un cliente real pide sus cinco
+condiciones.
+
+### En el panel (lo hizo el laboratorio el 2026-12-29)
+
+1. **Cuenta nueva** «t25-custodio», en **plan gratuito**, desde la lista de cuentas del mismo usuario, que ya tenía la
+   autenticación en dos pasos (condición 1 del Anexo A).
+2. **Workers & Pages → Account details → Subdomain**: cambiado antes del primer despliegue a uno neutro. El que
+   Cloudflare propone sale del correo de la cuenta.
+3. **Zero Trust sin configurar**, a propósito: el custodio se protege con sus credenciales, y Access delante cortaría
+   las llamadas de la app.
+4. **Un token de API**, en My Profile → API Tokens → Custom token:
+   - permiso: **Account · Workers Scripts · Edit**, y ningún otro (alcanza para subir el Worker, su Durable Object y
+     sus secretos, y para leer el subdominio);
+   - alcance: **Include → t25-custodio**, solo esta cuenta;
+   - **caduca a los 7 días** (el 2027-01-05); filtrado de IP, ninguno;
+   - se guardó con `bash ~/guarda-token-custodio.sh` (un `read -rsp`) en `~/.config/t25-custodio/cloudflare/token`,
+     modo 600, y **se revoca al terminar la prueba**.
+
+### En la terminal (lo hizo el agente)
+
+- wrangler 4.143.1 con `HOME` en `~/.config/t25-custodio/wrangler`, como la función `wr` de la landing, y el token y
+  el id de la cuenta por entorno. Desde `tools/ventas-whatsapp`, con el paquete construido:
+  `wrangler deploy -c custodio/wrangler.toml` (pesa 29 KiB y no usa APIs de Node).
+- Los secretos, con `wrangler secret bulk` desde una tubería, sin pasar por la pantalla:
+  - las llaves y las credenciales las generó un guion; las llaves son **de prueba** y antes del primer token real se
+    cambian por otras, respaldadas donde decida el laboratorio;
+  - `META_APP_ID` y `META_APP_SECRET` son los de la app «Turno25 Agencia» (portafolio Turno25, el verificado). El
+    secreto lo guardó el laboratorio con `bash ~/guarda-secreto-meta.sh` en `~/.config/t25-custodio/meta/`.
+- Las credenciales de la app y de administración, y las llaves de prueba, quedaron en `~/.config/t25-custodio/`, modo 600.
+
+### Comprobado en vivo el 2026-12-29
+
+- El Durable Object `Custodia` quedó con almacenamiento SQLite; logpush, observabilidad y URL de vista previa, apagados.
+- Sin secretos respondía 503 sin mostrar valores; con ellos, 401 sin credencial o con una inventada, 403 a la app
+  pidiendo administración y 404 a una operación que no existe.
+- El canje de un código falso llegó a Meta con los datos de la app, y Meta lo rechazó; el seudónimo y el registro de
+  aperturas funcionan.
+
+### Pendiente
+
+- La prueba con el número de prueba: se despliega con `--var CUSTODIO_PUERTA_PRUEBA:1`, se siembra el token temporal,
+  se envía y se retira. Al terminar, otro despliegue sin esa opción cierra la puerta.
+- Revocar el token de API.
 
 ---
 

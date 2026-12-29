@@ -2,7 +2,8 @@
  * El protocolo entre la app y el custodio: `POST /v1/<operación>` con JSON y `Authorization: Bearer <credencial>`.
  * El manejador no sabe de Workers ni de Node (el Worker y las pruebas lo envuelven), y su respuesta nunca lleva un
  * token: lo que devuelve la fachada ya viene sin ellos. La credencial de la app pide envíos; la de administración
- * solo lee el registro, el estado y vuelve a cerrar los sobres. Ninguna de las dos saca un token.
+ * lee el registro y el estado, vuelve a cerrar los sobres y, solo con la puerta de prueba abierta, siembra el token
+ * temporal del número de prueba de Meta (`siembra_prueba`; `retira_prueba` lo quita). Ninguna de las dos saca un token.
  */
 import { esObjeto, texto } from '../comun/base.js';
 import type { ClienteGraph, EventoCapi } from '../meta/graph.js';
@@ -56,6 +57,8 @@ const OPERACIONES_ADMIN: Record<string, (c: Custodio, a: Args) => Promise<unknow
   aperturas: (c, a) => c.aperturas(texto(a.compartimento)),
   estado: (c) => c.estado(),
   recierra: (c) => c.recierra(),
+  siembra_prueba: (c, a) => c.siembraDePrueba('admin', t(a, 'wabaId'), t(a, 'phoneNumberId'), t(a, 'token')),
+  retira_prueba: (c, a) => c.retiraPrueba('admin', t(a, 'wabaId')),
 };
 
 export function manejadorCustodio(o: OpcionesManejador): (p: Peticion) => Promise<Respuesta> {

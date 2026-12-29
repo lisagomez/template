@@ -10,6 +10,11 @@
  * El mismo núcleo corre en el laboratorio (en memoria, contra el simulador) y en el Worker de Cloudflare
  * (`custodio/worker.mjs`, un Durable Object por cliente). Las llaves maestras, el lado de Meta, los compartimentos y
  * el registro se inyectan.
+ *
+ * La PUERTA DE PRUEBA (decidida por el laboratorio el 2026-12-29) es la única vía por la que un token entra por HTTP:
+ * el token temporal del número de prueba de Meta, sembrado por administración, para la prueba que autoriza el
+ * Anexo A de la AISIA del borde. Viene cerrada; abierta, el custodio no acepta ningún cliente real (ni canje ni
+ * guarda), y no se usa si ya guarda uno. Lo sembrado por ella vence a las 24 h, como el token temporal de Meta.
  */
 import { DIA, type Reloj } from '../comun/base.js';
 import type { ClienteGraph } from '../meta/graph.js';
@@ -23,6 +28,10 @@ export const VIDA_REFERENCIA_CANJE_MS = 15 * 60_000;
 export const VIDA_TOKEN_SISTEMA_MS = 60 * DIA;
 /** El aviso para renovarlo llega una semana antes. */
 export const AVISO_TOKEN_SISTEMA_MS = 7 * DIA;
+/** Los compartimentos de la puerta de prueba: nunca chocan con los de un cliente (`waba:`). */
+export const PREFIJO_PRUEBA = 'prueba:';
+/** Lo sembrado por la puerta de prueba dura lo que el token temporal de Meta: 24 h. */
+export const VIDA_SIEMBRA_PRUEBA_MS = DIA;
 
 export interface Compartimento { sobre?: Sobre; alias?: string; venceEn?: number; creadoEn: number }
 
@@ -66,6 +75,8 @@ export interface OpcionesCustodio {
    * La app pide el seudónimo y nunca recibe la llave; rotarla cambia todos los seudónimos.
    */
   llaveSeudonimos?: string;
+  /** La puerta de prueba, abierta (por omisión, cerrada). Ver la cabecera de este archivo. */
+  puertaDePrueba?: boolean;
 }
 
 export function compartimentosEnMemoria(): Compartimentos {
@@ -94,6 +105,7 @@ const idDeWaba = (wabaId: string) => `waba:${wabaId}`;
 const referencia = (id: string) => `${PREFIJO_REFERENCIA}${id}`;
 const idDeReferencia = (ref: string) => (ref.startsWith(PREFIJO_REFERENCIA) ? ref.slice(PREFIJO_REFERENCIA.length) : undefined);
 const SIN_TOKENS = 'el custodio no recibe tokens: solo sus referencias';
+const CON_PUERTA = 'con la puerta de prueba abierta no entra ningún cliente real: ciérrala antes';
 
 type Abierto = { id: string; token: string } | { error: string };
 
@@ -156,9 +168,47 @@ export function creaCustodio(o: OpcionesCustodio) {
     };
   }
 
+  /** Un compartimento que no es de la puerta de prueba y sigue vivo: un cliente real (o su alta a medias). */
+  async function hayClienteReal(): Promise<boolean> {
+    for (const id of await comp.ids()) if (!id.startsWith(PREFIJO_PRUEBA) && (await resuelve(id))) return true;
+    return false;
+  }
+
   return {
     para,
-    /** El laboratorio siembra los tokens del simulador. Solo dentro del proceso: por HTTP no entra ningún token. */
+    /**
+     * La puerta de prueba: siembra el token temporal del número de prueba de Meta, por administración. Se niega si la
+     * puerta está cerrada, si el custodio ya guarda un cliente real, si esa WABA ya tiene token de prueba o si el número
+     * ya es de otro compartimento. Devuelve dónde quedó y cuándo vence, nunca el token.
+     */
+    async siembraDePrueba(solicitante: string, wabaId: string, phoneNumberId: string, token: string): Promise<{ compartimento: string; venceEn: number }> {
+      if (!o.puertaDePrueba) throw new Error('la puerta de prueba está cerrada');
+      if (!wabaId || !phoneNumberId || !token) throw new Error('la siembra de prueba pide wabaId, phoneNumberId y token');
+      if (token.startsWith(PREFIJO_REFERENCIA)) throw new Error('eso es una referencia del custodio, no un token de Meta');
+      if (await hayClienteReal()) throw new Error('el custodio ya guarda un cliente real: la puerta de prueba no se usa');
+      const id = `${PREFIJO_PRUEBA}${wabaId}`;
+      if (await resuelve(id)) throw new Error(`ya hay un token de prueba para ${wabaId}: retíralo antes`);
+      const dueno = await comp.dueno(phoneNumberId);
+      if (dueno && (await resuelve(dueno))) throw new Error(`el número ${phoneNumberId} ya es de otro compartimento`);
+      const venceEn = o.reloj() + VIDA_SIEMBRA_PRUEBA_MS;
+      await comp.guarda(id, { sobre: await cierra(o.llaves, id, token), venceEn, creadoEn: o.reloj() });
+      await comp.asocia(phoneNumberId, id);
+      await anota(id, 'siembra_prueba', solicitante, true);
+      return { compartimento: id, venceEn };
+    },
+    /** Retira lo sembrado por la puerta de prueba. Funciona aunque ya esté cerrada: limpiar siempre se puede. */
+    async retiraPrueba(solicitante: string, wabaId: string): Promise<boolean> {
+      const id = `${PREFIJO_PRUEBA}${wabaId}`;
+      const habia = (await comp.lee(id)) !== undefined;
+      await comp.desasocia(id);
+      await comp.borra(id);
+      await anota(id, 'retira_prueba', solicitante, habia);
+      return habia;
+    },
+    /**
+     * El laboratorio siembra los tokens del simulador, dentro del proceso. Por HTTP solo entra el token del número de
+     * prueba, por `siembraDePrueba`.
+     */
     async siembra(compartimento: string, token: string, recursos: string[]): Promise<void> {
       await comp.guarda(compartimento, { sobre: await cierra(o.llaves, compartimento, token), creadoEn: o.reloj() });
       for (const r of recursos) await comp.asocia(r, compartimento);
@@ -181,12 +231,21 @@ export function creaCustodio(o: OpcionesCustodio) {
       return { recerrados, sinAbrir };
     },
     aperturas: (compartimento?: string) => aper.lista(compartimento),
-    /** Cuántos clientes tienen token y cuánto le queda al token del usuario de sistema. */
-    async estado(): Promise<{ compartimentos: number; tokenSistema?: { venceEn: number; dias: number; aviso: boolean } }> {
-      const ids = (await comp.ids()).filter((id) => !id.startsWith('p:'));
-      if (o.tokenSistemaVenceEn === undefined) return { compartimentos: ids.length };
+    /**
+     * Cuántos clientes tienen token y cuánto le queda al token del usuario de sistema. Con la puerta de prueba abierta,
+     * lo dice, y cuenta aparte lo sembrado por ella.
+     */
+    async estado(): Promise<{ compartimentos: number; tokenSistema?: { venceEn: number; dias: number; aviso: boolean }; puertaDePrueba?: true; pruebas?: number }> {
+      const todos = (await comp.ids()).filter((id) => !id.startsWith('p:'));
+      const pruebas = todos.filter((id) => id.startsWith(PREFIJO_PRUEBA)).length;
+      const e = {
+        compartimentos: todos.length - pruebas,
+        ...(o.puertaDePrueba ? { puertaDePrueba: true as const } : {}),
+        ...(pruebas > 0 ? { pruebas } : {}),
+      };
+      if (o.tokenSistemaVenceEn === undefined) return e;
       const resta = o.tokenSistemaVenceEn - o.reloj();
-      return { compartimentos: ids.length, tokenSistema: { venceEn: o.tokenSistemaVenceEn, dias: Math.floor(resta / DIA), aviso: resta <= AVISO_TOKEN_SISTEMA_MS } };
+      return { ...e, tokenSistema: { venceEn: o.tokenSistemaVenceEn, dias: Math.floor(resta / DIA), aviso: resta <= AVISO_TOKEN_SISTEMA_MS } };
     },
   };
 }
@@ -244,6 +303,8 @@ function bspPorCustodio(
 ): GraphBsp {
   return {
     async canjeaCodigo(code) {
+      // Con la puerta de prueba abierta ni siquiera se pide el token a Meta.
+      if (o.puertaDePrueba) return { ok: false, error: CON_PUERTA };
       const r = await o.meta.bsp.canjeaCodigo(code);
       if (!r.ok) return r;
       const id = `p:${aleatorio()}`;
@@ -280,6 +341,7 @@ function bovedaPorCustodio(
 ): BovedaTokens {
   return {
     async guarda(wabaId, ref) {
+      if (o.puertaDePrueba) throw new Error(CON_PUERTA);
       const id = idDeReferencia(ref);
       if (!id) throw new Error(SIN_TOKENS);
       const t = await abreToken(id, 'guarda', solicitante);
