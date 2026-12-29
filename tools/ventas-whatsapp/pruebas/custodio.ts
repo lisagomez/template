@@ -1,7 +1,9 @@
 /**
  * El custodio de los tokens (P-02, TAR-29): la app da de alta, envía y da de baja sin tener nunca un token; cada
  * apertura queda registrada; un sobre no abre fuera de su compartimento ni con otra llave; las llaves rotan; el token
- * del usuario de sistema vence a los 60 días; y por HTTP ninguna credencial saca un token.
+ * del usuario de sistema vence a los 60 días; y por HTTP ninguna credencial saca un token. La puerta de prueba
+ * (2026-12-29) viene cerrada; abierta, solo la administración siembra, no entra ningún cliente real y lo sembrado vence
+ * a las 24 h.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,11 +34,11 @@ function ladoMeta(reloj: () => number) {
   return { sim, reales, envios, meta: { graph, bsp } };
 }
 
-function banco(o: { compartimentos?: Compartimentos; ll?: LlavesMaestras } = {}) {
+function banco(o: { compartimentos?: Compartimentos; ll?: LlavesMaestras; puerta?: boolean } = {}) {
   const reloj = relojManual(INICIO);
   const m = ladoMeta(reloj);
   const ll = o.ll ?? llaves();
-  const custodio = creaCustodio({ llaves: ll, meta: m.meta, reloj, ...(o.compartimentos ? { compartimentos: o.compartimentos } : {}) });
+  const custodio = creaCustodio({ llaves: ll, meta: m.meta, reloj, ...(o.compartimentos ? { compartimentos: o.compartimentos } : {}), ...(o.puerta ? { puertaDePrueba: true } : {}) });
   const app = custodio.para('app');
   const almacen = almacenEnMemoria();
   const bsp = creaBsp({ graph: app.bsp, boveda: app.boveda, almacen, reloj, modalidad: 'tech_provider', pin: () => PIN });
@@ -157,8 +159,8 @@ test('P-02: el token del usuario de sistema vence a los 60 días como mucho, con
   assert.deepEqual((await c.estado()).tokenSistema, { venceEn: INICIO + 60 * DIA, dias: 6, aviso: true });
 });
 
-function porHttp() {
-  const b = banco();
+function porHttp(o: { puerta?: boolean } = {}) {
+  const b = banco(o);
   const credencial = aleatorioBase64url(32);
   const admin = aleatorioBase64url(32);
   const atiende = manejadorCustodio({ custodio: b.custodio, credenciales: { app: credencial }, admin });
@@ -236,4 +238,57 @@ test('P-02: la cadena espera el seudónimo del custodio sin perder el orden, y s
   const caida = creaTrazabilidad({ eslabones: async () => [], guarda: async (e) => { guardados.push({ seq: e.seq, actor: e.actor, ref: e.ref }); }, llaveHuella: 'llave-de-huellas-prueba', reloj: () => INICIO, seudonimo: async () => { throw new Error('el custodio no responde'); } });
   await caida.registra('pyme_b', 'MENSAJE_ENTRANTE', 'wamid.3', {}, {}, caida.seudonimo('pyme_b', '5212290000001'));
   assert.equal(guardados.at(-1)?.actor, 'cliente:sin-seudonimo');
+});
+
+const TEMPORAL = 'EAAG-temporal-del-numero-de-prueba';
+
+test('P-02, puerta de prueba: cerrada por omisión; abierta, solo la administración siembra y el custodio envía con ese token', async () => {
+  const cerrada = porHttp();
+  const como = (h: ReturnType<typeof porHttp>, quien: string, op: string, cuerpo: unknown) => h.atiende({ ruta: `/v1/${op}`, autorizacion: `Bearer ${quien}`, cuerpo });
+  const siembra = { wabaId: 'waba_prueba', phoneNumberId: 'pn_prueba', token: TEMPORAL };
+  const r0 = await como(cerrada, cerrada.admin, 'siembra_prueba', siembra);
+  assert.equal(r0.status, 422);
+  assert.match(JSON.stringify(r0.cuerpo), /cerrada/);
+  const h = porHttp({ puerta: true });
+  assert.equal((await como(h, h.credencial, 'siembra_prueba', siembra)).status, 403, 'la app no siembra');
+  const r = await como(h, h.admin, 'siembra_prueba', siembra);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.cuerpo, { valor: { compartimento: 'prueba:waba_prueba', venceEn: INICIO + DIA } });
+  assert.ok((await h.cliente.graph.enviaMensaje('pn_prueba', { text: { body: 'hola' } })).ok);
+  assert.equal(h.envios.at(-1)?.token, TEMPORAL, 'Meta recibe el token sembrado');
+  assert.deepEqual((await como(h, h.admin, 'estado', {})).cuerpo, { valor: { compartimentos: 0, puertaDePrueba: true, pruebas: 1 } });
+  const lista = (await h.custodio.aperturas()).map((a) => [a.operacion, a.solicitante]);
+  assert.deepEqual(lista, [['siembra_prueba', 'admin'], ['envia_mensaje', 'app']]);
+  assert.match(JSON.stringify((await como(h, h.admin, 'siembra_prueba', siembra)).cuerpo), /ya hay un token de prueba/);
+  assert.match(JSON.stringify((await como(h, h.admin, 'siembra_prueba', { ...siembra, wabaId: 'otra' })).cuerpo), /otro compartimento/);
+  assert.match(JSON.stringify((await como(h, h.admin, 'siembra_prueba', { ...siembra, wabaId: 'otra', token: 'custodio:p:x' })).cuerpo), /referencia/);
+  assert.ok(!JSON.stringify(h.respuestas).includes(TEMPORAL), 'ninguna respuesta a la app lleva el token');
+  assert.deepEqual((await como(h, h.admin, 'retira_prueba', { wabaId: 'waba_prueba' })).cuerpo, { valor: true });
+  assert.equal((await h.cliente.graph.enviaMensaje('pn_prueba', {})).ok, false, 'retirado, ya no envía');
+  assert.deepEqual((await h.custodio.estado()), { compartimentos: 0, puertaDePrueba: true });
+});
+
+test('P-02, puerta de prueba: abierta no entra ningún cliente real, y con uno guardado no se usa', async () => {
+  const h = porHttp({ puerta: true });
+  const a = await alta(h, 'waba_real', 'pn_real');
+  assert.ok('rechazo' in a || a.estado !== 'falta_metodo_pago', 'el alta no termina');
+  assert.equal(h.reales.length, 0, 'ni siquiera se le pidió el token a Meta');
+  await assert.rejects(h.app.boveda.guarda('waba_real', 'custodio:p:algo'), /puerta de prueba/);
+  assert.equal((await h.custodio.estado()).compartimentos, 0);
+  const comp = compartimentosEnMemoria();
+  const real = banco({ compartimentos: comp });
+  assert.ok(!('rechazo' in (await alta(real))));
+  const conPuerta = creaCustodio({ llaves: real.ll, meta: real.meta, reloj: real.reloj, compartimentos: comp, puertaDePrueba: true });
+  await assert.rejects(conPuerta.siembraDePrueba('admin', 'waba_p', 'pn_p', TEMPORAL), /cliente real/);
+});
+
+test('P-02, puerta de prueba: lo sembrado vence a las 24 h, como el token temporal de Meta', async () => {
+  const b = banco({ puerta: true });
+  await b.custodio.siembraDePrueba('admin', 'waba_p', 'pn_p', TEMPORAL);
+  b.reloj.avanza(DIA - 1);
+  assert.ok((await b.app.graph.enviaMensaje('pn_p', {})).ok);
+  b.reloj.avanza(2);
+  assert.equal((await b.app.graph.enviaMensaje('pn_p', {})).ok, false, 'vencido, no envía');
+  await b.custodio.siembraDePrueba('admin', 'waba_p', 'pn_p', 'EAAG-otro-temporal');
+  assert.ok((await b.app.graph.enviaMensaje('pn_p', {})).ok, 'vencido el anterior, se siembra otro');
 });

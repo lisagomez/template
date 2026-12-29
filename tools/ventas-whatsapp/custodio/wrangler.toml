@@ -1,5 +1,9 @@
-# EJEMPLO del custodio de los tokens en una cuenta de Cloudflare (P-02, TAR-29; decidido por el laboratorio el
-# 2026-12-28). NO se despliega sin la revisión de la AISIA del borde firmada: hoy esa AISIA cubre solo datos de prueba.
+# El custodio de los tokens en Cloudflare (P-02, TAR-29; decidido por el laboratorio el 2026-12-28). Desplegado el
+# 2026-12-29 en la cuenta `t25-custodio` (docs/CLOUDFLARE-PANEL.md, cuenta 4). El Anexo A de la AISIA del borde autoriza
+# el número de prueba; el token de un cliente real pide sus cinco condiciones.
+#
+# `CUSTODIO_PUERTA_PRUEBA` NUNCA va aquí: la puerta de prueba se abre solo con `--var CUSTODIO_PUERTA_PRUEBA:1` al
+# desplegar para la prueba, y cualquier despliegue sin esa opción la cierra.
 #
 # Los secretos NUNCA van aquí: `npx wrangler secret put <NOMBRE> -c custodio/wrangler.toml` para CUSTODIO_LLAVES,
 # CUSTODIO_LLAVE_SEUDONIMOS, CUSTODIO_CREDENCIAL_APP, CUSTODIO_CREDENCIAL_ADMIN, META_APP_ID, META_APP_SECRET y, solo si se usa,

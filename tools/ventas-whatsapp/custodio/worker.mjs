@@ -10,7 +10,10 @@
 //   CUSTODIO_CREDENCIAL_APP_SIGUIENTE  opcional, mientras se rota la de la app: las dos valen hasta quitar la vieja
 //   META_APP_ID, META_APP_SECRET  para canjear el código del alta
 //   META_TOKEN_SISTEMA + META_TOKEN_SISTEMA_VENCE (ISO)  solo si se usa; sin fecha, el custodio no arranca
-// Sin la revisión de la AISIA del borde firmada, aquí no entra ningún token real.
+// La puerta de prueba (`siembra_prueba`) se abre SOLO desplegando con `--var CUSTODIO_PUERTA_PRUEBA:1`: nunca va en
+// wrangler.toml, y cualquier despliegue sin esa opción la cierra. Abierta, no entra ningún cliente real.
+// El Anexo A de la AISIA del borde (firmado el 2026-12-29) autoriza el número de prueba; un token real pide sus 5
+// condiciones.
 
 import { creaCustodio } from '../dist/custodio/custodio.js'
 import { leeLlavesMaestras } from '../dist/custodio/cifrado.js'
@@ -86,7 +89,8 @@ function armaCustodio(env) {
     graph: (token) => clienteGraphHttp({ base: env.GRAPH_URL, fetch: red, token }),
     bsp: graphBspHttp({ base: env.GRAPH_URL, appId: env.META_APP_ID, appSecret: env.META_APP_SECRET, ...(env.META_TOKEN_SISTEMA ? { tokenSistema: env.META_TOKEN_SISTEMA } : {}), fetch: red }),
   }
-  const custodio = creaCustodio({ llaves: leeLlavesMaestras(env.CUSTODIO_LLAVES), llaveSeudonimos: env.CUSTODIO_LLAVE_SEUDONIMOS, meta, reloj: Date.now, ...cajones(env), ...(tokenSistemaVenceEn !== undefined ? { tokenSistemaVenceEn } : {}) })
+  const puertaDePrueba = env.CUSTODIO_PUERTA_PRUEBA === '1'
+  const custodio = creaCustodio({ llaves: leeLlavesMaestras(env.CUSTODIO_LLAVES), llaveSeudonimos: env.CUSTODIO_LLAVE_SEUDONIMOS, meta, reloj: Date.now, puertaDePrueba, ...cajones(env), ...(tokenSistemaVenceEn !== undefined ? { tokenSistemaVenceEn } : {}) })
   const credenciales = { app: env.CUSTODIO_CREDENCIAL_APP, ...(env.CUSTODIO_CREDENCIAL_APP_SIGUIENTE ? { 'app-siguiente': env.CUSTODIO_CREDENCIAL_APP_SIGUIENTE } : {}) }
   return manejadorCustodio({ custodio, credenciales, ...(env.CUSTODIO_CREDENCIAL_ADMIN ? { admin: env.CUSTODIO_CREDENCIAL_ADMIN } : {}) })
 }
