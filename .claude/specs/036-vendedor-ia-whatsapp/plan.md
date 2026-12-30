@@ -627,8 +627,13 @@ administración sembrar el token temporal del número de prueba (24 h), y nada m
 - lo sembrado vence a las 24 h, como el token temporal de Meta, y `retira_prueba` lo borra antes;
 - 4 pruebas nuevas (219 en el paquete) y 17 contrapruebas más.
 
-Falta: la prueba con el número de prueba, por esa puerta; decidir cada cuánto se rota (propuesta: una vez al año y ante
-cualquier sospecha); y un límite de peticiones en el custodio, que hoy no tiene.
+**Probado con el número de prueba el 2026-12-30**, por esa puerta (cuenta 4 de `docs/CLOUDFLARE-PANEL.md`):
+- se sembró el token temporal y se borró la copia local;
+- la plantilla `hello_world` salió por el custodio con la credencial de la app, y llegó al WhatsApp del laboratorio;
+- se retiró el token, y otro despliegue cerró la puerta.
+
+Falta: decidir cada cuánto se rota (propuesta: una vez al año y ante cualquier sospecha); un límite de peticiones en el
+custodio, que hoy no tiene; y el resto de las cinco condiciones del Anexo A antes del primer token real.
 
 ### Lo que este plan no decide
 

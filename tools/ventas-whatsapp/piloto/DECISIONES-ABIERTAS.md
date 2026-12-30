@@ -35,7 +35,8 @@
 
 1. ☐ C3 (`C3-modelo-de-amenazas-BORRADOR.md`) y C4 (`C4-AISIA-BORRADOR.md`) **firmados**.
 2. ☐ P-02 resuelta: token de usuario de sistema en el vault, nunca en `.env`. Decidida y construida el
-   2026-12-28 (el custodio, `custodio/`) y desplegada el 2026-12-29. Antes del primer token real: las cinco
+   2026-12-28 (el custodio, `custodio/`), desplegada el 2026-12-29 y probada con el número de prueba el
+   2026-12-30. Antes del primer token real: las cinco
    condiciones del Anexo A de la AISIA del borde, llaves nuevas respaldadas y la puerta de prueba cerrada.
 3. ☐ Calibrar con el piloto los límites de la frontera del número y revisar la lista de bloqueo
    (construidas y probadas en el laboratorio el 2026-10-01; los valores son ficticios).

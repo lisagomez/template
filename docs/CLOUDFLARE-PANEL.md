@@ -20,7 +20,7 @@
 | R2 | Activado (nivel gratuito) · bucket `mesa-del-experto` (jurisdicción US) | Sin activar (pide tarjeta) | No | No |
 | D1 | No | Ninguna tras la medición del 2026-11-28. **El 2026-12-20 se vieron tres `t25-medida-*`**, sin revisar | No | No |
 | Zero Trust | Equipo propio, plan **Free**, con Access delante del Worker | No | No | No, a propósito: Access cortaría las llamadas de la app |
-| Tokens | Un token de R2 (solo ese bucket) y dos tokens de servicio de Access | Ninguno: el de 7 días se revocó. Hay una sesión OAuth de wrangler en `~/.wrangler` | Ningún token: una sesión OAuth de wrangler aislada, sin D1 | Uno de 7 días (vence el 2027-01-05), solo esta cuenta y Workers Scripts: Edit; se revoca al terminar la prueba |
+| Tokens | Un token de R2 (solo ese bucket) y dos tokens de servicio de Access | Ninguno: el de 7 días se revocó. Hay una sesión OAuth de wrangler en `~/.wrangler` | Ningún token: una sesión OAuth de wrangler aislada, sin D1 | Ninguno: el de 7 días (solo esta cuenta y Workers Scripts: Edit) se revocó el 2026-12-30, al terminar la prueba |
 | Dominio / DNS | No: se sirve en `*.workers.dev` | No | **Sí**: zona `turno25.com`, con Email Routing y Web Analytics | No: se sirve en `*.workers.dev`, con un subdominio neutro |
 
 Las dos primeras cuentas no tienen zona DNS, dominio propio, túnel ni reglas de WAF. La tercera sí tiene zona y
@@ -300,7 +300,7 @@ condiciones.
    - alcance: **Include → t25-custodio**, solo esta cuenta;
    - **caduca a los 7 días** (el 2027-01-05); filtrado de IP, ninguno;
    - se guardó con `bash ~/guarda-token-custodio.sh` (un `read -rsp`) en `~/.config/t25-custodio/cloudflare/token`,
-     modo 600, y **se revoca al terminar la prueba**.
+     modo 600, y **se revocó al terminar la prueba** (2026-12-30): la API lo da por inválido y la copia local se borró.
 
 ### En la terminal (lo hizo el agente)
 
@@ -322,11 +322,27 @@ condiciones.
 - El canje de un código falso llegó a Meta con los datos de la app, y Meta lo rechazó; el seudónimo y el registro de
   aperturas funcionan.
 
-### Pendiente
+### La prueba con el número de prueba (2026-12-30)
 
-- La prueba con el número de prueba: se despliega con `--var CUSTODIO_PUERTA_PRUEBA:1`, se siembra el token temporal,
-  se envía y se retira. Al terminar, otro despliegue sin esa opción cierra la puerta.
-- Revocar el token de API.
+Con el PR de la puerta fusionado (#518), por la puerta de prueba y en este orden:
+
+1. **El agente** desplegó desde `main` con `--var CUSTODIO_PUERTA_PRUEBA:1`. El custodio respondió con la puerta
+   abierta y sin compartimentos, y la credencial de la app no pudo sembrar (403).
+2. **El laboratorio**, en la app → WhatsApp → API Setup: agregó su propio WhatsApp como destinatario de prueba, pasó
+   los dos ids públicos y guardó el token temporal con `bash ~/guarda-token-prueba-meta.sh` (un `read -rsp`).
+3. **El agente** preguntó a Meta, con una consulta de solo lectura, cuál id era el número y cuál la cuenta de
+   WhatsApp. Sembró el token con `siembra_prueba` (credencial de administración) y **borró la copia local**.
+4. **El envío**: la plantilla `hello_world`, con la credencial de la app y por el custodio, desde el número de prueba
+   al WhatsApp del laboratorio. Meta lo aceptó y **el laboratorio confirmó que llegó**. La app nunca vio el token.
+5. **El cierre**:
+   - `retira_prueba` borró el token, y el envío siguiente se negó por no tener compartimento;
+   - otro despliegue, sin la opción, cerró la puerta, y `siembra_prueba` responde «cerrada»;
+   - el registro de aperturas quedó con seis entradas: dos seudónimos, la siembra, los dos envíos y el retiro.
+
+El número del laboratorio no se escribe aquí.
+
+Al terminar, el laboratorio revocó el token de API; la API de Cloudflare lo da por inválido, y su copia local se borró.
+Para cambiar las llaves antes del primer cliente real se crea otro igual, con los mismos pasos.
 
 ---
 
