@@ -5018,68 +5018,139 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
 
-### 2026-12-30 — la skill `como-funciona` entra al template: explica cómo funciona algo del repo y, si se pide, critica su arquitectura, adaptada de `how` (pstack, MIT) — radio: skill (una skill nueva que activa el modelo, con su contrato de capa A, y una línea en un playbook de `turno25-mode`); sin modelo, prompt de sistema, `settings.json` ni `gates.json`
+### 2026-12-30 — la skill `como-funciona` entra al template: explica cómo funciona algo del repo y, si se pide, critica su arquitectura; adaptada de `how` (pstack, MIT) y ejecutada por el trío — radio: skill (una skill nueva que activa el modelo, con su contrato de capa A, y una línea en un playbook de `turno25-mode`); sin modelo, prompt de sistema, `settings.json` ni `gates.json`
 
 - **Cambio** (rama `skills/como-funciona`, desde `main` `25295b8a`):
-  1. **`.claude/skills/como-funciona/`**, nueva:
-     - `SKILL.md`: los dos modos (explicar y criticar), las reglas de solo lectura, el tamaño de la pregunta, los
-       exploradores, la escritura, el formato y el juicio sobre la crítica. La activa el modelo: no lleva
-       `disable-model-invocation`.
-     - `references/explorador.md` y `references/critico.md`: los encargos de los subagentes. Los dos abren con
-       `trabajador.md` de `turno25-mode`.
-     - `references/rubrica.md`: los seis lentes de pstack con la regla de la casa que toca cada uno, y uno más,
-       «controles que disparan».
-     - `ORIGEN.md`: la fuente (`poteto/plugins`, `pstack/skills/how`, commit `74dd2291`), lo que se tomó, lo que
-       cambió y por qué, y la licencia MIT completa.
+  1. **`.claude/skills/como-funciona/`**, nueva. La activa el modelo: no lleva `disable-model-invocation`.
+     - `SKILL.md`: la puerta. Trae las reglas de solo lectura, la tabla de papeles (de pstack al trío, con la clase del
+       routing de cada uno), el tamaño de la pregunta, cómo correr el trío y leer su informe, cómo presentar, y la
+       crítica con el juicio de quien lidera.
+     - `ORIGEN.md`: la fuente (`poteto/plugins`, `pstack/skills/how`, commit `74dd2291`), lo que se tomó, lo que cambió
+       y por qué, y la licencia MIT completa.
   2. **`turno25-mode/playbooks/investigacion.md`**: una línea que manda «¿cómo funciona X?», «¿dónde va esto?» y la
      crítica de arquitectura a `/como-funciona`.
-  3. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Nueve patrones que la skill no puede
+  3. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Diez patrones que la skill no puede
      perder:
-     - `routing-modelos.json` (C8);
-     - la clase de los exploradores, `busqueda-y-exploracion`;
-     - `decision-de-gobernanza` para criticar lo que decide sobre riesgo, que no se abarata;
-     - la primera línea del encargo a un subagente (`trabajador.md`);
+     - `routing-modelos.json` (C8) y `npm run como-funciona`: la skill pasa por el trío;
+     - la clase de los exploradores, `busqueda-y-exploracion`, y `decision-de-gobernanza` para criticar lo que decide
+       sobre riesgo;
+     - `trabajador.md antes que nada`;
      - «No se lee la rama `golden-sets`»;
      - «**inferido** o **supuesto**» para lo que no se comprobó;
      - «no se le dan rutas internas» (`AGENTS.md`);
-     - los críticos «**sin ancla**»;
-     - «Nada se arregla aquí»: la crítica es una propuesta.
+     - los críticos «sin ancla»;
+     - «Nada se arregla aquí».
 
      Y una forma prohibida: un modelo escrito en la skill (`claude-…`, `gemini-…`, `gpt-…`, `composer-…`).
   4. **Inventario de skills**:
      - el conteo pasa de 35 a 36 en `AGENTS.md`, `CLAUDE.md`, `README.md` (cinco sitios) y `.claude/README.md` (tres);
      - una fila nueva en `README.md`, `.claude/README.md` (tabla y árbol) y `.claude/skills/SKILLS_README.md`;
-     - `GEMINI.md` se regeneró con `npm run sincroniza:gemini` y quedó igual;
-     - `inventario/INVENTARIO.md` se regeneró: `TPL-skills` pasa de 39 a 40 unidades.
-- **Por qué**: el laboratorio pidió analizar, alinear, adaptar e integrar `pstack/skills/how` (2026-12-30). Se adapta
-  en vez de copiarla. pstack escribe los modelos de Cursor dentro de la skill, paga un explicador aparte del nivel más
-  caro, les pasa a los críticos la explicación sin cuidar el ancla y escribe para un ingeniero que usa rutas. Aquí eso
-  choca con C8, con el costo, con la regla de la segunda opinión de `turno25-mode` y con `AGENTS.md`. El detalle, en
-  `ORIGEN.md`. La skill la activa el modelo, como en pstack: su valor es responder «¿cómo funciona X?» sin que nadie
-  tenga que recordar el comando.
+     - `GEMINI.md` se regeneró y quedó igual.
+- **Por qué**: el laboratorio pidió analizar, alinear, adaptar e integrar `pstack/skills/how` (2026-12-30). Después
+  decidió cómo se ejecuta: «en el repo del template el trío sería el símil de los modelos de pstack». La skill es la
+  puerta. El trabajo lo hace el departamento `como-funciona` del trío, que entra en la entrada siguiente. La activa el
+  modelo, como en pstack: su valor es responder «¿cómo funciona X?» sin que nadie tenga que recordar el comando. Lo que
+  no se adoptó de pstack, y por qué, está en `ORIGEN.md`.
 - **Evidencia** (2026-12-30, en el worktree):
-  - **Capa A**: 238/238, con los 10 contratos de `como-funciona`. Diez siembras, una por contrato, y cada una tumba la
-    capa A en el suyo (1 de 238): `routing-modelos.json` por `routing.json`; `busqueda-y-exploracion` por
-    `exploracion`; `decision-de-gobernanza` por `gobernanza`; «antes que nada» por «al empezar»; «No se lee la rama»
-    por «Se evita la rama»; las etiquetas por «su etiqueta»; «no se le dan rutas internas» por «se le dan las rutas»;
-    «sin ancla» por «con contexto»; «Nada se arregla aquí» por «Se arregla lo urgente»; y escribir `claude-opus-5-5` en
-    la skill. Restaurado el archivo (`cmp` idéntico), 238/238 otra vez.
+  - **Capa A**: 239/239, con los 11 contratos de `como-funciona`. Once siembras, una por contrato, y cada una deja
+    la capa A en rojo en el suyo (1 de 239). Restaurado el archivo (`cmp` idéntico), 239/239 otra vez.
   - `quick_validate.py` de `skill-creator`: estructura válida.
   - `mide:contexto`: la descripción cuesta 104 tokens por sesión. Lo que se paga en cada sesión pasa de 12203 a 12307
     de 12500; quedan 193.
-  - `verify:gobernanza` 183/183 antes de esta entrada; `revisa:readmes` y `revisa:memoria`, en el validate.
-  - El `validate` completo: lo cita el PR.
+  - `verify:gobernanza`, `revisa:readmes` y `revisa:memoria` en orden. El `validate` completo: lo cita el PR.
 - **Lo que queda abierto** (esta entrada NO lo aprueba):
   - **la conducta no está medida.** No hay prueba de que el modelo elija la skill ante «¿cómo funciona X?» y no
-    `primer` o `knowledge-search`, ni de que la explicación salga mejor con ella. Medirlo pide un caso de capa B o
-    una tanda de trayectorias, y la capa B la decide el laboratorio;
-  - **el contrato lee solo `SKILL.md`.** Los encargos y la rúbrica no tienen contrato de capa A;
-  - **la skill depende de `trabajador.md` de `turno25-mode`.** Si esa skill se mueve o se borra, el enlace se rompe y
-    ningún gate lo caza;
-  - **dos críticos de un mismo proveedor** en vez de tres de proveedores distintos: que encuentren cosas distintas es
-    supuesto;
+    `primer` o `knowledge-search`. Medirlo pide un caso de capa B o una tanda de trayectorias, y la capa B la decide el
+    laboratorio;
+  - **el contrato lee solo `SKILL.md`.** Las plantillas de los encargos y la rúbrica viven en la herramienta y las
+    cuidan sus pruebas, no la capa A;
+  - **la skill depende de `trabajador.md` de `turno25-mode`.** Si se mueve, `npm run como-funciona` no arranca y lo
+    dice;
   - **el presupuesto por sesión queda con 193 tokens.** La próxima skill que active el modelo probablemente no quepa
     sin recortar otra descripción;
   - **pstack sigue moviéndose.** Nada lo vigila: traer cambios de la fuente es otro CDC.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — el trío recibe su primer agente de código: el departamento `como-funciona`, con un `claude -p` de solo lectura como motor — radio: superficie de herramientas del agente (un motor que lanza `claude -p`), prompts nuevos (tres encargos y una rúbrica), las reglas de un departamento nuevo del trío y un script de npm; sin modelo nuevo ni cambio de routing, sin `gates.json` ni `settings.json`
+
+- **Cambio** (misma rama):
+  1. **`tools/como-funciona/`**, nuevo:
+     - `src/contrato.ts`: la forma de los datos. Tres artefactos (hallazgos, explicación con sus afirmaciones, crítica);
+       toda afirmación lleva etiqueta, y una cita es archivo, línea y un literal de una sola línea;
+     - `src/agente.ts`: el `claude -p`. Lleva `Read`, `Grep` y `Glob`, y ninguna otra herramienta. No usa hooks, MCP ni
+       skills, y no guarda la sesión. Tiene negada la lectura de `.env*`, `.git`, las worktrees ajenas, los datos de
+       trayectorias y `node_modules`. Usa salida estructurada y un tope por llamada (`--max-budget-usd`). El prompt va
+       por stdin, `CLAUDECODE` no pasa, y al vencer se corta el grupo de procesos entero;
+     - `src/motor.ts`: arma el encargo de la plantilla, llama con el modelo de la clase y anota el gasto antes de
+       seguir, también si la llamada falló. Corrige el número de línea de una cita cuyo literal sí está en el archivo;
+     - `src/chequeos.ts` y `reglas/como-funciona.json`: el Supervisor. Corre cinco chequeos (`solo_lo_suyo`, `forma`,
+       `citas_existen`, `etiquetas_honestas` y `sin_secretos`). `citas_existen` y `sin_secretos` son infirmables;
+       `forma`, `citas_existen` y `sin_secretos` las exige el código. `explicacion_fiel` queda declarada con
+       `runner: modelo` e inactiva;
+     - `src/departamento.ts`: las fases (explorando, explicando, criticando, lista), sin modelo. Cada tarea lleva su
+       clase del routing. Lo escalado se nombra y no entra a la fase siguiente;
+     - `src/laboratorio.ts`: el trío en proceso, con hasta cuatro Ejecutores tras un solo puerto para que los
+       exploradores corran en paralelo;
+     - `prompts/`: los encargos de explorar, explicar y criticar, y la rúbrica, adaptados de pstack;
+     - `pruebas/`: 28 pruebas, sin modelo y sin red.
+  2. **`scripts/como-funciona.ts`** y `npm run como-funciona`. Por defecto muestra el plan sin llamar a ningún modelo;
+     con `--ejecuta`, corre y gasta del plan del laboratorio. El modelo de cada clase sale de `routing-modelos.json`
+     (`niveles` y el bloque `arnes`), y una clase sin modelo en el arnés no corre.
+  3. **Clases**: `busqueda-y-exploracion`, `diseno-de-arquitectura`, `revision-de-codigo` y `decision-de-gobernanza`.
+     Todas estaban asignadas; el routing no cambia.
+  4. **Inventario**: el activo `TPL-como-funciona`, y una línea en los casos de uso del README del trío.
+- **Por qué**: el README del trío dice que darle un agente de código es un CDC aparte. Este agente lee y nada más: no
+  escribe, no corre comandos y no sale a la red salvo hacia Anthropic, el proveedor de la sesión. Tiene menos radio que
+  el de la autocobertura, que ejecuta lo generado y sigue con candado.
+- **Evidencia** (2026-12-30, medido):
+  - **Suite**: 28/28 sin modelo. Cubre la superficie del agente, el proceso con un `claude` falso (stdin, `CLAUDECODE`,
+    `cwd`, binario inexistente, vencimiento) y cada chequeo con su siembra en rojo. Del trío entero cubre las fases, las
+    clases y los modelos, el reintento con observaciones, la escalada, una clase sin modelo, el «todavía no» y la
+    corrección de líneas.
+  - **Sonda**: con un `.env.sonda` de contenido inocuo, el agente no lo pudo leer ni con `Read` ni con `Grep`. Costó
+    0,05 USD.
+  - **Llamada mínima**: 5 s y 0,055 USD. Trajo la línea exacta y no creó ninguna trayectoria (83 → 83): los hooks no
+    corren.
+  - **Corrida 1**: falló en 1 s, sin gasto. `claude` rechazó la cabecera `$schema` 2020-12 de zod. El trío escaló las
+    tareas y rechazó la solicitud con el motivo. El arreglo fue draft-7 sin cabecera, con su prueba.
+  - **Corrida 2** (pregunta real, dos ángulos y críticos): `lista` en 916 s, con 8 llamadas. Costó 4,68 USD por las
+    tarifas del routing y 6,21 según `claude`, en equivalente de API:
+    - cada explorador (haiku) costó de 0,22 a 0,31 por llamada, el explicador (opus) 1,91, el crítico opus 1,97 y el
+      sonnet 1,03;
+    - un explorador se aprobó al segundo intento y el otro se escaló tras tres. El explicador y los dos críticos
+      pasaron al primero.
+
+    Revisé en el código siete afirmaciones centrales de la explicación y se sostienen. Los críticos dieron 8 y 2
+    hallazgos; dos son sobre el código de este departamento:
+    - el «todavía no» era un rechazo terminal. Arreglado: ahora es `pregunta` y la fase sigue;
+    - el chequeo de tipo desconocido no se alcanza porque el motor falla antes. Anotado.
+  - **Las citas**: los rechazos de los exploradores fueron citas que juntaban líneas o tenían el número corrido. Se
+    arregló en tres pasos:
+    - el esquema prohíbe el salto de línea en el literal, y las plantillas piden una sola línea;
+    - el hallazgo dice «junta varias líneas» cuando es eso;
+    - el motor corrige el número cuando el literal sí está en el archivo.
+
+    Con las salidas reales de las corridas 2 y 3 reprocesadas, el explorador escalado de la corrida 3 habría pasado al
+    primer intento (de 1 cita mala a 0). La corrida 3 corrió solo los exploradores y costó 1,33 USD.
+  - **Corrida 4** (la versión final, por `npm run como-funciona`, sin críticos): `lista` en 550 s, con 5 llamadas.
+    Costó 1,96 USD por las tarifas del routing y 2,60 según `claude`:
+    - el explorador del Orquestador pasó al primer intento; el motor le corrigió un número de línea;
+    - el del Supervisor se escaló tras tres. Sus citas parafraseaban el código: no se sostenían 20 de 32, 6 de 33 y 2
+      de 30. Eso el motor no lo corrige, ni debe;
+    - el explicador pasó al primer intento.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **el costo.** Una pregunta compleja con críticos ronda 5 o 6 USD equivalentes de API, y sale del plan del
+    laboratorio. Los topes por defecto (4 por tarea y 20 por corrida) y por llamada (1, 2 y 2) los puse yo;
+  - **el explorador en el nivel ligero parafrasea lo que cita.** En las tres corridas que llegaron a explorar hubo
+    seis tareas de exploración. Tres se aprobaron (una al primer intento y dos al segundo) y tres se escalaron, todas
+    del ángulo del Supervisor. Pasar los exploradores a una clase del nivel capaz (`investigacion-de-hechos`)
+    probablemente lo arregle. Eso es **inferido**: no está medido, y cuesta más por llamada. La decisión es del
+    laboratorio (C8);
+  - **lo que la crítica encontró en el trío no se arregla aquí**, porque es del trío: `no_ejecutable` no escala, una
+    tarea que muere en `rechazada` no la recupera nadie, las observaciones se cortan a 20 en silencio y «un solo
+    escritor» es una convención;
+  - **`explicacion_fiel` sigue inactiva**: el juicio de si la explicación es fiel es humano;
+  - **lo que viaja a Anthropic** es el código que el agente lee, lo mismo que en una sesión. Lo negado no se lee.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y la suite de la herramienta en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
