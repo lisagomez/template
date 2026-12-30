@@ -410,6 +410,40 @@
         "prohibido": "README-PAQUETE|[Dd]escomprim",
         "porque": "la nota del paquete mandaba descomprimir dentro de .claude/skills/, que es saltarse el CDC; no se copió y no vuelve"
       }
+    ],
+    "turno25-mode": [
+      {
+        "patron": "^disable-model-invocation: true$",
+        "porque": "solo manual: es un modo que el laboratorio pide con /turno25-mode; sin la bandera el modelo lo encendería solo y su descripción se pagaría en cada sesión"
+      },
+      {
+        "patron": "gana eso sobre esta skill",
+        "porque": "AGENTS.md, la gobernanza y lo que dice el laboratorio en la sesión mandan sobre el modo; sin esa línea la autonomía de la skill se leería por encima de C1, C5 y el gate humano"
+      },
+      {
+        "patron": "trabajador\\.md antes que nada",
+        "porque": "la skill no llega sola a un subagente: la primera línea del encargo es el único camino para que sus reglas (secretos, nada de push ni fusión) viajen"
+      },
+      {
+        "patron": "routing-modelos\\.json",
+        "porque": "el modelo de cada subagente sale del routing pineado (C8), no de la skill"
+      },
+      {
+        "patron": "Fusionar un PR: es del laboratorio",
+        "porque": "fusionar es la firma del laboratorio (CDC del 2026-12-27); el modo autónomo no la incluye"
+      },
+      {
+        "patron": "se mira primero en pequeño",
+        "porque": "incidente del 2026-12-30: un token se leyó en los fotogramas de un video; lo que puede llevar un secreto se tapa antes de mirarlo legible"
+      },
+      {
+        "prohibido": "claude-(opus|sonnet|haiku|fable)-[0-9]|gemini-[0-9]",
+        "porque": "pstack escribe los modelos dentro de la skill; aquí no vuelven: salen de routing-modelos.json (C8)"
+      },
+      {
+        "prohibido": "gh pr merge",
+        "porque": "ningún paso del modo fusiona un PR: la fusión es la firma del laboratorio"
+      }
     ]
   }
 }
