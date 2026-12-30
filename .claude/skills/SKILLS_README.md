@@ -34,6 +34,7 @@ segun el `description` de su frontmatter.
 | `video-visuals` | `/video-visuals` | Paquete visual narrativo estilo sketchnote para videos |
 | `god-animation` | `/god-animation` | Animación por código (video, pieza viva en HTML, mixto): invocación, oficio y galería; bitácora en `docs/animacion/`. Solo manual: el modelo no la lanza solo |
 | `turno25-mode` | `/turno25-mode` | Modo de trabajo del laboratorio, adaptado de poteto-mode (pstack, MIT): no negociables, principios, subagentes y 15 playbooks. Solo manual: el modelo no lo enciende solo |
+| `como-funciona` | `/como-funciona` | Explica cómo funciona algo del repo (pieza, flujo o conjunto) y dónde debe vivir algo nuevo, con exploradores en paralelo y citas al código; en modo crítica, dos críticos sin ancla y el veredicto de quien lidera. Solo lectura. Adaptado de `how` (pstack, MIT) |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo (patron Karpathy) |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `update-sf` | `/update-sf` | Actualizar SaaS Factory a la ultima version |

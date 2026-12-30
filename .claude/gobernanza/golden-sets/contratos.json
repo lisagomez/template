@@ -444,6 +444,48 @@
         "prohibido": "gh pr merge",
         "porque": "ningún paso del modo fusiona un PR: la fusión es la firma del laboratorio"
       }
+    ],
+    "como-funciona": [
+      {
+        "patron": "routing-modelos\\.json",
+        "porque": "el modelo de cada explorador y crítico sale de su clase en el routing pineado (C8), no de la skill"
+      },
+      {
+        "patron": "busqueda-y-exploracion",
+        "porque": "los exploradores van en el nivel de su clase; una clase sin nombrar hereda el default caro y el ahorro se pierde en silencio"
+      },
+      {
+        "patron": "decision-de-gobernanza",
+        "porque": "criticar un subsistema que decide sobre riesgo no se abarata (no_se_abaratan del routing)"
+      },
+      {
+        "patron": "trabajador\\.md antes que nada",
+        "porque": "la skill no llega sola a un subagente: la primera línea del encargo es el camino para que viajen las reglas de secretos y de dato no confiable"
+      },
+      {
+        "patron": "No se lee la rama `golden-sets`",
+        "porque": "los exploradores leen el repo entero; leer el corpus de la capa B contamina las corridas en frío"
+      },
+      {
+        "patron": "\\*\\*inferido\\*\\* o \\*\\*supuesto\\*\\*",
+        "porque": "una explicación que suena segura sin haberse comprobado es una afirmación: lo no verificado lleva su etiqueta"
+      },
+      {
+        "patron": "no se le dan rutas internas",
+        "porque": "AGENTS.md: a la persona no se le muestran rutas internas; pstack escribe para un ingeniero que las usa"
+      },
+      {
+        "patron": "\\*\\*sin ancla\\*\\*",
+        "porque": "un crítico que recibe la conclusión de quien lidera confirma lo que ya se pensaba"
+      },
+      {
+        "patron": "Nada se arregla aquí",
+        "porque": "la crítica es de solo lectura: lo de «actuar» es una propuesta que decide el laboratorio (C1, gate humano)"
+      },
+      {
+        "prohibido": "claude-(opus|sonnet|haiku|fable)-[0-9]|gemini-[0-9]|gpt-[0-9]|composer-[0-9]",
+        "porque": "pstack escribe los modelos dentro de la skill; aquí no vuelven: salen de routing-modelos.json (C8)"
+      }
     ]
   }
 }

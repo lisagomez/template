@@ -2,6 +2,9 @@
 
 **La respuesta es tuya.** Es solo lectura: sale una explicación con citas o una recomendación, no un cambio.
 
+«¿Cómo funciona X?», «recórreme X», «¿dónde va esto?» o una crítica de arquitectura → `/como-funciona`, que trae el
+formato, los exploradores y los críticos. El cierre de este playbook sigue valiendo.
+
 1. Rastrea el código, los documentos o los datos de la pregunta. Para «¿por qué está así?», mira `git log -S`, `git
    blame` y los PR que lo trajeron. Lo voluminoso va a un subagente.
 2. Si la premisa está mal, dilo primero.

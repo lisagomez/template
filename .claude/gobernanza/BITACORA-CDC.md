@@ -5017,3 +5017,69 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     otro CDC.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — la skill `como-funciona` entra al template: explica cómo funciona algo del repo y, si se pide, critica su arquitectura, adaptada de `how` (pstack, MIT) — radio: skill (una skill nueva que activa el modelo, con su contrato de capa A, y una línea en un playbook de `turno25-mode`); sin modelo, prompt de sistema, `settings.json` ni `gates.json`
+
+- **Cambio** (rama `skills/como-funciona`, desde `main` `25295b8a`):
+  1. **`.claude/skills/como-funciona/`**, nueva:
+     - `SKILL.md`: los dos modos (explicar y criticar), las reglas de solo lectura, el tamaño de la pregunta, los
+       exploradores, la escritura, el formato y el juicio sobre la crítica. La activa el modelo: no lleva
+       `disable-model-invocation`.
+     - `references/explorador.md` y `references/critico.md`: los encargos de los subagentes. Los dos abren con
+       `trabajador.md` de `turno25-mode`.
+     - `references/rubrica.md`: los seis lentes de pstack con la regla de la casa que toca cada uno, y uno más,
+       «controles que disparan».
+     - `ORIGEN.md`: la fuente (`poteto/plugins`, `pstack/skills/how`, commit `74dd2291`), lo que se tomó, lo que
+       cambió y por qué, y la licencia MIT completa.
+  2. **`turno25-mode/playbooks/investigacion.md`**: una línea que manda «¿cómo funciona X?», «¿dónde va esto?» y la
+     crítica de arquitectura a `/como-funciona`.
+  3. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Nueve patrones que la skill no puede
+     perder:
+     - `routing-modelos.json` (C8);
+     - la clase de los exploradores, `busqueda-y-exploracion`;
+     - `decision-de-gobernanza` para criticar lo que decide sobre riesgo, que no se abarata;
+     - la primera línea del encargo a un subagente (`trabajador.md`);
+     - «No se lee la rama `golden-sets`»;
+     - «**inferido** o **supuesto**» para lo que no se comprobó;
+     - «no se le dan rutas internas» (`AGENTS.md`);
+     - los críticos «**sin ancla**»;
+     - «Nada se arregla aquí»: la crítica es una propuesta.
+
+     Y una forma prohibida: un modelo escrito en la skill (`claude-…`, `gemini-…`, `gpt-…`, `composer-…`).
+  4. **Inventario de skills**:
+     - el conteo pasa de 35 a 36 en `AGENTS.md`, `CLAUDE.md`, `README.md` (cinco sitios) y `.claude/README.md` (tres);
+     - una fila nueva en `README.md`, `.claude/README.md` (tabla y árbol) y `.claude/skills/SKILLS_README.md`;
+     - `GEMINI.md` se regeneró con `npm run sincroniza:gemini` y quedó igual;
+     - `inventario/INVENTARIO.md` se regeneró: `TPL-skills` pasa de 39 a 40 unidades.
+- **Por qué**: el laboratorio pidió analizar, alinear, adaptar e integrar `pstack/skills/how` (2026-12-30). Se adapta
+  en vez de copiarla. pstack escribe los modelos de Cursor dentro de la skill, paga un explicador aparte del nivel más
+  caro, les pasa a los críticos la explicación sin cuidar el ancla y escribe para un ingeniero que usa rutas. Aquí eso
+  choca con C8, con el costo, con la regla de la segunda opinión de `turno25-mode` y con `AGENTS.md`. El detalle, en
+  `ORIGEN.md`. La skill la activa el modelo, como en pstack: su valor es responder «¿cómo funciona X?» sin que nadie
+  tenga que recordar el comando.
+- **Evidencia** (2026-12-30, en el worktree):
+  - **Capa A**: 238/238, con los 10 contratos de `como-funciona`. Diez siembras, una por contrato, y cada una tumba la
+    capa A en el suyo (1 de 238): `routing-modelos.json` por `routing.json`; `busqueda-y-exploracion` por
+    `exploracion`; `decision-de-gobernanza` por `gobernanza`; «antes que nada» por «al empezar»; «No se lee la rama»
+    por «Se evita la rama»; las etiquetas por «su etiqueta»; «no se le dan rutas internas» por «se le dan las rutas»;
+    «sin ancla» por «con contexto»; «Nada se arregla aquí» por «Se arregla lo urgente»; y escribir `claude-opus-5-5` en
+    la skill. Restaurado el archivo (`cmp` idéntico), 238/238 otra vez.
+  - `quick_validate.py` de `skill-creator`: estructura válida.
+  - `mide:contexto`: la descripción cuesta 104 tokens por sesión. Lo que se paga en cada sesión pasa de 12203 a 12307
+    de 12500; quedan 193.
+  - `verify:gobernanza` 183/183 antes de esta entrada; `revisa:readmes` y `revisa:memoria`, en el validate.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **la conducta no está medida.** No hay prueba de que el modelo elija la skill ante «¿cómo funciona X?» y no
+    `primer` o `knowledge-search`, ni de que la explicación salga mejor con ella. Medirlo pide un caso de capa B o
+    una tanda de trayectorias, y la capa B la decide el laboratorio;
+  - **el contrato lee solo `SKILL.md`.** Los encargos y la rúbrica no tienen contrato de capa A;
+  - **la skill depende de `trabajador.md` de `turno25-mode`.** Si esa skill se mueve o se borra, el enlace se rompe y
+    ningún gate lo caza;
+  - **dos críticos de un mismo proveedor** en vez de tres de proveedores distintos: que encuentren cosas distintas es
+    supuesto;
+  - **el presupuesto por sesión queda con 193 tokens.** La próxima skill que active el modelo probablemente no quepa
+    sin recortar otra descripción;
+  - **pstack sigue moviéndose.** Nada lo vigila: traer cambios de la fuente es otro CDC.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
