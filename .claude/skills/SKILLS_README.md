@@ -33,6 +33,7 @@ segun el `description` de su frontmatter.
 | `image-generation` | `/image-generation` | Generar y editar imagenes con OpenRouter + Gemini |
 | `video-visuals` | `/video-visuals` | Paquete visual narrativo estilo sketchnote para videos |
 | `god-animation` | `/god-animation` | Animación por código (video, pieza viva en HTML, mixto): invocación, oficio y galería; bitácora en `docs/animacion/`. Solo manual: el modelo no la lanza solo |
+| `turno25-mode` | `/turno25-mode` | Modo de trabajo del laboratorio, adaptado de poteto-mode (pstack, MIT): no negociables, principios, subagentes y 15 playbooks. Solo manual: el modelo no lo enciende solo |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo (patron Karpathy) |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `update-sf` | `/update-sf` | Actualizar SaaS Factory a la ultima version |

@@ -4961,3 +4961,59 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **las plantillas de C3 y AISIA** siguen con `Firmada por: ____`: valen para la firma a mano, que no se quita.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — la skill `turno25-mode` entra al template: el modo de trabajo del laboratorio, adaptado de `poteto-mode` (pstack, MIT) — radio: skill (una skill nueva, solo manual, con su contrato de capa A), sin modelo, prompt de sistema, `settings.json` ni `gates.json`
+
+- **Cambio** (rama `skills/turno25-mode`, desde `main` `0609ad8a`):
+  1. **`.claude/skills/turno25-mode/`**, nueva:
+     - `SKILL.md`: la puerta. Lleva los no negociables, el puntero a los principios, la autonomía, los subagentes,
+       cómo responder y la tabla de 15 playbooks. Es solo manual (`disable-model-invocation: true`).
+     - `trabajador.md`: las reglas que viajan a cada subagente. La primera línea de todo encargo lo nombra.
+     - `references/principios.md`: los 24 principios de pstack, cada uno con su equivalente en la casa.
+     - `playbooks/`: investigación, bug, feature, refactor, rendimiento, prototipo, cdc, abrir un PR, vigilar un PR,
+       servicio real, incidente, retomar, pausar, corrida autónoma y limpieza.
+     - `ORIGEN.md`: la fuente (`cursor/plugins`, `pstack/skills/poteto-mode`, commit `af458a9b`), lo que se tomó, lo
+       que cambió y por qué, y la licencia MIT completa.
+  2. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Seis patrones que la skill no puede
+     perder:
+     - la bandera de solo manual;
+     - «gana eso sobre esta skill»: `AGENTS.md`, la gobernanza y el laboratorio mandan sobre el modo;
+     - la primera línea del encargo a un subagente (`trabajador.md`);
+     - `routing-modelos.json` (C8);
+     - «Fusionar un PR: es del laboratorio»;
+     - «se mira primero en pequeño», del incidente del 2026-12-30.
+
+     Y dos formas prohibidas: un modelo escrito en la skill (`claude-opus-…`, `gemini-…`) y `gh pr merge`.
+  3. **Inventario de skills**:
+     - el conteo pasa de 34 a 35 en `AGENTS.md`, `README.md` (cinco sitios) y `.claude/README.md` (tres). `CLAUDE.md`
+       decía 33 y pasa a 35;
+     - una fila nueva en `README.md`, `.claude/README.md` (tabla y árbol) y `.claude/skills/SKILLS_README.md`;
+     - `GEMINI.md` se regeneró con `npm run sincroniza:gemini` y quedó igual, porque no lleva el conteo;
+     - `inventario/INVENTARIO.md` se regeneró: `TPL-skills` pasa de 38 a 39 unidades.
+- **Por qué**: el laboratorio pidió analizar `pstack/skills/poteto-mode` y crear una skill propia, `turno25-mode`
+  (2026-12-30). En vez de instalar el plugin, se adapta: los modelos, la autonomía y el formato del PR de pstack chocan
+  con C8, con la firma por fusión y con el formato de la casa. Lo que no se adoptó, y por qué, está en `ORIGEN.md`. Lo
+  más visible: `no-comments` se queda en una pasada sobre el diff propio, porque los comentarios de este repo guardan
+  el porqué de muchas decisiones.
+- **Evidencia** (2026-12-30, en el worktree):
+  - **Capa A**: 224/224, con los 8 contratos de `turno25-mode`. Ocho siembras, una por contrato, y cada una tumba la
+    capa A en el suyo (1 de 224): poner la bandera en `false`; quitar la precedencia; quitar «antes que nada»; cambiar
+    `routing-modelos.json` por «el routing»; cambiar «es del laboratorio» por «pide permiso»; quitar «primero en
+    pequeño»; escribir `claude-opus-5-5` en la skill; y escribir `gh pr merge`. Restaurado el archivo (`cmp` idéntico),
+    224/224 otra vez.
+  - `quick_validate.py` de `skill-creator`: estructura válida.
+  - `mide:contexto`: lo que se paga en cada sesión se queda en 12203 de 12500. La skill es solo manual, y las
+    descripciones de las dos skills así suman 267 tokens, que se pagan solo al invocarlas. En opencode, que no conoce
+    la bandera, se listan siempre.
+  - `verify:gobernanza` 183/183, `revisa:readmes` y `revisa:memoria` en orden.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **el contrato lee solo `SKILL.md`.** Los playbooks y `trabajador.md` no tienen contrato de capa A: un cambio ahí
+    es CDC igual, pero ningún gate lo caza;
+  - **la capa B** la decide el laboratorio. No hay caso-trampa para el modo;
+  - **la conducta no está medida.** Este CDC prueba que las reglas están escritas y que no se pierden, no que una
+    sesión con `/turno25-mode` trabaje mejor. Medirlo pide una tanda de trayectorias con y sin el modo;
+  - **pstack sigue moviéndose** (el commit leído es del 2026-12-30). Nada lo vigila: traer cambios de la fuente es
+    otro CDC.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
