@@ -451,6 +451,10 @@
         "porque": "el modelo de cada explorador y crítico sale de su clase en el routing pineado (C8), no de la skill"
       },
       {
+        "patron": "npm run como-funciona",
+        "porque": "la skill pasa por el trío: sin el comando, la explicación vuelve a salir de un hilo que nadie supervisa y las citas no se comprueban"
+      },
+      {
         "patron": "busqueda-y-exploracion",
         "porque": "los exploradores van en el nivel de su clase; una clase sin nombrar hereda el default caro y el ahorro se pierde en silencio"
       },
@@ -460,7 +464,7 @@
       },
       {
         "patron": "trabajador\\.md antes que nada",
-        "porque": "la skill no llega sola a un subagente: la primera línea del encargo es el camino para que viajen las reglas de secretos y de dato no confiable"
+        "porque": "las reglas de secretos y de dato no confiable viajan a cada agente del trío en la primera línea de su encargo (la pone el motor; su prueba lo comprueba)"
       },
       {
         "patron": "No se lee la rama `golden-sets`",
@@ -475,8 +479,8 @@
         "porque": "AGENTS.md: a la persona no se le muestran rutas internas; pstack escribe para un ingeniero que las usa"
       },
       {
-        "patron": "\\*\\*sin ancla\\*\\*",
-        "porque": "un crítico que recibe la conclusión de quien lidera confirma lo que ya se pensaba"
+        "patron": "\\*\\*[Ss]in ancla",
+        "porque": "un crítico que recibe la conclusión de quien lidera confirma lo que ya se pensaba; la entrada del departamento no tiene dónde ponerla, y la skill lo dice"
       },
       {
         "patron": "Nada se arregla aquí",

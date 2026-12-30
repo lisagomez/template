@@ -1,0 +1,13 @@
+{
+  "departamento": "como-funciona",
+  "version": "1",
+  "_comentario": "Reglas del departamento: deciden qué hallazgo, explicación o crítica se acepta. Cambiar este archivo es CDC (C1), y su huella viaja en cada veredicto. Las infirmables no se apagan con firma: una cita falsa engaña a quien confía en la explicación, y un secreto en el paquete se queda en el volumen y en el transcript.",
+  "gates": [
+    { "regla": "solo_lo_suyo", "runner": "chequeo", "chequeo": "solo_lo_suyo", "timeout_ms": 10000, "descripcion": "El workspace trae los archivos de su tipo de tarea, y nada más" },
+    { "regla": "forma", "runner": "chequeo", "chequeo": "forma", "timeout_ms": 10000, "descripcion": "El artefacto cumple el contrato del tipo; la explicación trae Resumen y Cómo funciona" },
+    { "regla": "citas_existen", "runner": "chequeo", "chequeo": "citas_existen", "infirmable": true, "timeout_ms": 60000, "descripcion": "Cada cita apunta a un archivo del repo que existe, y su literal está en esa línea (con dos de holgura)" },
+    { "regla": "etiquetas_honestas", "runner": "chequeo", "chequeo": "etiquetas_honestas", "timeout_ms": 10000, "descripcion": "Una afirmación «medido» lleva cita; una crítica «sana» no trae hallazgos" },
+    { "regla": "sin_secretos", "runner": "chequeo", "chequeo": "sin_secretos", "infirmable": true, "timeout_ms": 10000, "descripcion": "Nada en el paquete tiene forma de credencial" },
+    { "regla": "explicacion_fiel", "runner": "modelo", "activo": false, "descripcion": "Declarada e inactiva: que la explicación diga lo que el código hace lo juzga quien lidera y el laboratorio, con las citas ya comprobadas. Activarla sin runner real impide arrancar" }
+  ]
+}

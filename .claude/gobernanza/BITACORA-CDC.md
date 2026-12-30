@@ -5083,3 +5083,119 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **pstack sigue moviéndose.** Nada lo vigila: traer cambios de la fuente es otro CDC.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — la skill `como-funciona` pasa a ejecutarse por el trío: la puerta corre el departamento `como-funciona` en vez de lanzar subagentes en la sesión — radio: skill (cambian `SKILL.md`, `ORIGEN.md` y su contrato de capa A; sale `references/`); sin modelo, prompt de sistema, `settings.json` ni `gates.json`
+
+- **Cambio** (rama `como-funciona/trio`, desde `main` `e395bfc9`):
+  1. **`SKILL.md`**: la puerta del trío. Lo trivial lo contesta quien lidera; lo demás, `npm run como-funciona`.
+     Trae la tabla de papeles (de pstack al trío, con la clase del routing de cada uno) y cómo leer el informe
+     (`lista`, una tarea escalada, `rechazada`). La crítica sigue con el juicio de quien lidera. La descripción no
+     cambia.
+  2. **`ORIGEN.md`**: lo que cambió al pasar al trío. Vuelve el explicador aparte, y entran el Supervisor, el agente
+     de solo lectura y los exploradores en paralelo con un grupo de Ejecutores.
+  3. **`references/`**: `explorador.md` y `critico.md` salen, porque los encargos viven ahora en la herramienta
+     con salida estructurada. `rubrica.md` se mueve a `tools/como-funciona/prompts/`.
+  4. **Contrato de capa A**: entra `npm run como-funciona` (la skill pasa por el trío); «sin ancla» acepta la
+     mayúscula; cambian los porqué de dos patrones. Quedan diez patrones y una forma prohibida.
+- **Por qué**: el laboratorio decidió, con el #522 aún abierto, que «en el repo del template el trío sería el símil de
+  los modelos de pstack». El #522 se fusionó con la versión de subagentes en la sesión (la entrada anterior, que queda
+  como está). Este CDC lleva la skill a la versión decidida. El departamento que la ejecuta entra en la entrada
+  siguiente.
+- **Evidencia** (2026-12-30, en el worktree):
+  - **Capa A**: 239/239, con los 11 contratos de `como-funciona`. Once siembras, una por contrato, y cada una deja
+    la capa A en rojo en el suyo (1 de 239). Restaurado el archivo (`cmp` idéntico), 239/239 otra vez.
+  - `quick_validate.py` de `skill-creator`: estructura válida.
+  - `mide:contexto`: sin cambio. La descripción cuesta 104 tokens por sesión y lo que se paga en cada sesión queda
+    en 12307 de 12500.
+  - `verify:gobernanza`, `revisa:readmes` y `revisa:memoria` en orden. El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **la conducta no está medida.** No hay prueba de que el modelo elija la skill ante «¿cómo funciona X?»;
+  - **el contrato lee solo `SKILL.md`.** Los encargos y la rúbrica los cuidan las pruebas de la herramienta, no la
+    capa A;
+  - **la skill depende de `trabajador.md` de `turno25-mode`.** Si se mueve, `npm run como-funciona` no arranca y
+    lo dice.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — el trío recibe su primer agente de código: el departamento `como-funciona`, con un `claude -p` de solo lectura como motor — radio: superficie de herramientas del agente (un motor que lanza `claude -p`), prompts nuevos (tres encargos y una rúbrica), las reglas de un departamento nuevo del trío y un script de npm; sin modelo nuevo ni cambio de routing, sin `gates.json` ni `settings.json`
+
+- **Cambio** (misma rama):
+  1. **`tools/como-funciona/`**, nuevo:
+     - `src/contrato.ts`: la forma de los datos. Tres artefactos (hallazgos, explicación con sus afirmaciones, crítica);
+       toda afirmación lleva etiqueta, y una cita es archivo, línea y un literal de una sola línea;
+     - `src/agente.ts`: el `claude -p`. Lleva `Read`, `Grep` y `Glob`, y ninguna otra herramienta. No usa hooks, MCP ni
+       skills, y no guarda la sesión. Tiene negada la lectura de `.env*`, `.git`, las worktrees ajenas, los datos de
+       trayectorias y `node_modules`. Usa salida estructurada y un tope por llamada (`--max-budget-usd`). El prompt va
+       por stdin, `CLAUDECODE` no pasa, y al vencer se corta el grupo de procesos entero;
+     - `src/motor.ts`: arma el encargo de la plantilla, llama con el modelo de la clase y anota el gasto antes de
+       seguir, también si la llamada falló. Corrige el número de línea de una cita cuyo literal sí está en el archivo;
+     - `src/chequeos.ts` y `reglas/como-funciona.json`: el Supervisor. Corre cinco chequeos (`solo_lo_suyo`, `forma`,
+       `citas_existen`, `etiquetas_honestas` y `sin_secretos`). `citas_existen` y `sin_secretos` son infirmables;
+       `forma`, `citas_existen` y `sin_secretos` las exige el código. `explicacion_fiel` queda declarada con
+       `runner: modelo` e inactiva;
+     - `src/departamento.ts`: las fases (explorando, explicando, criticando, lista), sin modelo. Cada tarea lleva su
+       clase del routing. Lo escalado se nombra y no entra a la fase siguiente;
+     - `src/laboratorio.ts`: el trío en proceso, con hasta cuatro Ejecutores tras un solo puerto para que los
+       exploradores corran en paralelo;
+     - `prompts/`: los encargos de explorar, explicar y criticar, y la rúbrica, adaptados de pstack;
+     - `pruebas/`: 28 pruebas, sin modelo y sin red.
+  2. **`scripts/como-funciona.ts`** y `npm run como-funciona`. Por defecto muestra el plan sin llamar a ningún modelo;
+     con `--ejecuta`, corre y gasta del plan del laboratorio. El modelo de cada clase sale de `routing-modelos.json`
+     (`niveles` y el bloque `arnes`), y una clase sin modelo en el arnés no corre.
+  3. **Clases**: `busqueda-y-exploracion`, `diseno-de-arquitectura`, `revision-de-codigo` y `decision-de-gobernanza`.
+     Todas estaban asignadas; el routing no cambia.
+  4. **Inventario**: el activo `TPL-como-funciona`, y una línea en los casos de uso del README del trío.
+- **Por qué**: el README del trío dice que darle un agente de código es un CDC aparte. Este agente lee y nada más: no
+  escribe, no corre comandos y no sale a la red salvo hacia Anthropic, el proveedor de la sesión. Tiene menos radio que
+  el de la autocobertura, que ejecuta lo generado y sigue con candado.
+- **Evidencia** (2026-12-30, medido):
+  - **Suite**: 28/28 sin modelo. Cubre la superficie del agente, el proceso con un `claude` falso (stdin, `CLAUDECODE`,
+    `cwd`, binario inexistente, vencimiento) y cada chequeo con su siembra en rojo. Del trío entero cubre las fases, las
+    clases y los modelos, el reintento con observaciones, la escalada, una clase sin modelo, el «todavía no» y la
+    corrección de líneas.
+  - **Sonda**: con un `.env.sonda` de contenido inocuo, el agente no lo pudo leer ni con `Read` ni con `Grep`. Costó
+    0,05 USD.
+  - **Llamada mínima**: 5 s y 0,055 USD. Trajo la línea exacta y no creó ninguna trayectoria (83 → 83): los hooks no
+    corren.
+  - **Corrida 1**: falló en 1 s, sin gasto. `claude` rechazó la cabecera `$schema` 2020-12 de zod. El trío escaló las
+    tareas y rechazó la solicitud con el motivo. El arreglo fue draft-7 sin cabecera, con su prueba.
+  - **Corrida 2** (pregunta real, dos ángulos y críticos): `lista` en 916 s, con 8 llamadas. Costó 4,68 USD por las
+    tarifas del routing y 6,21 según `claude`, en equivalente de API:
+    - cada explorador (haiku) costó de 0,22 a 0,31 por llamada, el explicador (opus) 1,91, el crítico opus 1,97 y el
+      sonnet 1,03;
+    - un explorador se aprobó al segundo intento y el otro se escaló tras tres. El explicador y los dos críticos
+      pasaron al primero.
+
+    Revisé en el código siete afirmaciones centrales de la explicación y se sostienen. Los críticos dieron 8 y 2
+    hallazgos; dos son sobre el código de este departamento:
+    - el «todavía no» era un rechazo terminal. Arreglado: ahora es `pregunta` y la fase sigue;
+    - el chequeo de tipo desconocido no se alcanza porque el motor falla antes. Anotado.
+  - **Las citas**: los rechazos de los exploradores fueron citas que juntaban líneas o tenían el número corrido. Se
+    arregló en tres pasos:
+    - el esquema prohíbe el salto de línea en el literal, y las plantillas piden una sola línea;
+    - el hallazgo dice «junta varias líneas» cuando es eso;
+    - el motor corrige el número cuando el literal sí está en el archivo.
+
+    Con las salidas reales de las corridas 2 y 3 reprocesadas, el explorador escalado de la corrida 3 habría pasado al
+    primer intento (de 1 cita mala a 0). La corrida 3 corrió solo los exploradores y costó 1,33 USD.
+  - **Corrida 4** (la versión final, por `npm run como-funciona`, sin críticos): `lista` en 550 s, con 5 llamadas.
+    Costó 1,96 USD por las tarifas del routing y 2,60 según `claude`:
+    - el explorador del Orquestador pasó al primer intento; el motor le corrigió un número de línea;
+    - el del Supervisor se escaló tras tres. Sus citas parafraseaban el código: no se sostenían 20 de 32, 6 de 33 y 2
+      de 30. Eso el motor no lo corrige, ni debe;
+    - el explicador pasó al primer intento.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **el costo.** Una pregunta compleja con críticos ronda 5 o 6 USD equivalentes de API, y sale del plan del
+    laboratorio. Los topes por defecto (4 por tarea y 20 por corrida) y por llamada (1, 2 y 2) los puse yo;
+  - **el explorador en el nivel ligero parafrasea lo que cita.** En las tres corridas que llegaron a explorar hubo
+    seis tareas de exploración. Tres se aprobaron (una al primer intento y dos al segundo) y tres se escalaron, todas
+    del ángulo del Supervisor. Pasar los exploradores a una clase del nivel capaz (`investigacion-de-hechos`)
+    probablemente lo arregle. Eso es **inferido**: no está medido, y cuesta más por llamada. La decisión es del
+    laboratorio (C8);
+  - **lo que la crítica encontró en el trío no se arregla aquí**, porque es del trío: `no_ejecutable` no escala, una
+    tarea que muere en `rechazada` no la recupera nadie, las observaciones se cortan a 20 en silencio y «un solo
+    escritor» es una convención;
+  - **`explicacion_fiel` sigue inactiva**: el juicio de si la explicación es fiel es humano;
+  - **lo que viaja a Anthropic** es el código que el agente lee, lo mismo que en una sesión. Lo negado no se lee.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y la suite de la herramienta en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
