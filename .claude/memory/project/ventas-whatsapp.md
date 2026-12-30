@@ -197,3 +197,13 @@ desplegó sin la opción: puerta cerrada, sin compartimentos. Los dos ids se ide
 a Meta, no por el orden en que llegan. El laboratorio revocó el token de Cloudflare (inválido en la API, copia local
 borrada): otro despliegue pide uno nuevo. Queda: rotación, límite de peticiones y las cinco condiciones antes del
 primer token real.
+
+**2026-12-30, la revisión de la app enviada.** Para ser Tech Provider (la ruta del 26/12), el laboratorio envió la
+revisión de «Turno25 Agencia» con `whatsapp_business_messaging`, `whatsapp_business_management` y `public_profile`
+(este lo puso Meta por Facebook Login for Business; no se borra). El panel dijo «la mayoría en 20 días». Lo enviado
+(textos, videos y respuestas) está en `piloto/ALTA-EN-META.md`, sección 2 bis. En manejo de datos se declaró solo
+Cloudflare: **antes de encender el modelo real o de alojar la app, se actualiza esa respuesta en Meta**. No hay
+política escrita para solicitudes de autoridades («None of the above»); escribirla quedó ofrecido. Incidente del día en
+`INCIDENTES.md`: el token temporal de API Setup quedó legible en fotogramas que abrí. El laboratorio quitó la
+integración comercial (revocado); el aprendizaje y el caso son CDC pendientes. Al revisar una grabación: primero en
+pequeño, tapar, y luego mirar la copia.
