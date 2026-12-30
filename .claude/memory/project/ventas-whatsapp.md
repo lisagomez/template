@@ -1,6 +1,6 @@
 # WhatsApp: vendedor IA y modo agencia
 
-**Al día al:** 2026-12-29
+**Al día al:** 2026-12-30
 
 > **25/12, el modo agencia:** el laboratorio quiere operar WhatsApp Business por API **como agencia** que maneja los
 > WhatsApp de sus clientes. El diagnóstico de ese día:
@@ -186,6 +186,14 @@ contrato y el aviso, y una corrida de punta a punta).
 secreto cargados, Meta aceptó el par). El token de la cuenta es de 7 días (vence el 2027-01-05): revocarlo al terminar.
 Las llaves son de prueba: antes del primer token real, otras, respaldadas. Comprobado en vivo: 401 y 403, el canje
 llega a Meta, seudónimo y registro. La URL y el id de la cuenta no van al repo, que es público. Para probar con el
-número de prueba, el laboratorio eligió (opción A) una **puerta de prueba** (rama `ventas-whatsapp/custodio-puerta-de-prueba`):
+número de prueba, el laboratorio eligió (opción A) una **puerta de prueba** (#518, fusionado el 29/12):
 la administración siembra el token temporal de 24 h; abierta, no entra ningún cliente real, y con uno guardado no se
 usa; se abre solo con `--var CUSTODIO_PUERTA_PRUEBA:1`. Paquete: 219 de 219; 45 contrapruebas (28 + 17).
+
+**2026-12-30, probado con el número de prueba.** Desplegado desde `main` con la puerta abierta. El laboratorio agregó su
+WhatsApp como destinatario y guardó el token temporal con `~/guarda-token-prueba-meta.sh`. Se sembró, se borró la copia
+local y salió `hello_world` por el custodio con la credencial de la app: **llegó**. Después se retiró el token y se
+desplegó sin la opción: puerta cerrada, sin compartimentos. Los dos ids se identifican con una consulta de solo lectura
+a Meta, no por el orden en que llegan. El laboratorio revocó el token de Cloudflare (inválido en la API, copia local
+borrada): otro despliegue pide uno nuevo. Queda: rotación, límite de peticiones y las cinco condiciones antes del
+primer token real.

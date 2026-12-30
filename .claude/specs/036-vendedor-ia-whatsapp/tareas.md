@@ -108,8 +108,8 @@
       Hecho cuando: los tokens viven en un vault fuera del entorno y de la memoria del proceso, con rotación escrita.
       Avance (2026-12-28): decidida por el laboratorio (Cloudflare, el custodio envía, token de sistema de 60 días) y
       construida contra el simulador, con la rotación escrita en el README de la herramienta. Desplegada el 2026-12-29
-      en la cuenta de Cloudflare `t25-custodio`, sin ningún token real; falta la prueba con el número de prueba (por la
-      puerta de prueba, plan § «El custodio de los tokens»).
+      en la cuenta de Cloudflare `t25-custodio`, sin ningún token real. Probada el 2026-12-30 con el número de prueba,
+      por la puerta de prueba: la plantilla llegó y la puerta quedó cerrada (plan § «El custodio de los tokens»).
 - [ ] **TAR-30 · Procesador de pagos** (P-03).
       Hecho cuando: el pago se verifica contra la API del procesador elegido antes de marcar «pagado».
 - [ ] **TAR-31 · Retención y borrado** (P-07).

@@ -159,7 +159,8 @@ simulador fiel de Meta, sin un número real.
   impide, pero no están construidas (`piloto/REPORTE.md`).
 - **No guarda todavía ningún token real.** El custodio corre desde el 2026-12-29 en la cuenta de Cloudflare
   `t25-custodio` del laboratorio (cuenta 4 de `docs/CLOUDFLARE-PANEL.md`), solo para el número de prueba de
-  Meta: un token de cliente pide antes las cinco condiciones del Anexo A de la AISIA del borde.
+  Meta, con el que se probó el envío el 2026-12-30. Un token de cliente pide antes las cinco condiciones del
+  Anexo A de la AISIA del borde.
 - **No da de alta pymes reales ni comparte crédito real**: el BSP y la línea de números corren
   contra el simulador. Falta ser Tech Provider y elegir proveedor de números (`piloto/`, P-09 y P-10).
 - No reasigna un número liberado antes de su cuarentena, aunque sobre presupuesto: los clientes del
