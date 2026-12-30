@@ -27,7 +27,7 @@
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — zip para la empresa (`empaqueta:oraculo`), respaldo y `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA y anexos firmados; qué falta antes de una clínica.
 - [Glosario de Meta](project/glosario-meta.md) — fórmulas de Meta con su cita; L9 en todo el repo.
-- [WhatsApp](project/ventas-whatsapp.md) — modo agencia en `main` (#513); Turno 25 verificado; custodio (P-02) en `t25-custodio`, probado con el número de prueba (30/12); sin token real.
+- [WhatsApp](project/ventas-whatsapp.md) — modo agencia en `main` (#513); custodio (P-02) probado con el número de prueba; revisión de la app de Meta enviada (30/12); sin token real.
 - [Servicio del grafo](project/servicio-del-grafo.md) — `grafo/` y las verticales de Hermes por MCP, con v1.0.8 y herramientas mínimas.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 

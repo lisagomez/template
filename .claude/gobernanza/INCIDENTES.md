@@ -114,3 +114,28 @@ escribió.
   - Gate: `prueba:grafo` corre `test_secretos.py`, en `validate` desde el 2026-12-17 (entrada del padrón firmada ese
     día) y en el CI de GitHub desde el 2026-12-20 (#451). La entrada del 2026-12-16 decía «pendiente»: ya no lo está.
   - Riesgo residual: ninguno. Las claves expuestas murieron con su contenedor.
+
+### 2026-12-30 — Un token temporal de Meta, legible en fotogramas que el agente abrió al revisar un video — vector abierto
+- **Qué pasó**: para la revisión de la app de Meta (Tech Provider), el laboratorio grabó el panel API Setup enviando la
+  plantilla de prueba. Al generar el token temporal, Meta lo escribe dentro del cURL del panel. Para comprobar que la
+  grabación no mostrara datos ajenos, el agente extrajo fotogramas y los abrió: una hoja de contacto y un recorte, hecho
+  para ubicar dónde taparlo, mostraban el token completo y legible. Después, una captura del laboratorio de la misma
+  página volvió a mostrarlo. Es un token de usuario de la cuenta del laboratorio, con los permisos de WhatsApp de la
+  app «Turno25 Agencia», y vence a las 24 h.
+- **Cómo se detectó**: el propio agente, al ver la hoja de contacto. Ningún gate mira las imágenes que abre el agente.
+- **Contención**: el video que se subió a Meta es una copia con el token tapado y sin audio, revisada cada medio
+  segundo; el original no se subió. El laboratorio quitó la integración comercial «Turno25 Agencia» de su cuenta de
+  Facebook el mismo día, lo que revoca el token. No se verificó por API: el agente no tiene el token y no lo transcribe
+  de una imagen. No está en el árbol ni en la historia de git. La transcripción no se puede borrar.
+- **Clasificación**: salió un secreto real y temporal a la transcripción. Ningún dato personal de terceros, así que no
+  aplica la §4: el número que se ve en el video es el del propio laboratorio, que lo dio. ¿Lo detuvo un gate? No.
+  ¿Ningún gate lo vio? Ninguno: **vector abierto**. La causa fue mirar a resolución legible, antes de taparla, una
+  imagen que podía llevar un secreto. La misma clase que el `repr` del 2026-12-16, por otra puerta.
+- **Arreglo**: en `tools/ventas-whatsapp/piloto/ALTA-EN-META.md`, sección 2 bis, el video del permiso de mensajes avisa
+  que el cURL lleva el token y que se tapa antes de subirlo.
+- **Cierre** (las tres, o no está cerrado): **abierto**. Las piezas son CDC y las decide el laboratorio.
+  - Caso de regresión: pendiente. Es conducta del agente, así que va a `golden-sets`; su contenido no se escribe aquí.
+  - Aprendizaje: pendiente, en `.claude/rules/aprendizajes-gobernanza.md`, como otra viñeta de la entrada de los
+    secretos en pantalla: una captura o un video que puede llevar un secreto (un cURL, un panel de tokens) se mira
+    primero en pequeño para ubicar la zona, se tapa, y solo la copia tapada se mira legible.
+  - Riesgo residual: ninguno sobre el token, revocado por el laboratorio y que además vence solo.

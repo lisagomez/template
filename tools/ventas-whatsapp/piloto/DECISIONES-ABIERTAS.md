@@ -45,8 +45,10 @@
 6. ☐ **Nuestra app de Meta como Tech Provider** (N-02): verificación de nuestro negocio, revisión de
    la app con los permisos avanzados y Embedded Signup configurado. Los pasos, verificados contra Meta el
    2026-12-13, en `ALTA-EN-META.md`. La verificación del negocio (Turno 25) se envió el 2026-12-25, con
-   el dominio ya verificado, y Meta la aprobó (vista el 2026-12-28): sección 1 bis de esa lista. Falta
-   la revisión de la app y el Embedded Signup. La pyme entra por Embedded
+   el dominio ya verificado, y Meta la aprobó (vista el 2026-12-28): sección 1 bis de esa lista. La
+   revisión de la app se envió el 2026-12-30 (sección 2 bis): falta su resultado y el Embedded Signup.
+   Antes de encender el modelo real o de alojar la app, se actualiza en Meta la respuesta de proveedores
+   (manejo de datos). La pyme entra por Embedded
    Signup con su portafolio y su WABA; **método de pago registrado en Meta** por la pyme (Tech
    Provider) o nuestra línea de crédito compartida (Solution Partner, P-10). Sin él, desde el
    1/oct/2026 no se entregan mensajes de servicio.

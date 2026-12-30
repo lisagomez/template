@@ -89,7 +89,7 @@ En el portafolio:
 10. **Los interruptores de «Data sharing» se dejaron apagados.** Encenderlos manda a Meta eventos de los mensajes de
     los clientes de las pymes: es una decisión sobre datos de terceros, de C4 [decisión del laboratorio].
 
-## 2. App de WhatsApp como Tech Provider (App Review: ~24 h en promedio)
+## 2. App de WhatsApp como Tech Provider (App Review: ~24 h según Meta; el panel, «la mayoría en 20 días»)
 
 1. Crear la app con el caso de uso **«Connect with customers through WhatsApp»**, tipo Business, conectada al
    portafolio [GS, TP, RES, UC-WA]. Desde octubre de 2026 nace como «Direct Integrator» y pasa a Tech Provider por
@@ -117,6 +117,87 @@ En el portafolio:
 cada pyme). Lo que era Solution Partner hoy se llama **«Technology Partner with the Reseller add-on»**: comparte su
 línea de crédito y responde por todo el gasto. El paso intermedio, **Tech Partner**, pide 2,500 mensajes diarios
 promedio, 10 cuentas activas, calidad y el curso Blueprint, y se tramita en Partnership Home.
+
+## 2 bis. La revisión que se envió (2026-12-30)
+
+El laboratorio la envió el 2026-12-30 desde **Use cases → Customize → Tech Provider onboarding → paso 2**, con la
+verificación ya aprobada. Al enviar, el panel dijo «Review in progress» y que **la mayoría se revisan en 20 días**
+[observó]; la página de Meta dice ~24 h en promedio [AR-WA].
+
+**Lo que pidió el formulario, en orden** [observó]:
+1. **Allowed usage**, por permiso: una línea de «Business Description», el texto, el video, las llamadas de prueba
+   («Completed»: contaron el envío y dos consultas de solo lectura del mismo día, hechos con el token temporal) y la
+   casilla de uso permitido. Meta ofrece un texto suyo hecho con IA («Use This»): no se usó, porque prometía lo que la
+   app no hace. **`public_profile`** entró solo en la lista (la app tiene Facebook Login for Business, con el que
+   entra cada cliente al alta incrustada) y pidió únicamente la casilla. No se borra.
+2. **Data handling**, con las respuestas de la tabla de abajo.
+3. **Reviewer instructions**: pide antes una plataforma. Se agregó **Website** (`https://turno25.com/`) en App settings →
+   Basic. Las preguntas: instrucciones para el revisor (que confirmen el uso de las APIs de Meta y de Facebook Login),
+   «¿Facebook Login integrado?» (**No**, todavía no hay alta incrustada) y códigos de acceso (opcional: «Not
+   applicable»).
+
+**Data handling, lo declarado.** Se responde lo que existe hoy:
+
+| Pregunta | Respuesta |
+|---|---|
+| Procesadores con acceso a los datos de Meta | Sí: **Cloudflare, Inc.** (el custodio), categoría «IT solutions and services, including cloud storage and processing», en **Estados Unidos** (donde guarda y descifra) y **México** (donde suele entrar cada petición a su red) |
+| Responsable de los datos | el nombre legal de la verificación del negocio, con «(Turno25)», en **México** |
+| Datos entregados a autoridades por seguridad nacional en 12 meses | No |
+| Políticas ante solicitudes de autoridades | «None of the above»: no hay ninguna escrita |
+
+**Antes de encender el modelo de IA real o de alojar la app con otro proveedor, se actualiza esta respuesta en Meta**:
+el texto de los mensajes llegará a ese proveedor. Y si se escribe una política para solicitudes de autoridades
+(revisar la legalidad, impugnar, entregar lo mínimo, documentar), también se actualiza.
+
+**Los videos**, uno por permiso:
+- **`whatsapp_business_messaging`**: API Setup a un lado y WhatsApp Web al otro, con «Send message» y la llegada del
+  mensaje. **Al generar el token, Meta lo escribe dentro del cURL del panel**: se tapa antes de subir el video (se subió
+  una copia con esa franja en gris y sin audio). Que la grabación no tome la lista de chats ni las barras del navegador.
+- **`whatsapp_business_management`**: la creación de una plantilla de utilidad en WhatsApp Manager, en la cuenta de
+  prueba. La primera copia, muy comprimida, se veía borrosa al moverse y la palomita no se marcó; con una copia de
+  calidad (sin audio, ~6 MB por 5 minutos) se marcó.
+
+Los textos que se enviaron:
+
+`whatsapp_business_messaging`:
+
+```text
+Turno 25 is a marketing agency in Mexico. Small businesses that hire us (for example dental clinics, beauty salons and local shops) connect their own WhatsApp Business number to our app with Embedded Signup. Our app then uses whatsapp_business_messaging on that client's number to:
+
+1. Receive the messages their customers send and reply with an AI assistant restricted to that business: its services, prices, opening hours, location, booking an appointment or taking an order. It does not answer general questions unrelated to the business.
+2. Hand the conversation to the business owner when the customer asks for a person or the assistant is not sure. The owner keeps replying from the WhatsApp Business app on the same number (coexistence).
+3. Send approved utility templates the customer is expecting, such as an appointment confirmation or reminder, and mark incoming messages as read.
+
+Clients do not call the API themselves. They connect their number once with Embedded Signup, Turno 25 configures the assistant with their business information, and they review conversations and take over chats from their phone. Messages are only sent from the client's own number, on the client's behalf, and each client pays Meta for its messages with its own payment method.
+
+The video shows a message sent with the API Setup cURL from the test number to a test recipient, and the message arriving in the WhatsApp client.
+```
+
+`whatsapp_business_management`:
+
+```text
+We use whatsapp_business_management only on the WhatsApp Business Accounts that our clients share with us through Embedded Signup, to:
+
+1. Subscribe our app to the client's WhatsApp Business Account webhooks, so we receive their customers' messages and account updates, and unsubscribe it when the client leaves our service.
+2. Register the client's phone number for the Cloud API.
+3. Create and submit for approval the message templates the client needs (for example, an appointment confirmation) and check their review status.
+
+We do not access assets a client has not shared with us. Each client's access token is stored encrypted in a dedicated vault, separate from the application, and is never shown to the app or to our staff.
+
+The video shows a utility template being created and submitted for approval in WhatsApp Manager.
+```
+
+Instrucciones para el revisor:
+
+```text
+There is no login or user interface for reviewers yet: Turno 25 Agencia is a backend integration for our agency's clients, so no test credentials are needed.
+
+Meta APIs used: the WhatsApp Cloud API (whatsapp_business_messaging) to send and receive messages on our clients' own numbers, and the WhatsApp Business Management API (whatsapp_business_management) to subscribe webhooks, register phone numbers and manage message templates.
+
+Facebook Login: not integrated yet. After Tech Provider approval we will add Embedded Signup (Facebook Login for Business) on turno25.com so clients can connect their own WhatsApp Business Accounts; public_profile is only the default permission of that login. We do not request email, user_friends or any other user data.
+
+How to verify: the two screen recordings show each permission in use: (1) whatsapp_business_messaging: a message sent with the API Setup cURL from our test number to a test recipient and received in WhatsApp Web; (2) whatsapp_business_management: a utility message template created and submitted for review in WhatsApp Manager.
+```
 
 ## 3. Embedded Signup (se configura antes; se usa con la primera pyme)
 
@@ -153,7 +234,8 @@ promedio, 10 cuentas activas, calidad y el curso Blueprint, y se tramita en Part
 
 1. Al empezar con la Cloud API, Meta crea una cuenta, una Messaging account y un **número de prueba** que envía
    plantillas sin método de pago [ABOUT, GS]. Cuántos destinatarios admite: **NO VERIFICADO** (el «hasta 5» es de la
-   versión anterior de la página).
+   versión anterior de la página). El panel API Setup dice que el número de prueba envía gratis **90 días** [observó,
+   2026-12-30].
 2. La **cuenta sandbox** de Embedded Signup (Quickstart → Partner Tools): 90 días, una a la vez, hasta 5
    destinatarios [ES, CALL-SB]. Una página dice que es solo para Tech Partners [CALL-SB] y otra no lo restringe [ES]:
    que un Tech Provider la pueda reclamar, **NO VERIFICADO**.
@@ -189,6 +271,7 @@ asume lo viejo. Lo demás sigue pendiente.
 | modelo de cuentas | una WABA | WhatsApp account (el número) + Messaging account (plantillas, cobro, webhooks); obligatorio en el primer semestre de 2028 [AME]. **Al día**: `canal.wabaId` es la Messaging account y `canal.cuentaWhatsappId`, la otra |
 | `src/meta/tarifas.ts`, cupo de 1,000 | `verificado: false` (solo lo publicaban proveedores) | está en la página oficial de precios: P-06 se puede cerrar del lado de la documentación [PRC]. **Al día** |
 | `DECISIONES-ABIERTAS.md`, P-10 | «Solution Partner» | «Technology Partner with the Reseller add-on» [RES] |
+| `src/meta/graph.ts`, `VERSION_GRAPH` | `v24.0` | el cURL de API Setup ya usa `v25.0` [observó, 2026-12-30]; la v24 respondió ese día. Pendiente |
 
 La ventana gratis por anuncio (72 h → hasta 7 días) se corrigió en el mismo commit que esta lista.
 
