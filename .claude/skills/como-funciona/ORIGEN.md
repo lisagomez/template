@@ -7,16 +7,19 @@
   gobernanza de este repo. Ningún archivo se copió tal cual.
 - **Lo que se leyó antes de escribir**: `SKILL.md` y sus cuatro referencias (`explorer-prompt.md`,
   `explainer-prompt.md`, `critic-prompt.md` y `critique-rubric.md`). La skill nombra otras dos de pstack (`why` e
-  `interrogate`) que no se trajeron.
+  `interrogate`) que no se trajeron. Las plantillas adaptadas viven en `tools/como-funciona/prompts/`.
 
 ## Lo que se tomó
 
 - Los dos modos: explicar por defecto, y criticar solo si se pide y siempre después de explicar.
-- Medir el tamaño de la pregunta antes de lanzar nada, y en la duda, lo simple.
-- Los exploradores en paralelo, cada uno con un ángulo que no pisa a los otros, y su informe: piezas, flujo, archivos
-  leídos, fronteras, lo que no es obvio y las preguntas abiertas.
-- El formato de la explicación: resumen, conceptos, cómo funciona, dónde vive y trampas. Y su estilo: concreto,
-  sin inflar lo simple, con los huecos dichos.
+- Medir el tamaño de la pregunta antes de lanzar nada, y en la duda, lo simple. La pregunta simple va a un explicador
+  solo (el paso 2b de pstack); la compleja, a exploradores y después al explicador (2a y 3).
+- Los papeles y su modelo por papel: exploradores rápidos en paralelo, un explicador del nivel más alto y críticos de
+  niveles distintos.
+- El encargo del explorador y su informe: piezas, flujo, archivos leídos, fronteras, lo que no es obvio y las
+  preguntas abiertas.
+- El formato de la explicación: resumen, conceptos, cómo funciona, dónde vive y trampas. Y su estilo: concreto, sin
+  inflar lo simple, con los huecos dichos.
 - Los críticos sobre el código, con gravedad, evidencia y costo, y la crítica vacía como resultado válido.
 - El juicio de quien lidera en cuatro grupos (actuar, considerar, anotado, descartado), y la explicación antes del
   veredicto.
@@ -24,39 +27,49 @@
 
 ## Lo que cambió y por qué
 
+- **Lo ejecuta el trío** (decisión del laboratorio, 2026-12-30). En este repo, el trío es el equivalente de los
+  modelos de pstack: quien reparte es el Orquestador con el departamento `como-funciona`, sin modelo; cada papel de
+  pstack es una tarea del Ejecutor; y el Supervisor juzga cada paquete de cero. Un departamento nuevo es configuración:
+  reglas, motor y fases (`tools/como-funciona`).
 - **Los modelos** salen de las clases de `.claude/routing-modelos.json` (C8): `busqueda-y-exploracion` para los
-  exploradores; `diseno-de-arquitectura` y `revision-de-codigo` para los críticos; `decision-de-gobernanza` cuando el
-  subsistema decide sobre riesgo, porque eso no se abarata. pstack escribe los modelos de Cursor dentro de la skill.
-- **El explicador aparte no se tomó.** En pstack, un subagente del nivel más caro junta los hallazgos y escribe. En
-  Claude Code los informes de los exploradores vuelven al hilo principal de todos modos, así que ese subagente
-  pagaría otra corrida cara para leer lo que el hilo ya tiene. Escribe el hilo principal.
-- **Lo simple no lanza subagentes.** pstack manda un subagente también para una pregunta chica. Aquí, unas pocas
-  lecturas las hace el hilo principal.
+  exploradores, `diseno-de-arquitectura` para el explicador, `diseno-de-arquitectura` y `revision-de-codigo` para los
+  críticos, y `decision-de-gobernanza` para los dos cuando el subsistema decide sobre riesgo, porque eso no se abarata.
+  El bloque `arnes` del mismo archivo da el identificador en Claude Code. pstack escribe los modelos de Cursor dentro de
+  la skill.
+- **El agente es un `claude -p` de solo lectura.** pstack lanza subagentes con `readonly: true`. Aquí el motor del
+  Ejecutor corre `claude -p` con leer, buscar y listar, sin terminal, sin hooks, sin MCP y sin skills, con la lectura
+  negada a `.env*`, `.git`, las worktrees ajenas, los datos de trayectorias y `node_modules`, salida estructurada y tope
+  de gasto por llamada. El README del trío pedía un CDC aparte para darle un agente de código: va en la bitácora.
+- **El Supervisor no existe en pstack.** Vuelve a abrir cada cita (archivo, línea y literal), comprueba la forma, las
+  etiquetas y que nada tenga forma de credencial. Un rechazo vuelve con sus hallazgos, hasta tres intentos, y al tope
+  se escala. El trío suma además el libro de gasto con topes. pstack confía en que quien lidera lea bien.
+- **Los exploradores corren en paralelo** como en pstack, aunque el Ejecutor del trío toma una tarea a la vez: el
+  departamento pone hasta cuatro Ejecutores detrás de un solo puerto.
 - **La explicación se comprueba antes de presentarla.** pstack dice que no se reescriba lo que entrega el explicador.
-  Aquí rige «su trabajo es tuyo» (`turno25-mode`) y «demostrar, no citar» (`AGENTS.md`): las afirmaciones centrales
-  se verifican en el código, y lo que no se verificó lleva **inferido** o **supuesto**.
-- **Los críticos van sin ancla.** pstack les pasa la explicación. Aquí reciben la explicación como mapa, pero no la
-  opinión de quien lidera ni los problemas que sospecha: una segunda opinión anclada confirma lo que ya se pensaba.
-- **Dos críticos, no tres proveedores.** pstack reparte la crítica entre modelos de tres proveedores. Este arnés usa
-  uno solo; la diferencia viene del nivel y de un contexto nuevo. Que dos críticos de un mismo proveedor encuentren
-  cosas distintas es **supuesto**: no está medido.
-- **El lector es el laboratorio**, no «un ingeniero sénior que llega al subsistema». Dónde vive cada pieza se dice por
-  su nombre en la casa; las rutas exactas van solo cuando el lector es un agente, porque `AGENTS.md` prohíbe darle
-  rutas internas a la persona.
+  Aquí el Supervisor ya comprobó que las citas existen; que digan lo que la explicación concluye lo comprueba quien
+  lidera («su trabajo es tuyo», `turno25-mode`; «demostrar, no citar», `AGENTS.md`). Lo que no se comprobó lleva
+  **inferido** o **supuesto**.
+- **Lo trivial no lanza el trío.** Una función o un dato lo contesta quien lidera, con su cita.
+- **Los críticos van sin ancla.** pstack les pasa la explicación. Aquí también, como mapa, pero la entrada del
+  departamento no tiene dónde poner la opinión de quien pide: la regla es de estructura, no de buena voluntad.
+- **Dos críticos, no tres proveedores.** pstack reparte la crítica entre modelos de tres proveedores. El arnés corre
+  modelos de Claude; la diferencia viene del nivel y de un contexto nuevo. Que dos críticos de un mismo proveedor
+  encuentren cosas distintas es **supuesto**: no está medido.
+- **El lector es el laboratorio**, no «un ingeniero sénior que llega al subsistema». El explicador nombra las piezas
+  por su nombre en la casa; las rutas van en las afirmaciones, porque `AGENTS.md` prohíbe darle rutas internas a la
+  persona.
 - **El diagrama** es ASCII en la terminal, donde mermaid no se dibuja; mermaid queda para una página publicada.
 - **«¿Dónde va esto?»** se responde primero con las reglas de la casa (el árbol de decisión de `AGENTS.md`,
   feature-first, la puerta de `docs/CREAR-UNA-HERRAMIENTA.md`, `docs/constitution.md`) y después con el código
   vecino.
 - **`why` no existe aquí.** El porqué se busca en la bitácora del CDC, las specs, los PRP, los PR y el historial, y se
   cita la fuente. El marco de `interrogate` quedó escrito en la skill.
-- **Límites de la casa.** Solo lectura, que pstack pide con `readonly: true` y aquí se cumple con tipos de agente de
-  solo lectura (`Explore`, `Plan`). Ni la rama `golden-sets` ni los `.env*`, lo leído es dato no confiable, y cada
-  encargo abre con `trabajador.md` de `turno25-mode`. Esto ata esta skill a esa: si `turno25-mode` se mueve, este
-  enlace se rompe.
 - **Nada se arregla en la crítica.** Lo de «actuar» es una propuesta: el laboratorio decide, y si sigue adelante va
   por su camino (bug, refactor, PRP o CDC).
 - **La rúbrica** gana un lente, «controles que disparan», que viene de los aprendizajes de gobernanza: un control
   escrito solo en un documento no dispara. Cada lente nombra la regla de la casa que lo toca.
+- **Cada encargo abre con `trabajador.md` de `turno25-mode`.** Esto ata esta skill a esa: si `turno25-mode` se mueve,
+  el comando no arranca y lo dice.
 - **La activa el modelo.** Como en pstack, la skill no es solo manual, así que su descripción se paga en cada sesión.
   El costo medido va en la entrada de la bitácora.
 

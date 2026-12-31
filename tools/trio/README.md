@@ -38,6 +38,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Casos de uso
 
 - **Un departamento de landings** (`tools/landing-nicho`): otro agente pide una página por A2A y recibe un paquete aprobado.
+- **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, y el Supervisor vuelve a
+  abrir cada cita en el código. Su motor es un agente de solo lectura, con su propio CDC.
 - **Repartir trabajo en paralelo que hay que verificar**: un plan con dependencias, tope de concurrencia y presupuesto,
   en lugar de un coordinador hecho a mano. Cada sub-tarea declara su clase del routing (C8).
 - **Cualquier trabajo con un artefacto juzgable**: se declaran reglas y un motor, y el trío pone el reintento, el tope, la

@@ -6,7 +6,7 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**96 activos** cubren **431 unidades** del repo.
+**97 activos** cubren **433 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
@@ -54,6 +54,7 @@
 | TPL-cli-ss-simulador | CLI ss-simulador de Soporte SAP: estado, simulación y ejecución contra el SAP simulado; ejecutar exige la aprobación de la sala (cambia estado, dry-run por defecto) | PRODUCTO | software | blueprint | 1 | `tools/soporte-sap/clis/ss-simulador.mjs` |
 | TPL-cli-ss-triage | CLI ss-triage de Soporte SAP: categoriza una incidencia y consulta la matriz sobre el grafo; --correo devuelve solo la huella técnica de un correo bajado por el Oráculo y su triage, y con el motor lee sus capturas con el Tesseract local dentro de bwrap (solo lectura) | PRODUCTO | software | blueprint | 1 | `tools/soporte-sap/clis/ss-triage.mjs` |
 | TPL-clinica-dental | Clínica dental: núcleo del portal del paciente (cuestionario y consentimientos, agenda sin doble reserva sobre Reservas, avisos por correo y Telegram con simuladores y adaptadores reales con gate, asistente con urgencias por regla y guía de voz, contrato de eventos, libro sha256 con Merkle y sello, dataLayer con consent mode, capa semántica dbt + MetricFlow, unit economics y grafo de atención) (0.1.0) | PRODUCTO | software | beta | 1 | `tools/clinica-dental` |
+| TPL-como-funciona | Departamento del trio que explica como funciona algo del repo y critica su arquitectura: exploradores, explicador y criticos con el modelo de su clase, sobre un claude -p de solo lectura, y Supervisor que vuelve a abrir cada cita (0.1.0) | PRODUCTO | software | blueprint | 2 | `tools/como-funciona` |
 | TPL-crecimiento-demostrado | Analitica de growth revenue con prueba para pymes: Gamma sellado con 12 invariantes, motor determinista (puente y clientes x frecuencia x ticket), kernel de derivaciones sin LLM (11 reglas, 2 teoremas demostrados en Lean), narracion con numeros verificados, agentes inyectables y pasarela A2A; laboratorio con dos pymes sinteticas y la verdad plantada (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/crecimiento-demostrado` |
 | TPL-dictado | Dictado local: hablar y que el texto aparezca donde esta el cursor | PRODUCTO | software | beta | 2 | `tools/dictado` |
 | TPL-documental | Estudio documental por A2A: hechos citados, guion verificado con crítico fresco, voz local, motor de animación por código, QA medido y aprobación humana por huella (0.1.0) | PRODUCTO | software | blueprint | 2 | `tools/documental` |
