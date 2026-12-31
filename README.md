@@ -192,7 +192,7 @@ Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 | `/video-visuals` | Paquete visual sketchnote para videos |
 | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto (material propio del laboratorio). Solo manual: el modelo no la lanza solo |
 | `/turno25-mode` | Modo de trabajo del laboratorio, adaptado de poteto-mode (pstack, MIT): elige un playbook y trabaja con evidencia. Solo manual |
-| `/como-funciona` | Explica cómo funciona algo del repo y dónde debe vivir algo nuevo, con citas al código; si se pide, critica su arquitectura. Adaptado de `how` (pstack, MIT) |
+| `/como-funciona` | Explica cómo funciona algo del repo y dónde debe vivir algo nuevo, con citas al código; si se pide, critica su arquitectura. Lo ejecuta el trío. Adaptado de `how` (pstack, MIT) |
 | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `/skill-creator` | Crear nuevos skills |
 | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |

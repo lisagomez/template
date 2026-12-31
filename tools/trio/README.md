@@ -28,6 +28,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Casos de uso
 
 - **Un departamento de landings** (`tools/landing-nicho`): otro agente pide una página por A2A y recibe un paquete aprobado.
+- **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, y el Supervisor vuelve a
+  abrir cada cita en el código. Su motor es un agente de solo lectura, con su propio CDC.
 - **Cualquier trabajo con un artefacto juzgable**: se declaran reglas y un motor, y el trío pone el reintento, el tope, la
   espera a la persona y la huella.
 - **Reemplazar un par ejecutor-supervisor hecho a mano**: `soporte-sap`, `agora` y `crecimiento-demostrado` tienen uno
