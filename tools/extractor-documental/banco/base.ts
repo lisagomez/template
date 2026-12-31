@@ -68,14 +68,28 @@ export function tablasDe(base: Base): readonly string[] {
   return filas.map((f) => f.name)
 }
 
+const PATRON_IDENTIFICADOR = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+/**
+ * Valida que un nombre de tabla o columna sea un identificador seguro para interpolar en SQL.
+ *
+ * SQLite no acepta un nombre de tabla o columna como parametro (`?`): ahi solo van valores. Por
+ * eso se valida en la interpolacion misma, no se parametriza — y es lo que cierra el CWE-89 en
+ * `columnasDe`, `cuenta` y quien mas construya SQL a partir de un nombre.
+ */
+export function identificador(nombre: string): string {
+  if (!PATRON_IDENTIFICADOR.test(nombre)) throw new Error(`identificador invalido: "${nombre}"`)
+  return nombre
+}
+
 /** Las columnas de una tabla, en el orden en que se declararon. */
 export function columnasDe(base: Base, tabla: string): readonly string[] {
-  const filas = base.db.prepare(`pragma table_info(${tabla})`).all() as { name: string }[]
+  const filas = base.db.prepare(`pragma table_info(${identificador(tabla)})`).all() as { name: string }[]
   return filas.map((f) => f.name)
 }
 
 /** Cuenta filas. Para el resumen de la siembra, que es lo que se pega como evidencia. */
 export function cuenta(base: Base, tabla: string): number {
-  const fila = base.db.prepare(`select count(*) as n from ${tabla}`).get() as { n: number }
+  const fila = base.db.prepare(`select count(*) as n from ${identificador(tabla)}`).get() as { n: number }
   return fila.n
 }
