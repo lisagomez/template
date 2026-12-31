@@ -8,7 +8,8 @@
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" },
-    "./pglite": { "types": "./dist/pglite/index.d.ts", "import": "./dist/pglite/index.js" }
+    "./pglite": { "types": "./dist/pglite/index.d.ts", "import": "./dist/pglite/index.js" },
+    "./agente": { "types": "./dist/agente/index.d.ts", "import": "./dist/agente/index.js" }
   },
   "files": ["dist", "migraciones", "README.md"],
   "sideEffects": false,

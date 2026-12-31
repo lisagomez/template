@@ -1882,6 +1882,1610 @@
    "entrada": "no es objeto",
    "valido": false,
    "error": "el veredicto debe ser un objeto JSON"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "auth-google",
+      "objetivo": "hacer auth-google",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "app/auth/**"
+      ]
+     },
+     {
+      "task_id": "emails-bienvenida",
+      "objetivo": "hacer emails-bienvenida",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "app/emails/**"
+      ]
+     },
+     {
+      "task_id": "perfil-editable",
+      "objetivo": "hacer perfil-editable",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "auth-google"
+      ],
+      "alcance": [
+       "app/perfil/**"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "auth-google",
+      "departamento": "software",
+      "objetivo": "hacer auth-google",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "app/auth/**"
+      ]
+     },
+     {
+      "task_id": "emails-bienvenida",
+      "departamento": "software",
+      "objetivo": "hacer emails-bienvenida",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "app/emails/**"
+      ]
+     },
+     {
+      "task_id": "perfil-editable",
+      "departamento": "software",
+      "objetivo": "hacer perfil-editable",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [
+       "auth-google"
+      ],
+      "alcance": [
+       "app/perfil/**"
+      ]
+     }
+    ],
+    "orden": [
+     "auth-google",
+     "emails-bienvenida",
+     "perfil-editable"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "departamento": "software",
+      "objetivo": "hacer a",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": []
+     }
+    ],
+    "orden": [
+     "a"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "c",
+      "objetivo": "hacer c",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "b"
+      ]
+     },
+     {
+      "task_id": "b",
+      "objetivo": "hacer b",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "a"
+      ]
+     },
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "c",
+      "departamento": "software",
+      "objetivo": "hacer c",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [
+       "b"
+      ],
+      "alcance": []
+     },
+     {
+      "task_id": "b",
+      "departamento": "software",
+      "objetivo": "hacer b",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [
+       "a"
+      ],
+      "alcance": []
+     },
+     {
+      "task_id": "a",
+      "departamento": "software",
+      "objetivo": "hacer a",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": []
+     }
+    ],
+    "orden": [
+     "a",
+     "b",
+     "c"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "z",
+      "objetivo": "hacer z",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     },
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "z",
+       "y"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "z",
+      "departamento": "software",
+      "objetivo": "hacer z",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": []
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": []
+     },
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [
+       "z",
+       "y"
+      ],
+      "alcance": []
+     }
+    ],
+    "orden": [
+     "y",
+     "z",
+     "x"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "app/core/**"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "app/core/db.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "app/core/**"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "app/core/db.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['app/core/**~app/core/db.ts']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "app/core/**"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "x"
+      ],
+      "alcance": [
+       "app/core/db.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "app/core/**"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [
+       "x"
+      ],
+      "alcance": [
+       "app/core/db.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/*.ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/a.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/*.ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/a.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['src/*.ts~src/a.ts']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/a?.ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/ab.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/a?.ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/ab.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['src/a?.ts~src/ab.ts']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/[ab].ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/b.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/[ab].ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/b.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['src/[ab].ts~src/b.ts']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "src/[!ab].ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "lib/c.ts"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "src/[!ab].ts"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "lib/c.ts"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "docs/"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "docs/a.md"
+      ]
+     },
+     {
+      "task_id": "w",
+      "objetivo": "hacer w",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "lib/"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "docs/"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "docs/a.md"
+      ]
+     },
+     {
+      "task_id": "w",
+      "departamento": "software",
+      "objetivo": "hacer w",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "lib/"
+      ]
+     }
+    ],
+    "orden": [
+     "w",
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['docs/~docs/a.md']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "a/b",
+       "c/d"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "a/c",
+       "c/d"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "a/b",
+       "c/d"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "a/c",
+       "c/d"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['c/d~c/d']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "*"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "cualquier/cosa"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "*"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "cualquier/cosa"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['*~cualquier/cosa']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "objetivo": "hacer x",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "a/[b"
+      ]
+     },
+     {
+      "task_id": "y",
+      "objetivo": "hacer y",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       "a/[b"
+      ]
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "x",
+      "departamento": "software",
+      "objetivo": "hacer x",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "a/[b"
+      ]
+     },
+     {
+      "task_id": "y",
+      "departamento": "software",
+      "objetivo": "hacer y",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 3
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": [
+       "a/[b"
+      ]
+     }
+    ],
+    "orden": [
+     "x",
+     "y"
+    ],
+    "avisos": [
+     "alcances solapados entre 'x' y 'y' (sin dependencia): ['a/[b~a/[b']; la integracion/gate final lo verifica"
+    ]
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "b"
+      ]
+     },
+     {
+      "task_id": "b",
+      "objetivo": "hacer b",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "plan: el DAG tiene un ciclo (dependencias circulares)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "b"
+      ]
+     },
+     {
+      "task_id": "b",
+      "objetivo": "hacer b",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "c"
+      ]
+     },
+     {
+      "task_id": "c",
+      "objetivo": "hacer c",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "plan: el DAG tiene un ciclo (dependencias circulares)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "fantasma"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "plan: la sub-tarea 'a' depende de un id inexistente 'fantasma'"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "plan: la sub-tarea 'a' depende de si misma"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     },
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "plan: task_id de sub-tarea repetido (deben ser unicos en el DAG)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": []
+   },
+   "valido": false,
+   "error": "plan.sub_tareas: lista no vacia (un enjambre sin sub-tareas no es un enjambre)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": null
+   },
+   "valido": false,
+   "error": "plan.sub_tareas: lista no vacia (un enjambre sin sub-tareas no es un enjambre)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {},
+   "valido": false,
+   "error": "plan.sub_tareas: lista no vacia (un enjambre sin sub-tareas no es un enjambre)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": [
+    {
+     "task_id": "a",
+     "objetivo": "hacer a",
+     "criterios_aceptacion": [
+      "build verde"
+     ]
+    }
+   ],
+   "valido": false,
+   "error": "el plan debe ser un objeto JSON"
+  },
+  {
+   "funcion": "plan",
+   "entrada": "no es objeto",
+   "valido": false,
+   "error": "el plan debe ser un objeto JSON"
+  },
+  {
+   "funcion": "plan",
+   "entrada": null,
+   "valido": false,
+   "error": "el plan debe ser un objeto JSON"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "../evil",
+      "objetivo": "hacer ../evil",
+      "criterios_aceptacion": [
+       "build verde"
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "x",
+      "criterios_aceptacion": []
+     }
+    ]
+   },
+   "valido": false,
+   "error": "criterios_aceptacion: lista no vacia de strings (Hermes SIEMPRE entrega criterios explicitos — SPEC-trio §2)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.depende_de: lista de task_id (sub-tareas que deben terminar antes)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": "b"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.depende_de: lista de task_id (sub-tareas que deben terminar antes)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": [
+       "  "
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.depende_de: lista de task_id (sub-tareas que deben terminar antes)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "depende_de": null
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.depende_de: lista de task_id (sub-tareas que deben terminar antes)"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": "app/**"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.alcance: lista de globs de rutas que la sub-tarea declara tocar"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "alcance": [
+       ""
+      ]
+     }
+    ]
+   },
+   "valido": false,
+   "error": "subtarea.alcance: lista de globs de rutas que la sub-tarea declara tocar"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 2,
+       "clase": "busqueda-y-exploracion"
+      }
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "departamento": "software",
+      "objetivo": "hacer a",
+      "contexto": {},
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "limites": {
+       "intentos_max": 2,
+       "clase": "busqueda-y-exploracion"
+      },
+      "observaciones": [],
+      "clasificacion": {
+       "eje_dei": "operacion",
+       "vendible": false
+      },
+      "depende_de": [],
+      "alcance": []
+     }
+    ],
+    "orden": [
+     "a"
+    ],
+    "avisos": []
+   }
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     {
+      "task_id": "a",
+      "objetivo": "hacer a",
+      "criterios_aceptacion": [
+       "build verde"
+      ],
+      "departamento": "finanzas"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "departamento desconocido: 'finanzas'"
+  },
+  {
+   "funcion": "plan",
+   "entrada": {
+    "sub_tareas": [
+     "no es objeto"
+    ]
+   },
+   "valido": false,
+   "error": "la tarea debe ser un objeto JSON"
   }
  ]
 }

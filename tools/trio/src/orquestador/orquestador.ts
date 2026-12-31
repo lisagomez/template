@@ -7,12 +7,16 @@
  *  - un timeout no significa «caído». Sin estado confirmado se dice eso y se escala a una persona;
  *  - tope de intentos: al llegar, escala. Un hallazgo que pide a una persona escala sin reintentar;
  *  - aprobar es de una persona, sobre la huella exacta, y aprobar no es publicar.
+ *
+ * Un departamento también puede pedir un PLAN: el enjambre (`./enjambre.ts`). Mientras corre, el departamento no
+ * avanza por `responde`; al cerrar, el Orquestador le dice cómo quedó y el departamento decide el siguiente paso.
  */
 import { randomUUID } from 'node:crypto';
 import { SIN_ESTADO_CONFIRMADO, SinEstadoConfirmado } from '../errores.js';
-import { transicionValida, validarTarea, type Estado, type Hallazgo, type Resultado, type Tarea, type Veredicto } from '../contrato.js';
+import { ContratoInvalido, transicionValida, validarTarea, type Estado, type Hallazgo, type Resultado, type Tarea, type Veredicto } from '../contrato.js';
 import type { EstadoEjecucion } from '../ejecutor/ejecutor.js';
 import type { AlmacenTrio, CambiosTarea, FilaTarea, Solicitud } from './almacen.js';
+import { aceptaPlan, decide, enjambreDe, resumenDe, tareaDeSub, type EstadoEnjambre, type EstadoSub, type PlanPedido, type ResumenEnjambre } from './enjambre.js';
 
 export interface PuertoEjecutor {
   encarga(tarea: Tarea): Promise<void>;
@@ -27,6 +31,7 @@ export interface PuertoSupervisor {
 export type PasoDepartamento =
   | { readonly tipo: 'pregunta'; readonly fase: string; readonly pregunta: string; readonly vistaPrevia?: unknown; readonly datos: Record<string, unknown> }
   | { readonly tipo: 'tareas'; readonly fase: string; readonly datos: Record<string, unknown>; readonly tareas: readonly TareaNueva[] }
+  | { readonly tipo: 'plan'; readonly fase: string; readonly datos: Record<string, unknown>; readonly plan: PlanPedido }
   | { readonly tipo: 'rechazo'; readonly motivo: string };
 
 export type TareaNueva = Omit<Partial<Tarea>, 'task_id' | 'inquilino' | 'intento'> & { readonly task_id?: string; readonly objetivo: string; readonly criterios_aceptacion: readonly string[] };
@@ -49,6 +54,8 @@ export interface OpcionesOrquestador {
   readonly plazoMs?: number;
   /** Fallos seguidos de consulta que se toleran antes de escalar. */
   readonly sinEstadoMax?: number;
+  /** Lo gastado por esas tareas del inquilino. Sin él, un plan no arranca: su presupuesto no se podría leer. */
+  readonly gasto?: (inquilino: string, taskIds: readonly string[]) => Promise<number>;
 }
 
 export type RespuestaAprobacion = { readonly ok: true; readonly huella: string } | { readonly ok: false; readonly motivo: string };
@@ -60,6 +67,7 @@ export interface VistaSolicitud {
   readonly vista_previa: unknown;
   readonly rechazo: string | null;
   readonly tareas: readonly { task_id: string; estado: Estado; intentos: number; huella: string | null; motivo: string | null; objetivo: string }[];
+  readonly enjambre: ResumenEnjambre | null;
 }
 
 export interface Orquestador {
@@ -74,6 +82,8 @@ export interface Orquestador {
   relanza(inquilino: string, taskId: string): Promise<boolean>;
   cancela(inquilino: string, taskId: string): Promise<boolean>;
   recuperaHuerfanas(inquilinos: readonly string[]): Promise<string[]>;
+  /** Vuelve a mirar el plan de una solicitud: tras reiniciar, o tras relanzar una sub-tarea escalada. */
+  reanuda(inquilino: string, solicitudId: string): Promise<VistaSolicitud | null>;
   /** Espera las corridas en vuelo. Para pruebas y para apagar limpio. */
   quietas(): Promise<void>;
 }
@@ -95,6 +105,8 @@ class OrquestadorTrio implements Orquestador {
   private readonly plazoMs: number;
   private readonly sinEstadoMax: number;
   private readonly corridas = new Map<string, Promise<void>>();
+  /** Un reparto por solicitud a la vez: dos sub-tareas que terminan juntas no lanzan dos veces la siguiente. */
+  private readonly repartos = new Map<string, Promise<void>>();
   private readonly nombres: readonly string[];
 
   constructor(o: OpcionesOrquestador) {
@@ -204,7 +216,9 @@ class OrquestadorTrio implements Orquestador {
 
   private lanza(f: FilaTarea): void {
     const c = `${f.inquilino}/${f.task_id}`;
-    this.corridas.set(c, this.corre(f).catch((err: unknown) => this.corridaCaida(f, err)).finally(() => { this.corridas.delete(c); }));
+    const corrida = this.corre(f).catch((err: unknown) => this.corridaCaida(f, err))
+      .then(() => (f.solicitud_id ? this.reparte(f.inquilino, f.solicitud_id) : undefined));
+    this.corridas.set(c, corrida.finally(() => { this.corridas.delete(c); }));
   }
 
   async encarga(inquilino: string, t: TareaNueva, solicitudId: string | null = null): Promise<FilaTarea> {
@@ -228,22 +242,117 @@ class OrquestadorTrio implements Orquestador {
       tareas: filas.filter((f): f is FilaTarea => f !== null).map((f) => ({
         task_id: f.task_id, estado: f.estado, intentos: f.intentos, huella: f.huella, motivo: f.motivo, objetivo: f.tarea.objetivo,
       })),
+      enjambre: await this.resumen(s),
     };
   }
 
-  private async aplica(s: Solicitud, paso: PasoDepartamento): Promise<VistaSolicitud | null> {
+  private async estadosDe(inq: string, e: EstadoEnjambre): Promise<Map<string, EstadoSub>> {
+    const filas = await Promise.all(e.plan.sub_tareas.map((x) => this.a.leeTarea(inq, x.task_id)));
+    return new Map(e.plan.sub_tareas.map((x, i) => [x.task_id, filas[i]?.estado ?? 'pendiente']));
+  }
+
+  private async resumen(s: Solicitud): Promise<ResumenEnjambre | null> {
+    const e = enjambreDe(s.datos);
+    return e ? resumenDe(e, await this.estadosDe(s.inquilino, e)) : null;
+  }
+
+  /** Los datos que pide el departamento, con el enjambre que solo escribe el Orquestador. */
+  private datosCon(s: Solicitud, datos: Record<string, unknown>, e: EstadoEnjambre | null = enjambreDe(s.datos)): Record<string, unknown> {
+    const propios = { ...datos };
+    delete propios.enjambre;
+    return e ? { ...propios, enjambre: e } : propios;
+  }
+
+  private reparte(inq: string, id: string): Promise<void> {
+    const k = `${inq}/${id}`;
+    const turno = (this.repartos.get(k) ?? Promise.resolve()).then(() => this.reparteYa(inq, id)).catch((err: unknown) => {
+      console.error(`[orquestador] el enjambre ${id} no pudo repartir: ${err instanceof Error ? err.message : String(err)}`);
+    });
+    this.repartos.set(k, turno);
+    void turno.finally(() => { if (this.repartos.get(k) === turno) this.repartos.delete(k); });
+    return turno;
+  }
+
+  /** El paso del enjambre. Solo corre dentro de `reparte`, uno por solicitud a la vez. */
+  private async reparteYa(inq: string, id: string): Promise<void> {
+    const s = await this.a.leeSolicitud(inq, id);
+    const e = s ? enjambreDe(s.datos) : null;
+    if (!s || !e || e.estado !== 'corriendo') return;
+    const estados = await this.estadosDe(inq, e);
+    const d = decide(e, estados);
+    if (d.tipo === 'espera') return;
+    if (d.tipo === 'cierra') { await this.cierraEnjambre(s, e, d.estado, d.motivo); return; }
+    const sinMargen = await this.sinMargen(inq, e);
+    if (sinMargen) { if (d.enVuelo === 0) await this.cierraEnjambre(s, e, 'escalado', sinMargen); return; }
+    const ids: string[] = [];
+    for (const tid of d.ids) {
+      const sub = e.plan.sub_tareas.find((x) => x.task_id === tid)!;
+      const dependencias = Object.fromEntries(await Promise.all(sub.depende_de.map(async (dep) => {
+        const f = await this.a.leeTarea(inq, dep);
+        return [dep, { estado: f?.estado ?? 'pendiente', worktree: f?.estado === 'aprobada' || f?.estado === 'concretada' ? f.resultado?.worktree ?? null : null }] as const;
+      })));
+      ids.push((await this.encarga(inq, { ...tareaDeSub(sub, dependencias), departamento: s.departamento }, s.id)).task_id);
+    }
+    const actual = (await this.a.leeSolicitud(inq, id)) ?? s;
+    await this.a.guardaSolicitud({ ...actual, tareas: [...actual.tareas, ...ids] });
+  }
+
+  /** El presupuesto del plan, leído justo antes de lanzar. Un gasto que no se puede leer no deja lanzar. */
+  private async sinMargen(inq: string, e: EstadoEnjambre): Promise<string | null> {
+    try {
+      const gastado = await this.o.gasto!(inq, e.plan.sub_tareas.map((x) => x.task_id));
+      return gastado >= e.presupuesto_usd ? `presupuesto agotado (US$${gastado.toFixed(4)} de US$${e.presupuesto_usd.toFixed(4)})` : null;
+    } catch (err) {
+      return `no se pudo leer el gasto: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  }
+
+  private async cierraEnjambre(s: Solicitud, e: EstadoEnjambre, estado: 'completo' | 'escalado', motivo: string | null): Promise<void> {
+    const actual = (await this.a.leeSolicitud(s.inquilino, s.id)) ?? s;
+    const cerrada: Solicitud = { ...actual, datos: this.datosCon(actual, actual.datos, { ...e, estado, motivo }) };
+    await this.a.guardaSolicitud(cerrada);
+    const resumen = await this.resumen(cerrada);
+    await this.aplica(cerrada, await this.departamento(s.departamento).avanza(cerrada, { enjambre: resumen }), true);
+  }
+
+  /** `dentro`: ya se está dentro del reparto de esta solicitud (al cerrar un enjambre), y esperarlo se trabaría. */
+  private async aplica(s: Solicitud, paso: PasoDepartamento, dentro = false): Promise<VistaSolicitud | null> {
     if (paso.tipo === 'rechazo') {
       await this.a.guardaSolicitud({ ...s, fase: 'rechazada', pregunta: null, rechazo: paso.motivo });
     } else if (paso.tipo === 'pregunta') {
-      await this.a.guardaSolicitud({ ...s, fase: paso.fase, pregunta: paso.pregunta, vista_previa: paso.vistaPrevia ?? null, datos: paso.datos });
+      await this.a.guardaSolicitud({ ...s, fase: paso.fase, pregunta: paso.pregunta, vista_previa: paso.vistaPrevia ?? null, datos: this.datosCon(s, paso.datos) });
+    } else if (paso.tipo === 'plan') {
+      const e = await this.aceptaPlan(s, paso.plan);
+      if (typeof e === 'string') {
+        await this.a.guardaSolicitud({ ...s, fase: 'rechazada', pregunta: null, rechazo: `plan inválido: ${e}` });
+      } else {
+        await this.a.guardaSolicitud({ ...s, fase: paso.fase, pregunta: null, vista_previa: null, datos: this.datosCon(s, paso.datos, e) });
+        if (dentro) await this.reparteYa(s.inquilino, s.id);
+        else await this.reparte(s.inquilino, s.id);
+      }
     } else {
-      const base = { ...s, fase: paso.fase, pregunta: null, vista_previa: null, datos: paso.datos };
+      const base = { ...s, fase: paso.fase, pregunta: null, vista_previa: null, datos: this.datosCon(s, paso.datos) };
       const ids: string[] = [];
       await this.a.guardaSolicitud(base);
       for (const t of paso.tareas) ids.push((await this.encarga(s.inquilino, { ...t, departamento: s.departamento }, s.id)).task_id);
       await this.a.guardaSolicitud({ ...base, tareas: [...s.tareas, ...ids] });
     }
     return this.vista(s.inquilino, s.id);
+  }
+
+  /** El plan aceptado, o el motivo por el que no arranca. */
+  private async aceptaPlan(s: Solicitud, plan: PlanPedido): Promise<EstadoEnjambre | string> {
+    try {
+      const e = aceptaPlan(plan, { departamento: s.departamento, inquilino: s.inquilino, departamentos: this.nombres });
+      if (!this.o.gasto) return 'el Orquestador no sabe leer el gasto, y un presupuesto que no se lee no es tope';
+      for (const x of e.plan.sub_tareas) {
+        if (await this.a.leeTarea(s.inquilino, x.task_id)) return `la sub-tarea ${x.task_id} ya existe en este inquilino`;
+      }
+      return e;
+    } catch (err) {
+      if (err instanceof ContratoInvalido) return err.message;
+      throw err;
+    }
   }
 
   private departamento(nombre: string): Departamento {
@@ -261,7 +370,18 @@ class OrquestadorTrio implements Orquestador {
 
   async responde(inquilino: string, id: string, entrada: Record<string, unknown>): Promise<VistaSolicitud | null> {
     const s = await this.a.leeSolicitud(inquilino, id);
-    return s ? this.aplica(s, await this.departamento(s.departamento).avanza(s, entrada)) : null;
+    if (!s) return null;
+    if (enjambreDe(s.datos)?.estado === 'corriendo') return this.vista(inquilino, id);
+    return this.aplica(s, await this.departamento(s.departamento).avanza(s, entrada));
+  }
+
+  async reanuda(inquilino: string, id: string): Promise<VistaSolicitud | null> {
+    const s = await this.a.leeSolicitud(inquilino, id);
+    const e = s ? enjambreDe(s.datos) : null;
+    if (!s || !e) return null;
+    if (e.estado === 'escalado') await this.a.guardaSolicitud({ ...s, datos: this.datosCon(s, s.datos, { ...e, estado: 'corriendo', motivo: null }) });
+    await this.reparte(inquilino, id);
+    return this.vista(inquilino, id);
   }
 
   lee(inquilino: string, taskId: string): Promise<FilaTarea | null> { return this.a.leeTarea(inquilino, taskId); }
@@ -317,7 +437,7 @@ class OrquestadorTrio implements Orquestador {
   }
 
   async quietas(): Promise<void> {
-    while (this.corridas.size > 0) await Promise.all(this.corridas.values());
+    while (this.corridas.size > 0 || this.repartos.size > 0) await Promise.all([...this.corridas.values(), ...this.repartos.values()]);
   }
 }
 
