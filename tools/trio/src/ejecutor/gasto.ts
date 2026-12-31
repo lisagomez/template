@@ -79,6 +79,17 @@ export function resumen(filas: readonly FilaGasto[]): ResumenGasto {
 
 const paraTope = (filas: readonly FilaGasto[], supuesto: number) => filas.reduce((n, f) => n + (f.costoUsd ?? supuesto), 0);
 
+/**
+ * Lo gastado por unas tareas de un inquilino: el lector del presupuesto de un enjambre (`gasto` del Orquestador).
+ * Las filas sin costo cuentan con el supuesto, igual que para los topes: un hueco no abre margen.
+ */
+export function gastoDeTareas(libro: LibroDeGasto, supuestoSinDatoUsd: number) {
+  return async (inquilino: string, taskIds: readonly string[]): Promise<number> => {
+    const ids = new Set(taskIds);
+    return paraTope(libro.filas().filter((f) => f.inquilino === inquilino && ids.has(f.task_id)), supuestoSinDatoUsd);
+  };
+}
+
 export interface Clave { readonly inquilino: string; readonly taskId: string }
 
 /** ¿Se puede gastar? Devuelve el motivo del primer tope alcanzado, o `null` si hay margen. */

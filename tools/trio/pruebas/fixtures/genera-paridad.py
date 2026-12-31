@@ -118,6 +118,57 @@ CASOS_VEREDICTO = [
 ]
 
 
+def sub(task_id, depende_de=None, alcance=None, **extra):
+    """Una sub-tarea minima del PLAN del enjambre (fase 7): TAREA + depende_de + alcance."""
+    d = {"task_id": task_id, "objetivo": f"hacer {task_id}", "criterios_aceptacion": ["build verde"]}
+    if depende_de is not None:
+        d["depende_de"] = depende_de
+    if alcance is not None:
+        d["alcance"] = alcance
+    return {**d, **extra}
+
+
+CASOS_PLAN = [
+    {"sub_tareas": [sub("auth-google", alcance=["app/auth/**"]), sub("emails-bienvenida", alcance=["app/emails/**"]),
+                    sub("perfil-editable", depende_de=["auth-google"], alcance=["app/perfil/**"])]},
+    {"sub_tareas": [sub("a")]},
+    {"sub_tareas": [sub("c", depende_de=["b"]), sub("b", depende_de=["a"]), sub("a")]},
+    {"sub_tareas": [sub("z"), sub("y"), sub("x", depende_de=["z", "y"])]},
+    {"sub_tareas": [sub("x", alcance=["app/core/**"]), sub("y", alcance=["app/core/db.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["app/core/**"]), sub("y", depende_de=["x"], alcance=["app/core/db.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["src/*.ts"]), sub("y", alcance=["src/a.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["src/a?.ts"]), sub("y", alcance=["src/ab.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["src/[ab].ts"]), sub("y", alcance=["src/b.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["src/[!ab].ts"]), sub("y", alcance=["lib/c.ts"])]},
+    {"sub_tareas": [sub("x", alcance=["docs/"]), sub("y", alcance=["docs/a.md"]), sub("w", alcance=["lib/"])]},
+    {"sub_tareas": [sub("x", alcance=["a/b", "c/d"]), sub("y", alcance=["a/c", "c/d"])]},
+    {"sub_tareas": [sub("x", alcance=["*"]), sub("y", alcance=["cualquier/cosa"])]},
+    {"sub_tareas": [sub("x", alcance=["a/[b"]), sub("y", alcance=["a/[b"])]},
+    {"sub_tareas": [sub("a", depende_de=["b"]), sub("b", depende_de=["a"])]},
+    {"sub_tareas": [sub("a", depende_de=["b"]), sub("b", depende_de=["c"]), sub("c", depende_de=["a"])]},
+    {"sub_tareas": [sub("a", depende_de=["fantasma"])]},
+    {"sub_tareas": [sub("a", depende_de=["a"])]},
+    {"sub_tareas": [sub("a"), sub("a")]},
+    {"sub_tareas": []},
+    {"sub_tareas": None},
+    {},
+    [sub("a")],
+    "no es objeto",
+    None,
+    {"sub_tareas": [sub("../evil")]},
+    {"sub_tareas": [{"task_id": "a", "objetivo": "x", "criterios_aceptacion": []}]},
+    {"sub_tareas": [sub("a", depende_de=[1, 2])]},
+    {"sub_tareas": [sub("a", depende_de="b")]},
+    {"sub_tareas": [sub("a", depende_de=["  "])]},
+    {"sub_tareas": [{**sub("a"), "depende_de": None}]},
+    {"sub_tareas": [sub("a", alcance="app/**")]},
+    {"sub_tareas": [sub("a", alcance=[""])]},
+    {"sub_tareas": [sub("a", limites={"intentos_max": 2, "clase": "busqueda-y-exploracion"})]},
+    {"sub_tareas": [sub("a", departamento="finanzas")]},
+    {"sub_tareas": ["no es objeto"]},
+]
+
+
 def caso(funcion, validador, entrada):
     try:
         return {"funcion": funcion, "entrada": entrada, "valido": True, "salida": validador(entrada)}
@@ -136,7 +187,8 @@ salida = {
     ],
     "casos": [caso("tarea", c.validar_tarea, e) for e in CASOS_TAREA]
     + [caso("resultado", c.validar_resultado, e) for e in CASOS_RESULTADO]
-    + [caso("veredicto", c.validar_veredicto, e) for e in CASOS_VEREDICTO],
+    + [caso("veredicto", c.validar_veredicto, e) for e in CASOS_VEREDICTO]
+    + [caso("plan", c.validar_plan, e) for e in CASOS_PLAN],
 }
 destino = pathlib.Path(__file__).with_name("paridad-contrato.json")
 destino.write_text(json.dumps(salida, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

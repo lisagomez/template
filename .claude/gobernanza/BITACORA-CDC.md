@@ -5199,3 +5199,73 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **lo que viaja a Anthropic** es el código que el agente lee, lo mismo que en una sesión. Lo negado no se lee.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y la suite de la herramienta en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-30 — el enjambre entra al trío de forma transversal, con un agente de solo lectura compartido
+
+- **Qué cambia**:
+  1. **El plan del enjambre en el contrato del trío** (`tools/trio/src/plan.ts`). Es `validar_plan` de
+     `trio-contrato/contrato.py` (hermes-os-a2a@97d9f9e, fase 7): sub-tareas que son tareas válidas, con
+     `depende_de` y `alcance`; ids únicos, sin ciclos y con dependencias que existen; el solape de alcances es aviso.
+     El generador de paridad suma 36 casos del plan, que genera el propio `contrato.py`.
+  2. **El Orquestador reparte un plan** (`src/orquestador/enjambre.ts`). Un departamento devuelve un paso `plan` y el
+     Orquestador lanza cada sub-tarea cuando terminaron las suyas, como una tarea más, con su Ejecutor, su Supervisor y
+     su reintento. Al cerrar, el departamento recibe cómo quedó y decide el paso siguiente. Mientras corre, `responde`
+     no lo hace avanzar; `reanuda` lo retoma tras reiniciar o tras relanzar una sub-tarea escalada.
+     Lo que cambia respecto de Hermes, y por qué:
+     - **el presupuesto es obligatorio y mayor que cero, y un gasto que no se puede leer no lanza nada.** Hermes leía
+       cero y seguía: un tope que no se lee no es tope;
+     - **cada sub-tarea declara su clase del routing** en `limites.clase`: una clase sin asignar hereda el modelo caro
+       (C8);
+     - **`si_falla`**: `detiene` (Hermes, el defecto) o `sigue` (pstack: el explicador trabaja con lo que haya);
+     - **el hueco se llena en cuanto una sub-tarea termina**, en vez de esperar la ola entera;
+     - **una sub-tarea recibe dónde quedó lo aprobado de sus dependencias** (`contexto.dependencias`);
+     - **el plan lo pide el departamento**: no entra el Planner con modelo de Hermes, ni la integración de diffs. Si
+       un plan necesita juntar sus partes, el departamento lo pide como una tarea más y el Supervisor la juzga de cero.
+  3. **`grupoDeEjecutores`** (varios Ejecutores tras un puerto, cada uno con concurrencia 1) y **`gastoDeTareas`** (el
+     lector del presupuesto, con el supuesto para las filas sin costo) pasan al núcleo.
+  4. **`@tu-scope/trio/agente`**: el `claude -p` de solo lectura del CDC de `como-funciona` (#523) sube al trío para el
+     motor de cualquier departamento, con la misma superficie (leer, buscar y listar; sin terminal, hooks, MCP ni
+     skills; lectura negada a `.env*`, `.git`, worktrees ajenas, trayectorias y `node_modules`) y tres cambios:
+     - **caché de cinco minutos** (`FORCE_PROMPT_CACHING_5M`);
+     - **sin las instrucciones de la casa** (`CLAUDE_CODE_DISABLE_CLAUDE_MDS`): lo que el agente necesita viaja en su
+       encargo;
+     - **la conversación se puede retomar** de un intento al siguiente (`sesion`, `llamaRetomando`), apagado por
+       defecto. Las transcripciones que abre se borran al cerrar, y solo las suyas.
+  5. **`AGENTS.md`**: una rama en el árbol de decisiones manda el trabajo en paralelo que hay que verificar al enjambre.
+     `GEMINI.md` se regeneró con `npm run sincroniza:gemini`.
+  6. **El README del trío** (qué hace, qué no hace, casos de uso, servicios externos, estado y uso) y **el inventario**
+     (`TPL-trio`, con `docs/SDD-fase7-swarm-hermes-ejecutores.md` de origen).
+- **Por qué**: el laboratorio decidió el 2026-12-30 que `/como-funciona` corra en el trío con los papeles
+  equivalentes a los de pstack, que use el enjambre y que el enjambre entre al repo de forma transversal. El README
+  del trío lo dejaba fuera «hasta que haya un caso real»: este es el caso. Los arreglos de costo salen de medir las
+  corridas reales de `como-funciona`.
+- **Evidencia** (2026-12-30, en el worktree):
+  - **La suite del trío**, 199/199: 36 casos de paridad nuevos (102 en total), 12 pruebas del enjambre y 8 del
+    agente, con un `claude` falso.
+  - **12 sabotajes**, cada uno en rojo: ignorar `fan_out_max`, ignorar las dependencias, ignorar el presupuesto,
+    seguir con un gasto ilegible (como Hermes), tratar `detiene` como `sigue`, dejar avanzar al departamento en
+    vuelo, no exigir la clase, dejar que un id existente pise otra fila, el orden sin ordenar, el ciclo sin
+    detectar, el solape sin aviso y quitar el fan-in. El del ciclo salió en verde la primera vez: una recursión
+    sin fondo lanzaba otro error y la prueba solo pedía que lanzara. Ahora exige `ContratoInvalido`.
+  - **Los arreglos, con `claude` real** (Haiku, unos 0,22 USD en sondas):
+    - sin las instrucciones de la casa, una llamada mínima procesó 26 400 tokens en vez de 44 300;
+    - la caché de cinco minutos funciona: la escritura sale a 1,25 veces la entrada y no al doble. Con el gasto de
+      las corridas 2 y 4 de `como-funciona`, el cálculo da 18,6 % y 18,5 % menos;
+    - **retomar funciona, pero en una tarea chica costó más**: 0,0515 USD contra 0,0165 de empezar de cero con la
+      misma corrección. Por eso va apagado y se enciende por departamento, después de medirlo con una exploración real;
+    - las transcripciones de la sonda no quedaron tras cerrar.
+  - ESLint limpio en `tools/trio`. `mide:contexto`: la rama nueva de `AGENTS.md` cuesta 85 tokens; lo que se paga en
+    cada sesión pasa de 12 307 a 12 392 de 12 500.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **ningún departamento lo usa todavía.** `como-funciona` será el primero, en un PR aparte, y su corrida medirá los
+    arreglos en una exploración real;
+  - **el presupuesto se mira antes de lanzar, no durante**: lo que ya vuela lo acota su propio tope por tarea;
+  - **un plan sin ninguna sub-tarea en vuelo no se reanuda solo** tras reiniciar: no hay listado de solicitudes con
+    plan, y se reanuda con `reanuda`;
+  - **sin prueba del enjambre en tres procesos** por A2A: la vista lleva el resumen, pero solo se probó en proceso;
+  - **soporte SAP, Ágora y los grafos de goals** siguen con lo suyo. Migrarlos es una decisión por cada uno;
+  - **el agente queda duplicado** con el de `como-funciona` (#523) hasta que ese departamento use el del trío;
+  - **quedan 108 tokens** de presupuesto por sesión.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR

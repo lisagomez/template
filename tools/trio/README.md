@@ -17,12 +17,22 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
   byte la revoca.
 - **Sobrevive.** La corrida no vive dentro de una petición: un cliente que cuelga no la mata. El gasto se anota llamada por
   llamada y todo fallo se escribe en local antes de viajar.
+- **Reparte en enjambre.** Un departamento pide un plan: sub-tareas con sus dependencias. El Orquestador lo valida como
+  Hermes (sin ciclos, dependencias que existen), lanza cada sub-tarea cuando terminaron las suyas, nunca más de
+  `fan_out_max` a la vez, y deja de lanzar cuando el plan agota su presupuesto. Cada sub-tarea pasa por su Ejecutor y su
+  Supervisor como cualquier tarea, y recibe dónde quedó lo aprobado de las que dependía. Al cerrar, el departamento decide
+  el siguiente paso.
+- **Presta un agente de solo lectura.** `./agente` es un `claude -p` que lee, busca y lista, para el motor de cualquier
+  departamento. Lleva el caché de cinco minutos y no carga las instrucciones de la casa, y puede retomar la conversación
+  de un intento al siguiente.
 
 ### Qué no hace
 
 - No publica ni despliega. Aprobar no es publicar.
-- No trae motor con shell. El Ejecutor corre lo que se le inyecte, y darle un agente de código es un CDC aparte.
-- No trae el enjambre de Hermes: un plan de sub-tareas no entra hasta que haya un caso real.
+- No trae motor con shell. El agente de `./agente` solo lee, y uno que escriba es un CDC aparte.
+- No arma el plan con un modelo: lo pide el departamento. El Planner con modelo de Hermes sería otro CDC.
+- No integra diffs como Hermes: si un plan necesita juntar lo de sus sub-tareas, el departamento lo pide como una tarea más,
+  y el Supervisor la juzga de cero.
 - No autentica personas: un token con `persona` abre aprobar. Quién emite ese token lo decide el proyecto.
 
 ## Casos de uso
@@ -30,6 +40,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 - **Un departamento de landings** (`tools/landing-nicho`): otro agente pide una página por A2A y recibe un paquete aprobado.
 - **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, y el Supervisor vuelve a
   abrir cada cita en el código. Su motor es un agente de solo lectura, con su propio CDC.
+- **Repartir trabajo en paralelo que hay que verificar**: un plan con dependencias, tope de concurrencia y presupuesto,
+  en lugar de un coordinador hecho a mano. Cada sub-tarea declara su clase del routing (C8).
 - **Cualquier trabajo con un artefacto juzgable**: se declaran reglas y un motor, y el trío pone el reintento, el tope, la
   espera a la persona y la huella.
 - **Reemplazar un par ejecutor-supervisor hecho a mano**: `soporte-sap`, `agora` y `crecimiento-demostrado` tienen uno
@@ -41,7 +53,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 - **Dependencias del sistema**: `zod` en el núcleo. `@a2a-js/sdk` 1.1.0 y `@electric-sql/pglite` 0.5.8 son peers opcionales,
   solo para `./a2a` y `./pglite`.
 - **CPU, GPU y memoria**: no medido. Sin modelo en el núcleo.
-- **Servicios externos**: ninguno. Lo que salga a la red lo decide el motor que se inyecte.
+- **Servicios externos**: ninguno en el núcleo. Lo que salga a la red lo decide el motor que se inyecte; `./agente` llama a
+  la API de Anthropic a través del CLI `claude` (Claude Code) con sesión iniciada, y lo que lee viaja ahí.
 - **Variables de entorno**: las de los procesos de `./a2a` (`TRIO_SECRETO_INTERNO`, `TRIO_SECRETO_CLIENTES`, `TRIO_LLAVE`,
   `TRIO_PUBLICAS`, `TRIO_BASE`, `TRIO_PUERTO`). `levantaLaboratorio` las genera de un solo uso.
 - **Almacenamiento**: `AlmacenTrio`. En laboratorio, PGlite con RLS forzada; `migraciones/propuesta-trio.sql` queda como
@@ -52,8 +65,13 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Estado
 
 > **Estado: construido en laboratorio, sin usuarios reales (corrida 1 del goal `landing-nicho`, 2026-11-05).** Contrato en
-> paridad con `contrato.py` de hermes-os-a2a@97d9f9e: 66 casos y 64 transiciones que genera el propio `contrato.py`. Tres
-> procesos por A2A con sus sabotajes en rojo. C3, C4 y CDC siguen sin firmar: sus borradores son de la corrida 2.
+> paridad con `contrato.py` de hermes-os-a2a@97d9f9e: 102 casos (36 del plan del enjambre) y 64 transiciones que genera el
+> propio `contrato.py`. Tres procesos por A2A con sus sabotajes en rojo. C3, C4 y CDC siguen sin firmar: sus borradores son
+> de la corrida 2.
+>
+> **El enjambre y `./agente` (2026-12-30, CDC firmado al fusionar).** Sin departamento que los use todavía: el primero será
+> `como-funciona`. 12 sabotajes del enjambre, cada uno en rojo. Retomar la conversación se probó con `claude` real, pero en
+> una tarea chica costó más que empezar de cero (0,05 contra 0,017 USD): se enciende por departamento, después de medirlo.
 
 ## Uso
 
@@ -71,6 +89,23 @@ await orquestador.aprueba('mi-inquilino', fila.task_id, huella, 'el laboratorio'
 
 Un departamento son tres cosas: un archivo de reglas, un motor y un `Departamento` que dice el siguiente paso. En tres
 procesos, con `./a2a`: `creaServicioA2A`, `manejadorEjecutor`, `manejadorSupervisor`, `manejadorOrquestador`.
+
+```ts
+// El enjambre: el departamento devuelve un plan, y el Orquestador necesita con qué leer el gasto.
+const orquestador = creaOrquestador({ ...lo_de_arriba, ejecutor: grupoDeEjecutores([e1, e2, e3]), gasto: gastoDeTareas(libro, 1) })
+const paso = {
+  tipo: 'plan', fase: 'explorando', datos: {},
+  plan: {
+    presupuesto_usd: 3, fan_out_max: 3, si_falla: 'sigue', // 'detiene' (como Hermes) es el defecto
+    sub_tareas: [
+      { task_id: 'a', objetivo, criterios_aceptacion, limites: { clase: 'busqueda-y-exploracion' } },
+      { task_id: 'b', depende_de: ['a'], objetivo, criterios_aceptacion, limites: { clase: 'diseno-de-arquitectura' } },
+    ],
+  },
+}
+// Al cerrar: departamento.avanza(solicitud, { enjambre: { estado, aprobadas, fallidas, … } }) dice el paso siguiente.
+// Tras reiniciar, o tras relanzar una sub-tarea escalada: orquestador.reanuda(inquilino, solicitud).
+```
 
 `./pglite` exporta también `enInquilino(db, ajustes, rol, fn)` (2026-12-05, sin cambiar la conducta de
 `AlmacenPglite`, que lo usa): abre una transacción, fija los ajustes que leen las políticas y baja a un rol sin bypass.

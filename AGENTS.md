@@ -118,6 +118,10 @@ Usuario dice algo
     |         y `src/features/*`). Una razon se recalcula con las sumas, NUNCA se promedia; el alcance
     |         no se suma. Lo que falta se propone como entrada, con su cita
     |
+    ├── "Repartir trabajo en paralelo" / "sub-tareas con dependencias" / "enjambre" / "fan-out"
+    |       → Herramienta YA CONSTRUIDA: el enjambre de `tools/trio/` · Que hace: su README. Plan
+    |         validado con tope de concurrencia y presupuesto; cada sub-tarea, su clase (C8) y su Supervisor
+    |
     ├── "Quiero hacer una herramienta / libreria / paquete reutilizable"
     |   "quiero reusar esto en otros proyectos" / "publicar en npm"
     |       → Ejecutar skill CREAR-HERRAMIENTA

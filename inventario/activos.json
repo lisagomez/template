@@ -335,10 +335,10 @@
   },
   {
    "id": "TPL-trio",
-   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
+   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, enjambre (plan de sub-tareas con dependencias, tope de concurrencia y presupuesto), agente de solo lectura compartido, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/trio", "responsable": "dep-sw",
-   "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md"],
+   "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md", "docs/SDD-fase7-swarm-hermes-ejecutores.md"],
    "cubre": ["tools/trio"]
   },
   {
