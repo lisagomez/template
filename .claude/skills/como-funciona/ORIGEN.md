@@ -30,21 +30,27 @@
 - **Lo ejecuta el trío** (decisión del laboratorio, 2026-12-30). En este repo, el trío es el equivalente de los
   modelos de pstack: quien reparte es el Orquestador con el departamento `como-funciona`, sin modelo; cada papel de
   pstack es una tarea del Ejecutor; y el Supervisor juzga cada paquete de cero. Un departamento nuevo es configuración:
-  reglas, motor y fases (`tools/como-funciona`).
+  reglas, motor y plan (`tools/como-funciona`).
 - **Los modelos** salen de las clases de `.claude/routing-modelos.json` (C8): `busqueda-y-exploracion` para los
   exploradores, `diseno-de-arquitectura` para el explicador, `diseno-de-arquitectura` y `revision-de-codigo` para los
   críticos, y `decision-de-gobernanza` para los dos cuando el subsistema decide sobre riesgo, porque eso no se abarata.
   El bloque `arnes` del mismo archivo da el identificador en Claude Code. pstack escribe los modelos de Cursor dentro de
   la skill.
 - **El agente es un `claude -p` de solo lectura.** pstack lanza subagentes con `readonly: true`. Aquí el motor del
-  Ejecutor corre `claude -p` con leer, buscar y listar, sin terminal, sin hooks, sin MCP y sin skills, con la lectura
-  negada a `.env*`, `.git`, las worktrees ajenas, los datos de trayectorias y `node_modules`, salida estructurada y tope
-  de gasto por llamada. El README del trío pedía un CDC aparte para darle un agente de código: va en la bitácora.
+  Ejecutor corre el agente compartido del trío: `claude -p` con leer, buscar y listar, sin terminal, sin hooks, sin MCP
+  y sin skills, con la lectura negada a `.env*`, `.git`, las worktrees ajenas, los datos de trayectorias y
+  `node_modules`, salida estructurada y tope de gasto por llamada. Corre con caché de cinco minutos y sin las
+  instrucciones de la casa: las reglas que hacen falta llegan con `trabajador.md`. Cada cambio a ese agente es un CDC,
+  en la bitácora.
 - **El Supervisor no existe en pstack.** Vuelve a abrir cada cita (archivo, línea y literal), comprueba la forma, las
   etiquetas y que nada tenga forma de credencial. Un rechazo vuelve con sus hallazgos, hasta tres intentos, y al tope
   se escala. El trío suma además el libro de gasto con topes. pstack confía en que quien lidera lea bien.
-- **Los exploradores corren en paralelo** como en pstack, aunque el Ejecutor del trío toma una tarea a la vez: el
-  departamento pone hasta cuatro Ejecutores detrás de un solo puerto.
+- **Lo reparte el enjambre del trío.** El departamento pide un plan: los exploradores sin dependencias, el explicador
+  después de ellos y los críticos al final. El Orquestador lanza cada tarea cuando terminaron las suyas, hasta cuatro
+  a la vez (cuatro Ejecutores, cada uno con una tarea), y mira el presupuesto del plan antes de lanzar cada una. Como
+  en pstack, un explorador que no pasa no detiene a los demás y el explicador trabaja con lo aprobado. Lo que una
+  tarea necesita y no llegó (un explicador sin ningún explorador aprobado, un crítico sin explicación) se frena sin
+  llamar al modelo.
 - **La explicación se comprueba antes de presentarla.** pstack dice que no se reescriba lo que entrega el explicador.
   Aquí el Supervisor ya comprobó que las citas existen; que digan lo que la explicación concluye lo comprueba quien
   lidera («su trabajo es tuyo», `turno25-mode`; «demostrar, no citar», `AGENTS.md`). Lo que no se comprobó lleva

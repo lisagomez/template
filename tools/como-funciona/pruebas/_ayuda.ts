@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { PeticionAgente } from '../dist/index.js';
+import type { PeticionAgente } from '../../trio/dist/agente/index.js';
 
 const creadas: string[] = [];
 process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }); });

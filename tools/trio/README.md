@@ -24,7 +24,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
   el siguiente paso.
 - **Presta un agente de solo lectura.** `./agente` es un `claude -p` que lee, busca y lista, para el motor de cualquier
   departamento. Lleva el caché de cinco minutos y no carga las instrucciones de la casa, y puede retomar la conversación
-  de un intento al siguiente.
+  de un intento al siguiente. Cada respuesta dice lo que costó esa llamada, también al retomar, cuando `claude` reporta
+  lo de la sesión entera.
 
 ### Qué no hace
 
@@ -38,8 +39,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Casos de uso
 
 - **Un departamento de landings** (`tools/landing-nicho`): otro agente pide una página por A2A y recibe un paquete aprobado.
-- **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, y el Supervisor vuelve a
-  abrir cada cita en el código. Su motor es un agente de solo lectura, con su propio CDC.
+- **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, el enjambre reparte a
+  exploradores, explicador y críticos, y el Supervisor vuelve a abrir cada cita en el código. Su motor usa `./agente`.
 - **Repartir trabajo en paralelo que hay que verificar**: un plan con dependencias, tope de concurrencia y presupuesto,
   en lugar de un coordinador hecho a mano. Cada sub-tarea declara su clase del routing (C8).
 - **Cualquier trabajo con un artefacto juzgable**: se declaran reglas y un motor, y el trío pone el reintento, el tope, la
@@ -69,9 +70,12 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 > propio `contrato.py`. Tres procesos por A2A con sus sabotajes en rojo. C3, C4 y CDC siguen sin firmar: sus borradores son
 > de la corrida 2.
 >
-> **El enjambre y `./agente` (2026-12-30, CDC firmado al fusionar).** Sin departamento que los use todavía: el primero será
-> `como-funciona`. 12 sabotajes del enjambre, cada uno en rojo. Retomar la conversación se probó con `claude` real, pero en
-> una tarea chica costó más que empezar de cero (0,05 contra 0,017 USD): se enciende por departamento, después de medirlo.
+> **El enjambre y `./agente` (2026-12-30, CDC firmado al fusionar).** 12 sabotajes del enjambre, cada uno en rojo. Los usa
+> `como-funciona` desde el 2026-12-31 (CDC firmado al fusionar): una pregunta con dos ángulos llegó a `lista` en 425 s y
+> por 1,90 USD. Retomar la conversación depende del tamaño: en una tarea chica costó más que empezar de cero (0,027 contra
+> 0,017 USD) y en esa exploración, mucho menos (0,04 contra 0,19 a 0,30 por reintento). Se enciende por departamento;
+> `como-funciona` lo enciende. La cifra de 0,05 que daba este README contaba la sesión entera: `claude` la reporta así al
+> retomar, y el agente ahora resta lo que ya llevaba.
 
 ## Uso
 

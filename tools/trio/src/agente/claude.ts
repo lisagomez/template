@@ -7,7 +7,9 @@
  *  - sin las instrucciones de la casa (`CLAUDE_CODE_DISABLE_CLAUDE_MDS`): el agente las cargaba y releía en cada turno
  *    sin usarlas. Medido en una llamada mínima: 40 % menos tokens procesados. Lo que necesita viaja en su encargo;
  *  - la conversación se retoma: con una clave, la sesión se guarda y el intento siguiente sigue en ella con lo que
- *    rechazó el Supervisor, en vez de volver a leer todo. Revisar sigue siendo solo del Supervisor.
+ *    rechazó el Supervisor, en vez de volver a leer todo. Revisar sigue siendo solo del Supervisor. Al retomar,
+ *    `claude` reporta en `total_cost_usd` lo de la sesión entera: el agente le resta lo que ya llevaba, y cada
+ *    respuesta dice lo que costó esa llamada (medido el 2026-12-31: la resta coincide con el uso al quinto decimal).
  *
  * La superficie no cambia con el departamento: leer, buscar y listar (`Read`, `Grep`, `Glob`); sin terminal, sin
  * escritura, sin hooks, sin MCP y sin skills; lectura negada a `.env*`, `.git`, worktrees ajenas, datos de trayectorias
@@ -191,9 +193,12 @@ export function agenteClaude(o: OpcionesAgenteClaude): Agente {
   const timeoutMs = o.timeoutMs ?? TIMEOUT_DEFAULT_MS;
   const transcripciones = o.transcripciones ?? join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'), 'projects');
   const sesiones = new Map<string, string>();
+  /** Lo que `claude` reportó de cada sesión hasta ahora; `null` si no lo dijo, y entonces el incremento no se sabe. */
+  const acumulados = new Map<string, number | null>();
   const olvida = (clave: string) => {
     const id = sesiones.get(clave);
     sesiones.delete(clave);
+    acumulados.delete(clave);
     if (id) borraTranscripcion(transcripciones, id);
   };
   return {
@@ -205,14 +210,20 @@ export function agenteClaude(o: OpcionesAgenteClaude): Agente {
       const previa = p.sesion ? sesiones.get(p.sesion) : undefined;
       const sesion = p.sesion ? { id: previa ?? randomUUID(), retoma: previa !== undefined } : undefined;
       const r = await correProceso(bin, argumentos(p, sesion), o.repo, p.prompt, timeoutMs, sesion?.retoma ?? false);
+      let costo = r.costoProveedorUsd;
       if (p.sesion && sesion) {
+        const previo = acumulados.get(p.sesion);
+        if (sesion.retoma) costo = costo === null || previo === null || previo === undefined || costo < previo ? null : costo - previo;
         // Una sesión que no llegó a correr no se retoma: el siguiente intento empieza de cero.
         if (r.uso === null && !r.ok) olvida(p.sesion);
-        else sesiones.set(p.sesion, r.sesionId && RE_UUID.test(r.sesionId) ? r.sesionId : sesion.id);
+        else {
+          sesiones.set(p.sesion, r.sesionId && RE_UUID.test(r.sesionId) ? r.sesionId : sesion.id);
+          acumulados.set(p.sesion, r.costoProveedorUsd);
+        }
       }
       const { sesionId: _s, ...respuesta } = r;
       void _s;
-      return respuesta;
+      return { ...respuesta, costoProveedorUsd: costo };
     },
   };
 }

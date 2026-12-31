@@ -25,7 +25,9 @@ function claudeFalso() {
     `cat > ${d}/llamada-$n.stdin`,
     `printf '%s|%s|%s' "\${CLAUDECODE:-ausente}" "\${FORCE_PROMPT_CACHING_5M:-}" "\${CLAUDE_CODE_DISABLE_CLAUDE_MDS:-}" > ${d}/llamada-$n.env`,
     'id=""; prev=""; for a in "$@"; do if [ "$prev" = "--session-id" ] || [ "$prev" = "--resume" ]; then id="$a"; fi; if [ "$prev" = "--resume" ] && [ -f ' + d + '/RETOMAR_FALLA ]; then echo "No conversation found" >&2; exit 1; fi; prev="$a"; done',
-    'echo "{\\"type\\":\\"result\\",\\"subtype\\":\\"success\\",\\"is_error\\":false,\\"session_id\\":\\"$id\\",\\"structured_output\\":{\\"n\\":$n},\\"total_cost_usd\\":0.01,\\"usage\\":{\\"input_tokens\\":1,\\"cache_creation_input_tokens\\":10,\\"cache_read_input_tokens\\":100,\\"output_tokens\\":2}}"',
+    // Como `claude`: con una sesión, `total_cost_usd` acumula lo de la sesión entera (un centavo por llamada aquí).
+    `c=1; if [ -n "$id" ]; then c=$(( $(cat ${d}/costo-$id 2>/dev/null || echo 0) + 1 )); echo $c > ${d}/costo-$id; fi`,
+    'echo "{\\"type\\":\\"result\\",\\"subtype\\":\\"success\\",\\"is_error\\":false,\\"session_id\\":\\"$id\\",\\"structured_output\\":{\\"n\\":$n},\\"total_cost_usd\\":0.0$c,\\"usage\\":{\\"input_tokens\\":1,\\"cache_creation_input_tokens\\":10,\\"cache_read_input_tokens\\":100,\\"output_tokens\\":2}}"',
   ].join('\n'));
   chmodSync(bin, 0o755);
   const llamada = (n: number) => ({
@@ -90,6 +92,7 @@ test('con clave, la sesión se guarda; la segunda llamada la retoma con su id y 
   assert.ok(a.conoce('acme/t1'));
   const r2 = await a.corre({ ...peticion, sesion: 'acme/t1', prompt: 'solo lo que rechazó el Supervisor' });
   assert.ok(r2.ok && r2.retomada);
+  assert.deepEqual([r1.costoProveedorUsd, r2.costoProveedorUsd], [0.01, 0.01], 'al retomar, lo de esta llamada y no lo de la sesión entera');
   assert.equal(tras(f.llamada(2).args, '--resume'), id);
   assert.equal(f.llamada(2).stdin, 'solo lo que rechazó el Supervisor');
   mkdirSync(join(transcripciones, '-un-proyecto'), { recursive: true });
