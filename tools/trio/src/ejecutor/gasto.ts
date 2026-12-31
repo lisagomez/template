@@ -83,6 +83,25 @@ const paraTope = (filas: readonly FilaGasto[], supuesto: number) => filas.reduce
  * Lo gastado por unas tareas de un inquilino: el lector del presupuesto de un enjambre (`gasto` del Orquestador).
  * Las filas sin costo cuentan con el supuesto, igual que para los topes: un hueco no abre margen.
  */
+/** Lo que costó cada intento de una tarea. Un intento con dos llamadas es uno que quiso retomar y empezó de cero. */
+export interface IntentoGasto {
+  readonly intento: number;
+  readonly llamadas: number;
+  /** Por las tarifas del routing; `null` si alguna llamada no trajo uso (un hueco no es un cero). */
+  readonly usd: number | null;
+  readonly proveedorUsd: number | null;
+}
+
+const sumaOHueco = (xs: readonly (number | null)[]) => (xs.some((x) => x === null) ? null : xs.reduce<number>((n, x) => n + x!, 0));
+
+export function gastoPorIntento(filas: readonly FilaGasto[], taskId: string): IntentoGasto[] {
+  const de = filas.filter((f) => f.task_id === taskId);
+  return [...new Set(de.map((f) => f.intento))].sort((a, b) => a - b).map((intento) => {
+    const xs = de.filter((f) => f.intento === intento);
+    return { intento, llamadas: xs.length, usd: sumaOHueco(xs.map((f) => f.costoUsd)), proveedorUsd: sumaOHueco(xs.map((f) => f.costoProveedorUsd ?? null)) };
+  });
+}
+
 export function gastoDeTareas(libro: LibroDeGasto, supuestoSinDatoUsd: number) {
   return async (inquilino: string, taskIds: readonly string[]): Promise<number> => {
     const ids = new Set(taskIds);

@@ -120,6 +120,7 @@
     "prueba:auth": "node --test src/features/auth/pruebas/*.ts",
     "autocobertura": "npm --prefix tools/autocobertura run --silent build && node scripts/autocobertura.ts",
     "como-funciona": "npm --prefix tools/como-funciona run --silent build && node scripts/como-funciona.ts",
+    "software": "npm --prefix tools/software run --silent build && node scripts/software.ts",
     "prueba:etiquetas": "npm --prefix tools/etiquetas-gs1 run prueba && node --test src/features/etiquetas/pruebas/*.ts && node --test src/features/laboratorio-etiquetas/pruebas/*.ts",
     "capturas:etiquetas": "node src/features/etiquetas/e2e/capturas.mjs",
     "agora:laboratorio": "node scripts/agora/laboratorio.ts",

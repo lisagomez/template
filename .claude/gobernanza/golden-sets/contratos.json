@@ -490,6 +490,60 @@
         "prohibido": "claude-(opus|sonnet|haiku|fable)-[0-9]|gemini-[0-9]|gpt-[0-9]|composer-[0-9]",
         "porque": "pstack escribe los modelos dentro de la skill; aquí no vuelven: salen de routing-modelos.json (C8)"
       }
+    ],
+    "software": [
+      {
+        "patron": "routing-modelos\\.json",
+        "porque": "el modelo de cada tarea sale de su clase en el routing pineado (C8); en Hermes se elegía por tarea"
+      },
+      {
+        "patron": "npm run software",
+        "porque": "el código pasa por el trío: escrito por fuera, nadie lo juzgó"
+      },
+      {
+        "patron": "trabajador\\.md antes que nada",
+        "porque": "las reglas de secretos y de dato no confiable viajan a cada agente en la primera línea de su encargo"
+      },
+      {
+        "patron": "Aprobado no es concretado",
+        "porque": "la lección de Hermes: aprobado por el Supervisor no es publicado ni fusionado"
+      },
+      {
+        "patron": "fusionar es del laboratorio",
+        "porque": "la fusión es la firma del laboratorio (C1, gate humano); la autonomía llega hasta la rama local"
+      },
+      {
+        "patron": "bwrap",
+        "porque": "lo escrito por un modelo solo corre aislado: sin red, sin la carpeta personal y con el entorno vacío"
+      },
+      {
+        "patron": "verificacion_intacta",
+        "porque": "el hueco de Hermes: un Ejecutor que cambia cómo se verifica se aprueba solo; eso escala a una persona"
+      },
+      {
+        "patron": "«publicado», «subido» ni «abrí el PR»",
+        "porque": "la regla de honestidad de Hermes: la rama no está publicada hasta que pasa por el flujo de siempre"
+      },
+      {
+        "patron": "--revisa-cwe",
+        "porque": "revisar debilidades empieza por el escaneo gratis y sin modelo; sin hallazgos no se gasta"
+      },
+      {
+        "patron": "nunca el agente",
+        "porque": "una excepción CWE la marca una persona: si el agente pudiera marcarla, el gate no existiría"
+      },
+      {
+        "patron": "validate completo",
+        "porque": "el Supervisor del departamento no corre la app ni los gates de la fábrica: no reemplaza al validate antes del PR"
+      },
+      {
+        "prohibido": "claude-(opus|sonnet|haiku|fable)-[0-9]|gemini-[0-9]|gpt-[0-9]|glm-[0-9]",
+        "porque": "el modelo no se nombra en la skill: sale de routing-modelos.json (C8)"
+      },
+      {
+        "prohibido": "gh pr merge|bypassPermissions|--no-verify",
+        "porque": "ningún paso fusiona, salta permisos ni salta hooks: lo que Hermes hacía con bypassPermissions aquí es una superficie atada a su carpeta"
+      }
     ]
   }
 }

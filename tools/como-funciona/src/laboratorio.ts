@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  AlmacenMemoria, LibroDeGasto, creaEjecutor, creaOrquestador, creaSupervisor, gastoDeTareas, grupoDeEjecutores, resumen, validaReglas,
-  type FilaGasto, type Orquestador, type PuertoSupervisor, type ResumenEnjambre, type ResumenGasto, type Topes, type VistaSolicitud,
+  AlmacenMemoria, LibroDeGasto, creaEjecutor, creaOrquestador, creaSupervisor, gastoDeTareas, gastoPorIntento, grupoDeEjecutores, resumen, validaReglas,
+  type IntentoGasto, type Orquestador, type PuertoSupervisor, type ResumenEnjambre, type ResumenGasto, type Topes, type VistaSolicitud,
 } from '../../trio/dist/index.js';
 import type { Agente, Uso } from '../../trio/dist/agente/index.js';
 import { CHEQUEOS, EXIGIDAS, creaChequeos } from './chequeos.js';
@@ -94,22 +94,7 @@ export interface TareaInforme {
   readonly intentosGasto: readonly IntentoGasto[];
 }
 
-export interface IntentoGasto {
-  readonly intento: number;
-  readonly llamadas: number;
-  readonly usd: number | null;
-  readonly proveedorUsd: number | null;
-}
-
-const suma = (xs: readonly (number | null)[]) => (xs.some((x) => x === null) ? null : xs.reduce<number>((n, x) => n + x!, 0));
-
-function porIntento(filas: readonly FilaGasto[], taskId: string): IntentoGasto[] {
-  const de = filas.filter((f) => f.task_id === taskId);
-  return [...new Set(de.map((f) => f.intento))].sort((a, b) => a - b).map((intento) => {
-    const xs = de.filter((f) => f.intento === intento);
-    return { intento, llamadas: xs.length, usd: suma(xs.map((f) => f.costoUsd)), proveedorUsd: suma(xs.map((f) => f.costoProveedorUsd ?? null)) };
-  });
-}
+export type { IntentoGasto };
 
 export interface Informe {
   readonly solicitud: string;
@@ -132,7 +117,7 @@ export async function informe(t: TrioComoFunciona, v: VistaSolicitud): Promise<I
     const f = await t.orq.lee(INQUILINO, x.task_id);
     const tipo = tipoDeTarea(x.task_id);
     const archivos = f?.estado === 'aprobada' && f.resultado && tipo ? ARCHIVOS[tipo].map((a) => join(t.volumen, f.resultado!.worktree, a)) : [];
-    tareas.push({ task_id: x.task_id, tipo: tipo ?? '?', estado: x.estado, intentos: x.intentos, motivo: x.motivo, archivos, intentosGasto: porIntento(filas, x.task_id) });
+    tareas.push({ task_id: x.task_id, tipo: tipo ?? '?', estado: x.estado, intentos: x.intentos, motivo: x.motivo, archivos, intentosGasto: gastoPorIntento(filas, x.task_id) });
   }
   const explicacion = tareas.find((x) => x.tipo === 'explicar' && x.archivos.length)?.archivos.find((a) => a.endsWith('.md')) ?? null;
   return {

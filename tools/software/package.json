@@ -1,0 +1,20 @@
+{
+  "name": "@tu-scope/software",
+  "version": "0.1.0",
+  "description": "Departamento de software del trío: una tarea con criterios (o un plan con dependencias) que un agente de escritura implementa en su árbol de git, y que un Supervisor sin modelo juzga aplicando el parche en un árbol limpio y corriendo tipos, lint y pruebas sin red ni carpeta personal. Aprobado no es concretado: una persona concreta la huella en una rama local.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "reglas", "prompts", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "build": "npm --prefix ../trio run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}
