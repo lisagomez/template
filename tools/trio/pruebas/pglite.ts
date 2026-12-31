@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { AlmacenPglite, enInquilino } from '../dist/pglite/index.js';
-import { creaOrquestador, validarTarea, type FilaTarea } from '../dist/index.js';
+import { creaOrquestador, validarResultado, validarTarea, type FilaTarea } from '../dist/index.js';
 import { TAREA, departamentoDemo, motorQueCorrige, trioEnProceso } from './_ayuda.ts';
 
 const SQL = readFileSync(new URL('../migraciones/propuesta-trio.sql', import.meta.url), 'utf8');
@@ -114,6 +114,25 @@ test('el trío corre entero sobre PGlite', async () => {
   assert.equal(await orq.vigencia('acme', id), 'vigente');
   assert.ok((await orq.traza('acme', id)).length > 8);
   assert.deepEqual(await orq.recuperaHuerfanas(['acme', 'otro']), []);
+});
+
+test('cambiaTarea: una clave fuera de la lista blanca de columnas se ignora, nada se ejecuta con ella', async () => {
+  const { almacen } = await base();
+  await almacen.creaTarea(fila('acme', 't1'));
+  const sabotaje = { "estado = 'cancelada'; drop table trio_tareas; --": 'x' } as unknown as Parameters<typeof almacen.cambiaTarea>[2];
+  await almacen.cambiaTarea('acme', 't1', sabotaje);
+  assert.equal((await almacen.leeTarea('acme', 't1'))?.estado, 'recibida');
+});
+
+test('cambiaTarea: cambia varias columnas a la vez, cada una con su propia consulta fija', async () => {
+  const { almacen } = await base();
+  await almacen.creaTarea(fila('acme', 't1'));
+  const resultado = validarResultado({ task_id: 't1', departamento: 'demo', inquilino: 'acme', worktree: 'acme/t1/intento-1' });
+  await almacen.cambiaTarea('acme', 't1', { estado: 'en_ejecucion', intentos: 2, resultado });
+  const f = await almacen.leeTarea('acme', 't1');
+  assert.equal(f?.estado, 'en_ejecucion');
+  assert.equal(f?.intentos, 2);
+  assert.deepEqual(f?.resultado, resultado);
 });
 
 test('la huérfana se recupera inquilino por inquilino, sin lectura que cruce', async () => {
