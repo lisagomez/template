@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { ContextoChequeo } from '../../trio/dist/index.js';
 import type { Corrida, Ejecuta } from './aislado.js';
-import { aplicaParche, abreArbol, cierraArbol, enlazaDependencias, git, leeParche, RE_SHA, type CambioArchivo } from './arbol.js';
+import { aplicaParche, abreArbol, cierraArbol, enlazaDependencias, git, gitDelArbol, leeParche, RE_SHA, type CambioArchivo } from './arbol.js';
 
 /** Lo que el Orquestador guardó de la tarea. El Supervisor lo lee de ahí, nunca del paquete. */
 export interface Declarado {
@@ -123,19 +123,20 @@ async function arma(r: ReferenciaSoftware, ctx: ContextoChequeo): Promise<Banco>
       const revisado = declarado.revision ? codigoDelAlcance(dir, declarado.alcance) : null;
       const leido = { cambios, declarado, lineas, sql, codigo, revisado };
       if (!r.ejecuta) return { ...vacio, ...leido, armado: null };
-      const lecturas = enlazaDependencias(r.repo, dir);
+      const g = gitDelArbol(dir);
+      const montajes = [...enlazaDependencias(r.repo, dir), ...(g ? [g.comun] : [])];
       const p = { ...PLAZOS_DEFAULT, ...r.plazos };
       const node = process.execPath;
       // `prepara-gate` construye las herramientas: el typecheck de la raíz importa sus `dist/`.
-      const prepara = await corre(r, [node, 'scripts/prepara-gate.mjs'], dir, p.prepara, lecturas);
-      const tipos = 'corrida' in prepara && prepara.corrida.codigo !== 0 ? prepara : await corre(r, [node, 'node_modules/typescript/bin/tsc', '--noEmit'], dir, p.tipos, lecturas);
+      const prepara = await corre(r, [node, 'scripts/prepara-gate.mjs'], dir, p.prepara, montajes);
+      const tipos = 'corrida' in prepara && prepara.corrida.codigo !== 0 ? prepara : await corre(r, [node, 'node_modules/typescript/bin/tsc', '--noEmit'], dir, p.tipos, montajes);
       const lintables = cambios.filter((c) => c.estado !== 'borrado' && RE_CODIGO.test(c.ruta)).map((c) => c.ruta);
       const lint = lintables.length
-        ? await corre(r, [node, 'node_modules/eslint/bin/eslint.js', '--no-warn-ignored', ...lintables], dir, p.lint, lecturas)
+        ? await corre(r, [node, 'node_modules/eslint/bin/eslint.js', '--no-warn-ignored', ...lintables], dir, p.lint, montajes)
         : { noAplica: 'el parche no toca código' };
       const herramientas = herramientasDe(cambios);
       const pruebas = herramientas.length
-        ? await corre(r, [node, 'scripts/prueba-tools.mjs', ...herramientas], dir, p.pruebas, lecturas)
+        ? await corre(r, [node, 'scripts/prueba-tools.mjs', ...herramientas], dir, p.pruebas, montajes)
         : { noAplica: 'el parche no toca ninguna herramienta' };
       return { ...leido, tipos, lint, pruebas, armado: null };
     } finally {

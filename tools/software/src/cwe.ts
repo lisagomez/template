@@ -29,7 +29,9 @@ export interface ReglaCwe {
 const PEDIDO = String.raw`\b(req|request|params|searchParams|query|body|formData|headers)\b`;
 const CHILD_PROCESS = /['"](node:)?child_process['"]/;
 /** Funciones que validan un identificador de SQL antes de pegarlo: la única interpolación que se acepta en SQL. */
-export const VALIDA_IDENTIFICADOR = /\b(identificador|identificadores|quoteIdent|escapeIdentifier|marcadores)\s*\(/;
+// Llamada (`identificador(x)`) o pasada como función (`cols.map(identificador)`): medido el 2026-12-31, la segunda no
+// pasaba y el Ejecutor tuvo que reescribirla a mano.
+export const VALIDA_IDENTIFICADOR = /\b(identificador|identificadores|quoteIdent|escapeIdentifier|marcadores)\b\s*[(),]/;
 const SQL = /\b(select|insert|update|delete|from|where|into|table|values)\b/i;
 
 /** SQL armado con plantilla: alguna interpolación que no pasa por un validador de identificadores. */

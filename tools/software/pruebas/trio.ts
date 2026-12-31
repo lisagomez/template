@@ -173,6 +173,8 @@ test('sin aislamiento nada se aprueba: el Supervisor no corre lo escrito por el 
   const inf = await construye(t, entrada({ intentos_max: 1 }));
   assert.equal(inf.fase, 'rechazada');
   assert.equal(inf.entrega, null);
+  // Se escala con lo último que rechazó el Supervisor, no solo con «sin pasar».
+  assert.ok(inf.tareas[0]!.ultimosHallazgos.some((h) => /^tipos: .*sin aislamiento/.test(h)), inf.tareas[0]!.ultimosHallazgos.join(' | '));
   assert.ok(!existsSync(join(t.arboles, 'laboratorio', inf.tareas[0]!.task_id)));
 });
 

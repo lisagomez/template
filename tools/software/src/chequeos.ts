@@ -139,7 +139,12 @@ export function creaChequeos(): Record<(typeof CHEQUEOS)[number], Chequeo> {
     archivos_max_500: conBanco((b) => {
       // Crecer por encima del tope, o nacer por encima: lo que ya era largo en la base y no crece no es de esta tarea.
       const largos = [...b.lineas].filter(([, x]) => x.despues > LINEAS_MAX && x.despues > Math.max(x.antes, LINEAS_MAX));
-      return { hallazgos: largos.map(([r, x]) => hallazgo('archivos_max_500', `${x.despues} líneas (antes ${x.antes}); el tope es ${LINEAS_MAX}`, r)), evidencia: `${b.lineas.size} archivo(s) de código` };
+      // Medido el 2026-12-31: con un archivo de 1064 líneas que creció 20, el Ejecutor lo partió en seis para pasar. El
+      // hallazgo dice el arreglo chico: lo nuevo va aparte, y el archivo largo no crece.
+      const dice = (x: { antes: number; despues: number }) => (x.antes > LINEAS_MAX
+        ? `${x.despues} líneas: ya tenía ${x.antes} en la base, por encima del tope de ${LINEAS_MAX}. No lo hagas crecer: lo nuevo va en un módulo aparte, sin partir el archivo entero`
+        : `${x.despues} líneas (antes ${x.antes}); el tope es ${LINEAS_MAX}`);
+      return { hallazgos: largos.map(([r, x]) => hallazgo('archivos_max_500', dice(x), r)), evidencia: `${b.lineas.size} archivo(s) de código` };
     }),
     rls_en_migraciones: conBanco((b) => {
       const h: Hallazgo[] = [];

@@ -86,14 +86,16 @@ OS, sin puente con ese repo y con sus huecos cerrados.
 ## Estado
 
 > **Estado: construido en laboratorio (2026-12-31), sin usuarios.**
-> - La suite propia está en verde, sin modelo, y 20 sabotajes la ponen en rojo.
+> - La suite propia está en verde, sin modelo, y 23 sabotajes la ponen en rojo.
 > - El Supervisor aislado juzgó un paquete real de este repo y corrió sus gates de verdad.
 > - El primer escaneo CWE del repo dio 29 avisos. Leídos uno por uno, 13 eran falsos positivos (el `exec` de una
 >   expresión regular o de SQLite tomado por un comando, la definición de un Worker, las guardas de `__proto__`), y 6
 >   estaban en scripts de evidencia y de e2e, que la revisión ya no mira. Las reglas se afinaron con esos casos y
 >   quedan 14, todos nombres de tabla o de columna pegados en SQL.
-> - La primera revisión real (`--revisa-cwe` sobre el trío, con `claude`) arregló sola la debilidad que había, en dos
->   intentos, en 858 s y por 1,22 USD, y concretó la rama local.
+> - Las revisiones reales (`--revisa-cwe`, con `claude`) arreglaron solas el trío (2 intentos, 1,22 USD), el extractor
+>   documental (1 intento, 0,34 USD) y el Oráculo (2 intentos, 4,21 USD, partiendo un archivo largo). La plataforma
+>   escaló por dos errores del departamento, ya corregidos: el aislamiento escondía el `.git`, y la regla no aceptaba
+>   una función de validación pasada como referencia.
 > - El detalle está en la entrada de la bitácora del CDC.
 
 ## Uso

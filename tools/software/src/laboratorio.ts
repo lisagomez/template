@@ -97,6 +97,11 @@ export interface TareaInforme {
   readonly intentos: number;
   readonly motivo: string | null;
   readonly intentosGasto: readonly IntentoGasto[];
+  /**
+   * Lo que rechazó el Supervisor en el último veredicto, si la tarea no se aprobó: con qué se escala (Hermes: «último
+   * hallazgo: …»). Medido el 2026-12-31: sin esto, una tarea escalada solo decía «3 intentos sin pasar».
+   */
+  readonly ultimosHallazgos: readonly string[];
 }
 
 export interface Entrega {
@@ -121,9 +126,23 @@ export interface Informe {
   readonly gasto: ResumenGasto & { readonly proveedorUsd: number };
 }
 
+const HALLAZGOS_INFORME = 6;
+
+async function ultimos(t: TrioSoftware, taskId: string): Promise<string[]> {
+  const veredictos = (await t.orq.traza(INQUILINO, taskId)).filter((e) => e.tipo === 'veredicto');
+  const hs = (veredictos.at(-1)?.detalle.hallazgos ?? []) as { regla?: string; evidencia?: string; archivo?: string }[];
+  return hs.slice(0, HALLAZGOS_INFORME).map((h) => `${h.regla ?? '?'}${h.archivo ? ` (${h.archivo})` : ''}: ${String(h.evidencia ?? '').slice(0, 400)}`);
+}
+
 export async function informe(t: TrioSoftware, v: VistaSolicitud, objetivo: string): Promise<Informe> {
   const filas = t.libro.filas();
-  const tareas = v.tareas.map((x) => ({ task_id: x.task_id, tipo: tipoDeTarea(x.task_id) ?? '?', estado: x.estado, intentos: x.intentos, motivo: x.motivo, intentosGasto: gastoPorIntento(filas, x.task_id) }));
+  const tareas: TareaInforme[] = [];
+  for (const x of v.tareas) {
+    tareas.push({
+      task_id: x.task_id, tipo: tipoDeTarea(x.task_id) ?? '?', estado: x.estado, intentos: x.intentos, motivo: x.motivo,
+      intentosGasto: gastoPorIntento(filas, x.task_id), ultimosHallazgos: x.estado === 'aprobada' ? [] : await ultimos(t, x.task_id),
+    });
+  }
   const id = v.fase === 'lista' ? String((await t.almacen.leeSolicitud(INQUILINO, v.id))?.datos.entrega ?? '') : '';
   const f = id ? await t.orq.lee(INQUILINO, id) : null;
   let entrega: Entrega | null = null;

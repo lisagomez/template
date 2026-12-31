@@ -71,6 +71,8 @@ test('lo que corre lo elige el Supervisor, nunca los scripts del árbol: node di
   for (const x of vistas) {
     assert.equal(x.argv[0], process.execPath, 'nunca npm: los scripts del package.json del árbol los pudo cambiar el Ejecutor');
     assert.notEqual(x.o.cwd, repo, 'corre en un árbol aparte, no en el repo');
+    // El .git del repo, de solo lectura: las pruebas que corren git sobre su árbol lo necesitan.
+    assert.ok(x.o.lecturas.includes(join(repo, '.git')), x.o.lecturas.join(' '));
   }
 });
 
@@ -169,4 +171,13 @@ test('CWE en una revisión: se busca en todo el alcance, y pasa cuando no queda 
 test('el Ejecutor no puede marcar una excepción CWE: un cwe-ok agregado es silenciar', async () => {
   const { v } = await juzga({ ...BUENO, 'tools/demo/src/c.ts': 'export const c = (el: E, x: string) => { el.innerHTML = x; }; // cwe-ok: CWE-79 confía\n' });
   assert.ok(v.hallazgos.some((x) => x.regla === 'sin_silenciar' && /cwe-ok/.test(x.evidencia)));
+});
+
+test('un archivo que ya pasaba del tope y crece: el hallazgo pide lo nuevo aparte, no partirlo entero', async () => {
+  const largo = Array.from({ length: 520 }, (_, i) => `export const v${i} = ${i};`).join('\n');
+  const { v } = await juzga({ ...BUENO, 'tools/demo/src/largo.ts': `${largo}\nexport const otra = 1;\n` }, { antes: { 'tools/demo/src/largo.ts': `${largo}\n` } });
+  const h = v.hallazgos.find((x) => x.regla === 'archivos_max_500')!;
+  assert.match(h.evidencia, /ya tenía 520 en la base.*lo nuevo va en un módulo aparte/);
+  const igual = await juzga({ ...BUENO, 'tools/demo/src/largo.ts': `${largo.replace('v0 = 0', 'v0 = 9')}\n` }, { antes: { 'tools/demo/src/largo.ts': `${largo}\n` } });
+  assert.ok(!igual.v.hallazgos.some((x) => x.regla === 'archivos_max_500'), 'tocarlo sin crecer no se cobra');
 });

@@ -4,7 +4,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { argumentosBwrap, bwrapDisponible, ejecutaAislado } from '../dist/aislado.js';
-import { temporal } from './_ayuda.ts';
+import { abreArbol, gitDelArbol } from '../dist/arbol.js';
+import { repoDeJuguete, temporal } from './_ayuda.ts';
 
 test('los argumentos: sin red ni espacios compartidos, sin la carpeta personal, entorno vacío, escribe solo en su árbol', () => {
   const a = argumentosBwrap(['node', 'x.js'], { cwd: '/arboles/t', timeoutMs: 1000, lecturas: ['/repo/node_modules'] }, '/home/alguien', '/opt/node');
@@ -43,4 +44,17 @@ test('un proceso que no termina se corta en su plazo y se dice vencido', { skip:
   const c = await ejecutaAislado()([process.execPath, '-e', 'setInterval(() => {}, 1000)'], { cwd: arbol, timeoutMs: 500, lecturas: [] });
   assert.equal(c.vencida, true);
   assert.equal(c.codigo, null);
+});
+
+test('git funciona dentro del aislamiento con el .git del repo de solo lectura (una prueba de plataforma lo pide)', { skip: bwrapDisponible() ? false : 'sin bwrap en esta máquina' }, async () => {
+  const { repo, base } = repoDeJuguete();
+  const arbol = join(temporal('software-git-'), 'arbol');
+  abreArbol(repo, arbol, base);
+  const g = gitDelArbol(arbol)!;
+  assert.ok(g.comun.endsWith('/.git') && g.registro.startsWith(g.comun));
+  const correr = (o: { lecturas: string[] }) => ejecutaAislado()(['/usr/bin/git', 'status', '--porcelain', '--', 'tools/'], { cwd: arbol, timeoutMs: 30_000, ...o });
+  const sin = await correr({ lecturas: [] });
+  assert.notEqual(sin.codigo, 0, 'sin el .git, git no encuentra su repo');
+  const con = await correr({ lecturas: [g.comun] });
+  assert.equal(con.codigo, 0, con.salida);
 });

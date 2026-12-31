@@ -43,6 +43,7 @@ test('callan donde no hay debilidad: los falsos positivos del primer escaneo del
   const sanos = [
     'const m = /mean_volume: (\\d+)/.exec(`${r.stderr ?? ""}`);', // el exec de una expresión regular
     'this.db.exec(`DROP TABLE IF EXISTS "${identificador(nombre)}";`);', // identificador validado
+    'db.prepare(`SELECT ${cols.map(identificador).join(", ")} FROM ${identificador(t)}`);', // la función pasada como referencia
     'exec(`git log ${rama}`);', // sin child_process en el archivo: no es un comando
     'async fetch(req, env) {', // la definición de un Worker, no una petición
     "if (k === '__proto__') throw NO_PLANO;", // la guarda, no la contaminación
@@ -55,6 +56,7 @@ test('callan donde no hay debilidad: los falsos positivos del primer escaneo del
     'el.innerHTML === x; // cwe-ok: CWE-79 lo revisó una persona',
   ];
   for (const l of sanos) assert.deepEqual(cwes(l), [], l);
+  assert.deepEqual(cwes('db.prepare(`SELECT ${cols.join(", ")} FROM t`);'), ['CWE-89'], 'una lista sin validar sigue cayendo');
   assert.deepEqual(cwes(`${CP}export async function POST(request: Request) { const b = esquema.safeParse(await request.json()); }`), []);
 });
 

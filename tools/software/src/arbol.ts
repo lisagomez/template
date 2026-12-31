@@ -11,7 +11,7 @@
  *    limpio, y lo que se aprueba (la huella) son esos bytes. Lo que quede en el árbol del Ejecutor no viaja.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export const RE_SHA = /^[0-9a-f]{40}$/;
@@ -130,6 +130,18 @@ export function leeParche(parche: string): CambioArchivo[] {
     else if (l.startsWith(' ')) n += 1;
   }
   return salida;
+}
+
+/**
+ * El git de un árbol separado: su registro (`.git/worktrees/<n>`) y la carpeta `.git` común del repo, que lo contiene.
+ * Medido el 2026-12-31: una prueba de `plataforma` corre `git status` sobre su árbol, y con el `.git` escondido fallaba
+ * en los tres intentos sin que el cambio tuviera nada que ver. De solo lectura basta: `git status` no necesita escribir.
+ */
+export function gitDelArbol(dir: string): { readonly registro: string; readonly comun: string } | null {
+  const p = join(dir, '.git');
+  if (!existsSync(p) || lstatSync(p).isDirectory()) return null;
+  const registro = /^gitdir:\s*(.+)$/m.exec(readFileSync(p, 'utf8'))?.[1]?.trim();
+  return registro ? { registro, comun: dirname(dirname(registro)) } : null;
 }
 
 /**

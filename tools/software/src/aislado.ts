@@ -29,7 +29,7 @@ export interface Corrida {
 export interface OpcionesCorrida {
   readonly cwd: string;
   readonly timeoutMs: number;
-  /** Carpetas que se montan de solo lectura además de la raíz del sistema (las dependencias enlazadas). */
+  /** Carpetas que se montan de solo lectura además de la raíz del sistema (las dependencias enlazadas, el `.git`). */
   readonly lecturas: readonly string[];
 }
 

@@ -5425,9 +5425,23 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
 
       El Supervisor corrió los 13 gates aislado en cada intento.
     - Revisé el cambio contra el criterio y va en este PR como su propio commit.
+    - **Las otras tres herramientas** (`--revisa-cwe --auto`, 8 USD de presupuesto cada una). Corrieron una tras otra y
+      dejaron cuatro aprendizajes que este PR ya trae:
+      - **`extractor-documental`**: `lista` al primer intento, en 242 s y por 0,34 USD. Validó cada nombre en la
+        interpolación misma, como pide la pista.
+      - **`oraculo-empresarial`**: `lista` en el segundo intento, en 1422 s y por 4,21 USD (1,50 y 2,71). El primero
+        volvió a dejar una variable armada antes y hizo crecer de 1064 a 1084 líneas un archivo que ya pasaba del tope.
+        El segundo partió ese archivo en seis módulos. Los nombres que valida ya salen normalizados a `[a-z0-9_]`, así
+        que no rompe datos que antes funcionaban. El hallazgo de las 500 líneas ahora pide lo nuevo en un módulo
+        aparte, en vez de empujar a partir el archivo.
+      - **`plataforma`**: escaló tras tres intentos (0,63 USD) por dos errores míos.
+        - Una de sus pruebas corre `git status` sobre su árbol, y el aislamiento escondía el `.git` del repo. El agente
+          lo señaló en cada intento como ajeno a su cambio, y tenía razón. Ahora se monta de solo lectura.
+        - La regla CWE-89 no aceptaba `cols.map(identificador)`. Ahora acepta la función pasada como referencia.
+      - **El informe no decía con qué se escalaba.** Ahora trae los últimos hallazgos de cada tarea que no pasó.
     - **Un hallazgo de la medición**: la línea `Lee …/trabajador.md` apuntaba al repo, que el agente ya no puede leer.
       Ahora apunta a la copia del árbol (con su sabotaje en rojo). La segunda corrida ya lo llevaba.
-  - **La suite del departamento**: 39/39, sin modelo. **20 sabotajes**, cada uno en rojo y compilando:
+  - **La suite del departamento**: 41/41, sin modelo. **23 sabotajes**, cada uno en rojo y compilando:
     - el Supervisor corre `npm run` del árbol;
     - el diff contra HEAD;
     - la verificación sin escalar;
@@ -5445,10 +5459,14 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     - una base ajena aceptada;
     - cobrar lo que ya estaba;
     - la línea de `trabajador.md` fuera del árbol;
-    - la escritura o la lectura sin atar a la carpeta.
+    - la escritura o la lectura sin atar a la carpeta;
+    - el `.git` sin montar;
+    - la función por referencia sin contar;
+    - escalar sin el último hallazgo.
 
     Tres se escribieron primero de forma que no compilaban o dejaban viva la mitad de la protección; rehechos, salieron
-    en rojo.
+    en rojo. El del `.git` con escritura siguió en verde porque esa escritura no hacía falta; se quitó y quedó solo la
+    lectura.
   - **La suite del trío**: 201/201; la de `como-funciona`, 27/27.
   - `tsc` del repo y ESLint, limpios. La regresión de capa A da 256/256, con los 14 contratos nuevos.
     `verify:gobernanza` y `mide:contexto` en verde: la descripción de la skill se acortó para caber en el presupuesto
@@ -5459,11 +5477,11 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     runner aislado que lo dé; `app_build_y_e2e` está declarado e inactivo;
   - **las debilidades de lógica** (autenticación, autorización, subida de archivos) no se ven con un patrón:
     `cwe_logica` está declarada e inactiva, y que el cambio cumpla los criterios lo juzga quien concreta;
-  - **los 13 avisos CWE que quedan en el repo** (de 14; el del trío lo arregló la corrida real), en
-    `extractor-documental`, `oraculo-empresarial` y `plataforma`. Cada herramienta es una corrida de `--revisa-cwe`, y
-    algunos pueden ser falsos positivos que marque una persona;
-  - **retomar no siempre ahorra**: en esta corrida, el reintento retomado costó tres veces el primero, porque reescribió
-    la función. Es una sola medición;
+  - **los arreglos de `extractor-documental`, `oraculo-empresarial` y `plataforma`** van en un PR aparte, con su propio
+    validate. El del Oráculo parte un archivo: revisarlo es más que un arreglo de seguridad;
+  - **retomar no siempre ahorra**: en el trío y en el Oráculo, el reintento retomado costó más que el primero, porque
+    reescribió más;
+  - **la regla CWE-89 no sigue el flujo de los datos**: la pista lo dice, y aun así el Oráculo cayó una vez en lo mismo;
   - **el agente escribe sin terminal**: no compila ni corre pruebas, y aprende de los rechazos. Darle una terminal
     (aislada) es otro CDC, si la medición muestra demasiados reintentos;
   - **juzgar cuesta unos 150 s por paquete**, la mayor parte en construir las 35 herramientas; los juicios van de a uno;

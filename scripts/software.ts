@@ -116,6 +116,7 @@ function reporta(inf: Informe, raiz: string, segundos: number): void {
   for (const t of inf.tareas) {
     console.log(`  ${t.estado === 'aprobada' ? '✔' : '✖'} ${t.task_id} ${t.estado} en ${t.intentos} intento(s)${t.motivo ? ` · ${t.motivo.slice(0, 300)}` : ''}`);
     for (const x of t.intentosGasto) console.log(`      intento ${x.intento}: ${x.llamadas} llamada(s), ${usd(x.proveedorUsd)} según claude`);
+    for (const h of t.ultimosHallazgos) console.log(`      último hallazgo: ${h.replace(/\s+/g, ' ').slice(0, 300)}`);
   }
   if (inf.entrega) {
     console.log(`\nentrega aprobada por el Supervisor, ESPERA A UNA PERSONA: huella ${inf.entrega.huella.slice(0, 12)}`);
