@@ -1,22 +1,25 @@
 /**
- * El departamento visto desde el Orquestador: sin modelo, por fases. Es el «quien reparte» de pstack.
+ * El departamento visto desde el Orquestador: sin modelo. Es el «quien reparte» de pstack, y reparte con el enjambre
+ * del trío: pide un PLAN y el Orquestador lo lleva.
  *
- *   nueva ──► explorando ──► explicando ──► criticando ──► lista
- *     │           (una tarea      (una tarea:     (dos críticos,
- *     │            por ángulo)     el explicador)   si se pidió)
- *     └─ sin ángulos: directo a explicando (la pregunta simple de pstack)
+ *   explorar ×0..4 ──► explicar ──► criticar ×2 (si se pidió)
+ *   (en paralelo)       (cuando terminan     (cuando hay explicación;
+ *                        los exploradores)    reciben también los hallazgos)
  *
- * Cada fase avanza cuando quien conduce llama a `responde` con las tareas de la anterior ya quietas. Lo aprobado por
- * el Supervisor se lee del volumen y entra al encargo de la fase siguiente; lo escalado se nombra y no entra.
+ * Sin ángulos, el plan es solo el explicador: la pregunta simple de pstack. El plan dice `sigue`: un explorador que no
+ * pasa no detiene a los demás, y el explicador trabaja con lo que el Supervisor aprobó, como en pstack. Lo que una
+ * tarea necesita y no llegó lo frena el motor, sin gastar. Al cerrar el plan, el departamento mira si hay explicación
+ * aprobada: con ella, `lista`; sin ella, rechazo con el motivo.
  *
- * El modelo de cada tarea sale de su clase en `routing-modelos.json` (C8). Si el subsistema decide sobre riesgo, los
- * dos críticos van en `decision-de-gobernanza`: eso no se abarata. Al crítico no le llega la opinión de quien pide: la
- * entrada no tiene dónde ponerla.
+ * El modelo de cada tarea sale de su clase en `routing-modelos.json` (C8), que va también en `limites.clase`: el
+ * enjambre no acepta una sub-tarea sin clase. Si el subsistema decide sobre riesgo, los dos críticos van en
+ * `decision-de-gobernanza`: eso no se abarata. Al crítico no le llega la opinión de quien pide: la entrada no tiene
+ * dónde ponerla.
  */
 import { z } from 'zod';
-import type { Departamento, FilaTarea, PasoDepartamento, Solicitud, TareaNueva } from '../../trio/dist/index.js';
+import { enjambreDe, type Departamento, type FilaTarea, type PasoDepartamento, type Solicitud, type SubTareaNueva } from '../../trio/dist/index.js';
 import { leeArtefacto } from './chequeos.js';
-import type { Explicacion, Hallazgos, Tipo } from './contrato.js';
+import type { Tipo } from './contrato.js';
 
 export const DEPARTAMENTO = 'como-funciona';
 
@@ -28,7 +31,10 @@ export const CLASES = {
 } as const;
 
 export const ANGULOS_MAX = 4;
-const RUTAS_MAX = 60;
+/** USD equivalentes de API para el plan entero. La corrida 4 (dos ángulos, sin críticos) costó 2,60; con críticos, 6,21. */
+export const PRESUPUESTO_DEFAULT = 10;
+export const PRESUPUESTO_MAX = 20;
+export const FASE = 'en_enjambre';
 
 export const esquemaEntrada = z.strictObject({
   pregunta: z.string().trim().min(8).max(2000),
@@ -36,6 +42,7 @@ export const esquemaEntrada = z.strictObject({
   modo: z.enum(['explicar', 'criticar']).default('explicar'),
   riesgo: z.boolean().default(false),
   intentos_max: z.int().min(1).max(3).default(3),
+  presupuesto_usd: z.number().positive().max(PRESUPUESTO_MAX).default(PRESUPUESTO_DEFAULT),
 });
 export type Entrada = z.output<typeof esquemaEntrada>;
 
@@ -43,6 +50,8 @@ export interface OpcionesDepartamento {
   /** Raíz del volumen del trío: de ahí se leen los artefactos aprobados. */
   readonly volumen: string;
   readonly lee: (inquilino: string, taskId: string) => Promise<FilaTarea | null>;
+  /** Cuántas tareas a la vez: tantas como Ejecutores. */
+  readonly fanOut?: number;
 }
 
 export const idDe = (tipo: Tipo, solicitud: string, n: number) => `cf-${tipo}-${solicitud.replace(/[^A-Za-z0-9]/g, '').slice(-12)}-${n}`;
@@ -65,15 +74,27 @@ const CRITERIOS: Readonly<Record<Tipo, string[]>> = {
   ],
 };
 
-function tarea(tipo: Tipo, s: Solicitud, n: number, e: Entrada, contexto: Record<string, unknown>): TareaNueva {
+function sub(tipo: Tipo, s: Solicitud, n: number, e: Entrada, clase: string, dependeDe: readonly string[], contexto: Record<string, unknown> = {}): SubTareaNueva {
   return {
     task_id: idDe(tipo, s.id, n),
     objetivo: tipo === 'explorar' ? `Explorar «${String(contexto.angulo)}» para responder: ${e.pregunta}` : `${tipo === 'explicar' ? 'Explicar' : 'Criticar la arquitectura de'}: ${e.pregunta}`,
     criterios_aceptacion: CRITERIOS[tipo],
-    contexto: { pregunta: e.pregunta, ...contexto },
-    limites: { intentos_max: e.intentos_max },
+    contexto: { pregunta: e.pregunta, clase, ...contexto },
+    limites: { intentos_max: e.intentos_max, clase },
     clasificacion: { eje_dei: 'investigacion', vendible: false },
+    depende_de: dependeDe,
   };
+}
+
+/** El plan entero de una pregunta. Exportado para que las pruebas y el CLI lo lean. */
+export function planDe(s: Solicitud, e: Entrada, fanOut = ANGULOS_MAX) {
+  const exploradores = e.angulos.map((angulo, i) => sub('explorar', s, i + 1, e, CLASES.explorar, [], { angulo }));
+  const exploran = exploradores.map((x) => x.task_id);
+  const explicador = sub('explicar', s, 1, e, CLASES.explicar, exploran);
+  const clases = e.riesgo ? CLASES.criticarConRiesgo : CLASES.criticar;
+  // Los críticos dependen también de los exploradores: así reciben sus rutas sin que el explicador las copie.
+  const criticos = e.modo === 'criticar' ? clases.map((clase, i) => sub('criticar', s, i + 1, e, clase, [...exploran, explicador.task_id])) : [];
+  return { sub_tareas: [...exploradores, explicador, ...criticos], fan_out_max: fanOut, presupuesto_usd: e.presupuesto_usd, si_falla: 'sigue' as const };
 }
 
 /** Las filas de la solicitud de un tipo, con su artefacto si el Supervisor lo aprobó. */
@@ -81,22 +102,26 @@ async function delTipo(o: OpcionesDepartamento, s: Solicitud, tipo: Tipo) {
   const filas = await Promise.all(s.tareas.filter((id) => id.startsWith(`cf-${tipo}-`)).map((id) => o.lee(s.inquilino, id)));
   return filas.filter((f): f is FilaTarea => f !== null).map((f) => {
     const a = f.estado === 'aprobada' && f.resultado ? leeArtefacto(`${o.volumen}/${f.resultado.worktree}`, tipo) : null;
-    return { fila: f, dato: a?.ok ? a.dato : null, markdown: a?.ok ? a.markdown : null };
+    return { fila: f, aprobado: Boolean(a?.ok) };
   });
 }
 
-const enVuelo = (filas: readonly { fila: FilaTarea }[]) => filas.some((x) => !['aprobada', 'escalada', 'cancelada', 'concretada'].includes(x.fila.estado));
-
-/**
- * «Todavía no»: la fase sigue y la solicitud no se rechaza. El trío no tiene un paso «espera»; `pregunta` deja la fase
- * como estaba y quien conduce vuelve a llamar con las tareas quietas (lo señaló la crítica del 2026-12-30).
- */
-function todaviaNo(s: Solicitud, quien: string): PasoDepartamento {
-  return { tipo: 'pregunta', fase: s.fase, pregunta: `${quien}: todavía en vuelo; vuelve a llamar con las tareas quietas`, datos: s.datos };
-}
-
-function explicar(s: Solicitud, e: Entrada, hallazgos: Hallazgos[], escaladas: string[]): PasoDepartamento {
-  return { tipo: 'tareas', fase: 'explicando', datos: { ...s.datos, escaladas }, tareas: [tarea('explicar', s, 1, e, { clase: CLASES.explicar, hallazgos })] };
+/** Cierra el plan: con explicación aprobada, `lista`; sin ella, rechazo con el motivo. */
+async function cierra(o: OpcionesDepartamento, s: Solicitud): Promise<PasoDepartamento> {
+  const e = enjambreDe(s.datos);
+  if (e?.estado === 'corriendo') {
+    // El Orquestador no llama mientras el plan corre; si alguien llama, la fase sigue como estaba.
+    return { tipo: 'pregunta', fase: s.fase, pregunta: 'el plan sigue corriendo; vuelve a llamar cuando cierre', datos: s.datos };
+  }
+  const todas = [...await delTipo(o, s, 'explorar'), ...await delTipo(o, s, 'explicar'), ...await delTipo(o, s, 'criticar')];
+  const explicador = todas.find((x) => x.fila.task_id.startsWith('cf-explicar-'));
+  const escaladas = todas.filter((x) => !x.aprobado && x !== explicador).map((x) => `${x.fila.task_id}: ${x.fila.motivo ?? x.fila.estado}`);
+  if (!explicador?.aprobado) {
+    const por = explicador ? `el explicador no pasó: ${explicador.fila.motivo ?? explicador.fila.estado}` : `el explicador no corrió: ${e?.motivo ?? 'sin motivo'}`;
+    return { tipo: 'rechazo', motivo: [por, ...escaladas].join(' · ') };
+  }
+  const criticas = todas.filter((x) => x.aprobado && x.fila.task_id.startsWith('cf-criticar-')).map((x) => x.fila.task_id);
+  return { tipo: 'tareas', fase: 'lista', datos: { ...s.datos, explicacion: explicador.fila.task_id, criticas, escaladas, cierre: e?.motivo ?? null }, tareas: [] };
 }
 
 export function departamentoComoFunciona(o: OpcionesDepartamento): Departamento {
@@ -106,40 +131,12 @@ export function departamentoComoFunciona(o: OpcionesDepartamento): Departamento 
       if (s.fase === 'nueva') {
         const r = esquemaEntrada.safeParse(crudo);
         if (!r.success) return { tipo: 'rechazo', motivo: `entrada inválida: ${r.error.issues[0]?.path.join('.')} ${r.error.issues[0]?.message ?? ''}`.trim() };
-        const e = r.data;
-        const base = { ...s, datos: { entrada: e } };
-        if (!e.angulos.length) return explicar(base, e, [], []);
-        return { tipo: 'tareas', fase: 'explorando', datos: { entrada: e }, tareas: e.angulos.map((angulo, i) => tarea('explorar', s, i + 1, e, { clase: CLASES.explorar, angulo })) };
+        return { tipo: 'plan', fase: FASE, datos: { entrada: r.data }, plan: planDe(s, r.data, o.fanOut) };
       }
-      const e = esquemaEntrada.parse(s.datos.entrada);
-      if (s.fase === 'explorando') {
-        const x = await delTipo(o, s, 'explorar');
-        if (enVuelo(x)) return todaviaNo(s, 'los exploradores');
-        const aprobados = x.filter((y) => y.dato).map((y) => y.dato as Hallazgos);
-        const escaladas = x.filter((y) => !y.dato).map((y) => `${y.fila.task_id}: ${y.fila.motivo ?? y.fila.estado}`);
-        if (!aprobados.length) return { tipo: 'rechazo', motivo: `ningún explorador pasó el Supervisor. ${escaladas.join(' · ')}` };
-        return explicar(s, e, aprobados, escaladas);
-      }
-      if (s.fase === 'explicando') {
-        const [x] = await delTipo(o, s, 'explicar');
-        if (!x || enVuelo([x])) return todaviaNo(s, 'el explicador');
-        if (!x.dato || x.markdown === null) return { tipo: 'rechazo', motivo: `el explicador no pasó el Supervisor: ${x.fila.motivo ?? x.fila.estado}` };
-        if (e.modo === 'explicar') return { tipo: 'tareas', fase: 'lista', datos: { ...s.datos, explicacion: x.fila.task_id }, tareas: [] };
-        const explicacion = x.dato as Explicacion;
-        const hallazgos = (await delTipo(o, s, 'explorar')).map((y) => y.dato as Hallazgos | null).filter((h): h is Hallazgos => h !== null);
-        const rutas = [...new Set([...explicacion.afirmaciones.flatMap((a) => a.citas.map((c) => c.archivo)), ...hallazgos.flatMap((h) => h.archivos_leidos)])].slice(0, RUTAS_MAX);
-        const clases = e.riesgo ? CLASES.criticarConRiesgo : CLASES.criticar;
-        return {
-          tipo: 'tareas', fase: 'criticando', datos: { ...s.datos, explicacion: x.fila.task_id },
-          tareas: clases.map((clase, i) => tarea('criticar', s, i + 1, e, { clase, explicacion: x.markdown, rutas })),
-        };
-      }
-      if (s.fase === 'criticando') {
-        const x = await delTipo(o, s, 'criticar');
-        if (enVuelo(x)) return todaviaNo(s, 'los críticos');
-        return { tipo: 'tareas', fase: 'lista', datos: { ...s.datos, criticas: x.filter((y) => y.dato).map((y) => y.fila.task_id) }, tareas: [] };
-      }
-      return { tipo: 'rechazo', motivo: `la solicitud ya está en ${s.fase}: nada que avanzar` };
+      if (s.fase === FASE) return cierra(o, s);
+      // Ya cerrada: llamar de nuevo no la cambia.
+      if (s.fase === 'lista') return { tipo: 'tareas', fase: 'lista', datos: s.datos, tareas: [] };
+      return { tipo: 'rechazo', motivo: s.rechazo ?? `la solicitud ya está en ${s.fase}: nada que avanzar` };
     },
   };
 }

@@ -327,7 +327,7 @@
   },
   {
    "id": "TPL-como-funciona",
-   "nombre": "Departamento del trio que explica como funciona algo del repo y critica su arquitectura: exploradores, explicador y criticos con el modelo de su clase, sobre un claude -p de solo lectura, y Supervisor que vuelve a abrir cada cita (0.1.0)",
+   "nombre": "Departamento del trio que explica como funciona algo del repo y critica su arquitectura: un plan del enjambre (exploradores en paralelo, explicador y criticos, cada uno con el modelo de su clase), sobre el agente de solo lectura del trio, y Supervisor que vuelve a abrir cada cita (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/como-funciona", "responsable": "dep-sw",
    "origen": [".claude/skills/como-funciona/ORIGEN.md", ".claude/gobernanza/BITACORA-CDC.md"],

@@ -5269,3 +5269,69 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **quedan 108 tokens** de presupuesto por sesión.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-31 — `como-funciona` corre sobre el enjambre y el agente compartido del trío, y retoma la conversación tras un rechazo — radio: skill (`SKILL.md`, `ORIGEN.md`) y su herramienta; un texto de encargo nuevo (el seguimiento al retomar) y el agente sin las instrucciones de la casa; el agente del trío cuenta bien el costo al retomar; sin modelo, `settings.json` ni `gates.json`
+
+- **Cambio** (rama `como-funciona/enjambre`, desde `main` `604eb510`):
+  1. **El departamento pide un plan al enjambre** (`tools/como-funciona/src/departamento.ts`): un explorador por
+     ángulo, sin dependencias; el explicador, cuando terminaron; los dos críticos, si se piden, después del explicador
+     y de los exploradores. Cada sub-tarea lleva su clase en `limites.clase`. El plan dice `sigue` (pstack), corre hasta
+     cuatro tareas a la vez (tantas como Ejecutores) y trae su presupuesto: 10 USD si no se dice otro, hasta 20
+     (`--presupuesto`). Al cerrar, `lista` si hay explicación aprobada; si no, rechazo con el motivo. Ya no hay fases que
+     empujar desde fuera.
+  2. **El motor lee lo aprobado de sus dependencias** en el volumen (`contexto.dependencias`, el fan-in del enjambre).
+     Sin lo que necesita no llama al modelo: un explicador sin ningún explorador aprobado, o un crítico sin explicación
+     aprobada, fallan sin gastar.
+  3. **El motor usa `@tu-scope/trio/agente`** y sale el agente propio (`src/agente.ts` y su prueba). Entran el caché de
+     cinco minutos y el agente sin las instrucciones de la casa; las reglas que hacen falta siguen llegando con
+     `trabajador.md` en la primera línea de cada encargo.
+  4. **Tras un rechazo, el intento siguiente retoma la conversación** y solo recibe lo que el Supervisor rechazó, con un
+     texto nuevo («El Supervisor rechazó tu entrega anterior…»). Encendido por defecto en este departamento; `--de-cero`
+     lo apaga. Las conversaciones se borran al terminar la corrida o al cortarla.
+  5. **El agente del trío cuenta bien el costo al retomar** (`tools/trio/src/agente/claude.ts`): `claude` reporta en
+     `total_cost_usd` lo de la sesión entera, y el agente ahora le resta lo que la sesión ya llevaba.
+  6. **El informe** dice cómo cerró el plan y cuánto costó cada intento de cada tarea.
+  7. `SKILL.md`, `ORIGEN.md`, los README de `como-funciona` y del trío, y el inventario (`TPL-como-funciona`).
+- **Por qué**: lo decidió el laboratorio el 2026-12-30 (el trío con los papeles equivalentes, el enjambre, y
+  `como-funciona` como su primer departamento), y la entrada del enjambre pedía medir retomar en una exploración real
+  antes de encenderlo.
+- **Corrección a la entrada del enjambre (2026-12-30)**: decía que retomar costó 0,0515 USD contra 0,0165 de empezar de
+  cero. Los 0,0515 eran la sesión entera, porque `claude` lo reporta así al retomar. La llamada retomada costó 0,0268:
+  su uso, a las tarifas de Haiku, da exactamente lo reportado menos la llamada anterior. En esa tarea chica retomar
+  sigue costando más, pero no el triple.
+- **Evidencia** (2026-12-31, en el worktree):
+  - **Corrida 5**, con `claude` real, la misma pregunta y los mismos dos ángulos que la corrida 4: `lista` en 425 s
+    (la 4, en 550), con 5 llamadas. Costó 1,76 USD por las tarifas del routing y 1,90 según `claude` (la 4: 1,96 y
+    2,60). Los dos exploradores pasaron en el segundo intento, retomando, y el explicador en el primero. Por llamada:
+    - **el primer intento de cada explorador**: 0,19 y 0,22 USD, con 670 000 y 690 000 tokens de entrada (en la 4:
+      0,24 y 0,29, con 790 000 y 970 000);
+    - **cada reintento retomado**: 0,042 y 0,041 USD, con 120 000 y 160 000 tokens. En la 4, los reintentos desde
+      cero costaron 0,27 y 0,30;
+    - **el explicador**: 1,41 USD (en la 4: 1,50), aunque leyó más (840 000 tokens contra 550 000), porque la escritura
+      del caché a cinco minutos cuesta menos.
+
+    No es el mismo escenario: en la 4 un explorador se escaló tras tres intentos y en la 5 los dos pasaron al segundo.
+    Lo que sí se compara es el costo por llamada. La corrida corrió antes de arreglar la cuenta del agente, así que su
+    libro anotó los reintentos con la sesión entera; los 1,90 ya están corregidos. Tras cerrar, no quedó ninguna
+    conversación guardada.
+  - **La suite de `como-funciona`**: 27/27, sin modelo. **11 sabotajes**, cada uno en rojo: sin el freno del
+    explicador, sin el del crítico, el explicador sin dependencias, los críticos sin los exploradores, `detiene` en vez
+    de `sigue`, sin lector de gasto, retomar ignorado, sin la clase, el presupuesto fijo, `lista` sin explicación y el
+    informe sin intentos. El de `lista` sin explicación se escribió primero de forma que no compilaba y no medía nada;
+    rehecho para que compile, salió en rojo. La prueba de las rutas de los críticos pasaba sin la dependencia con los
+    datos de ejemplo; se endureció antes de los sabotajes.
+  - **La suite del trío**: 199/199; quitar la resta del costo al retomar la pone en rojo.
+  - ESLint limpio, la regresión de capa A de la skill en verde y `tsc` del repo limpio.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **retomar se midió en una sola corrida**: dos reintentos, los dos aprobados. Que retomar no ancle al modelo en su
+    error es **supuesto** con dos casos;
+  - **las tarifas del routing no cobran aparte la escritura del caché** (`costeUsd`), así que el costo «por el routing»
+    queda algo por debajo del de `claude`. Es la contabilidad de la casa, y cambiarla es otro cambio;
+  - **una corrida que muere sin cerrar** deja sus conversaciones en la carpeta de `claude`, como cualquier sesión;
+  - **los críticos no corrieron** en esta medición: la pregunta fue sin `--criticar`;
+  - **el explorador del nivel ligero sigue parafraseando a veces**: en la corrida 5, los dos necesitaron un segundo
+    intento. `explicacion_fiel` sigue inactiva;
+  - **soporte SAP, Ágora y los grafos de goals** siguen con lo suyo. Migrarlos al enjambre es una decisión por cada uno.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y las suites en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR

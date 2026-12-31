@@ -7,8 +7,9 @@ description: "Explica cómo funciona algo del repo (un subsistema, un flujo, una
 
 Responde «¿cómo funciona X?» con una explicación que deje un modelo mental con el que se puede trabajar, no el
 código anotado. Es la skill `how` de pstack ejecutada por el trío. El departamento `como-funciona`
-(`tools/como-funciona`) reparte la pregunta, sus agentes exploran, explican y critican, y el Supervisor vuelve a abrir
-cada cita en el repo. Origen y cambios: `ORIGEN.md`.
+(`tools/como-funciona`) arma un plan y el enjambre del trío lo reparte: los exploradores en paralelo, el explicador
+cuando terminan y los críticos al final. El Supervisor vuelve a abrir cada cita en el repo. Origen y cambios:
+`ORIGEN.md`.
 
 ## Reglas
 
@@ -19,13 +20,14 @@ cada cita en el repo. Origen y cambios: `ORIGEN.md`.
 - El modelo de cada papel sale de su clase en `.claude/routing-modelos.json` (C8). Esta skill no nombra modelos.
 - Cada encargo del trío abre con `Lee <ruta>/trabajador.md antes que nada.`, con la ruta de `turno25-mode`. Lo pone
   el motor; así viajan las reglas de secretos y de dato no confiable.
-- Cada corrida con `--ejecuta` gasta del plan del laboratorio. El informe dice cuánto.
+- Cada corrida con `--ejecuta` gasta del plan del laboratorio, con un presupuesto por corrida (10 USD si no se pasa
+  `--presupuesto`). El informe dice cuánto costó cada tarea y cada intento.
 
 ## Los papeles
 
 | En pstack | En el trío | Clase del routing |
 |---|---|---|
-| Quien reparte | El Orquestador, con el departamento: sin modelo | Ninguna: no llama a un modelo |
+| Quien reparte | El Orquestador con el enjambre: el departamento pide el plan, sin modelo | Ninguna: no llama a un modelo |
 | El explorador | Una tarea `explorar` por ángulo, en paralelo | `busqueda-y-exploracion` |
 | El explicador | Una tarea `explicar`, con lo que el Supervisor aprobó de los exploradores | `diseno-de-arquitectura` |
 | Los críticos | Dos tareas `criticar`, de niveles distintos | `diseno-de-arquitectura` y `revision-de-codigo`; las dos en `decision-de-gobernanza` si el subsistema decide sobre riesgo: eso no se abarata |
@@ -62,14 +64,17 @@ npm run como-funciona -- --pregunta "<pregunta>" --angulo "<ángulo>" --angulo "
 ```
 
 En segundo plano. Sin `--ejecuta` sale el plan (tareas, modelo de cada una, topes) sin gastar nada. La salida dice la
-fase, cada tarea con su estado, dónde quedó la explicación y el gasto; `informe.json` guarda el resto.
+fase, cada tarea con su estado, dónde quedó la explicación y el gasto; `informe.json` guarda el resto. Tras un rechazo,
+el intento siguiente retoma la conversación y solo recibe lo rechazado, que cuesta mucho menos; `--de-cero` lo apaga.
 
 ### 3. Leer el informe
 
 - **`lista`**: la explicación pasó el Supervisor. Sus citas existen; que diga lo que el código hace es tu juicio.
   Antes de presentarla, comprueba en el código las dos o tres afirmaciones de las que depende todo. Lo que no
   comprobaste lleva **inferido** o **supuesto**.
-- **Una tarea escalada**: dila, con su motivo. Si fue un explorador, la explicación salió sin ese ángulo.
+- **Una tarea escalada**: dila, con su motivo. Si fue un explorador, la explicación salió sin ese ángulo; si fue un
+  crítico, la crítica salió con uno solo.
+- **El plan escalado por presupuesto**: lo que faltaba no se lanzó. El informe dice cuánto se gastó.
 - **`rechazada`**: no hay explicación aprobada. Dile al laboratorio por qué, con el motivo del informe. No la escribas
   tú por fuera como si el trío la hubiera aprobado.
 
