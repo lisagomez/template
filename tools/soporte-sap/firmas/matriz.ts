@@ -731,7 +731,7 @@ export const FILAS: readonly Fila[] = [
     afirmacion: 'el tope sale de la base por mes (`ss_presupuesto`) y lo gastado de la cadena del mes; lo de otro mes no cuenta, y el agente no lee el presupuesto de otra consultora',
     control: 'src/presupuesto.ts · leePresupuesto()',
     comprobacion: prueba('presupuesto.ts', 'H-18 · el tope sale de la base por mes y lo gastado de la cadena del mes: otro mes no cuenta'),
-    sabotaje: { que: 'lo gastado de otros meses cuenta en este', ediciones: [ed(dist('presupuesto.js'), "fecha < ($2::date + interval '1 month')", "fecha < ($2::date + interval '10 years')")] },
+    sabotaje: { que: 'lo gastado de otros meses cuenta en este', ediciones: [ed(dist('presupuesto.js'), "fecha < (($2::date + interval '1 month') at time zone 'UTC')", "fecha < (($2::date + interval '10 years') at time zone 'UTC')")] },
   },
   {
     id: 'aisia-presupuesto-sin-medir', doc: 'AISIA', ref: 'Corte por presupuesto', infirmable: true, estado: 'probado',

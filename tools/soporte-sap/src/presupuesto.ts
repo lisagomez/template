@@ -49,13 +49,17 @@ export function usoDelMes(eventos: readonly EventoDeUso[]): UsoDelMes {
   return { tokens, paginasOcr, tokensSinMedir, ocrSinMedir }
 }
 
-/** El tope del mes y lo gastado, leídos de la base con el rol y la tarea de la consultora. */
+/**
+ * El tope del mes y lo gastado, leídos de la base con el rol y la tarea de la consultora. El mes es el de la fecha ISO,
+ * en UTC, y los límites del SQL también: sin `at time zone 'UTC'`, `$2::date` toma la zona de la sesión y la frontera
+ * del mes se corre tantas horas como esa zona.
+ */
 export async function leePresupuesto(q: Consulta, consultora: string, fecha: string): Promise<PresupuestoDelMes> {
   const mes = mesDe(fecha)
   const [fila] = await q<{ tope_tokens: string | number | null; tope_paginas_ocr: number | null }>(
     'select tope_tokens, tope_paginas_ocr from public.ss_presupuesto where consultora_id = $1 and mes = $2::date', [consultora, mes])
   const eventos = await q<EventoDeUso>(`select tipo, datos from public.ss_evento where consultora_id = $1 and tipo in ('ADJUNTO_LEIDO', 'PLAN_PREPARADO')
-    and fecha >= $2::date and fecha < ($2::date + interval '1 month')`, [consultora, mes])
+    and fecha >= ($2::date::timestamp at time zone 'UTC') and fecha < (($2::date + interval '1 month') at time zone 'UTC')`, [consultora, mes])
   return { consultora, mes, topeTokens: fila?.tope_tokens == null ? null : Number(fila.tope_tokens), topePaginasOcr: fila?.tope_paginas_ocr ?? null, ...usoDelMes(eventos) }
 }
 
