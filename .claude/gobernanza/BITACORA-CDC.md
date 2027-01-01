@@ -5369,6 +5369,22 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
      - `README-PAQUETE.md` dice «Contiene 5 archivos» (decía 4).
   4. **Contrato de capa A**: cuatro patrones nuevos (el revisor del bloque, la RUBRICA de la plantilla, la red por
      causa y «ningún bloque se entrega sin su salida») y una forma prohibida, `public/conectoma`.
+  5. **Tras la revisión del PR #528** (CodeRabbit dejó siete hallazgos, verificados uno a uno; uno más, propio):
+     - **el goal cierra con toda la RUBRICA en «cumple».** El HECHO aceptaba cada hallazgo «cerrado o listado», y un
+       «no cumple» listado dejaba cerrar, contra «no concluyente no es un pase». Solo las notas fuera de la RUBRICA se
+       listan;
+     - **la RED DE SEGURIDAD cierra como BLOQUEADO.** Decía «detente y reporta», pero el evaluador solo acepta lo que
+       dice la condición, y la salida BLOQUEADO cubría solo lo que da una persona. Ninguno de los cinco bloques reales
+       le daba salida a la red;
+     - `grafo2plan.py`: una arista de agente lleva su `clase` del routing (sin ella, `implementar-feature`) y el plan
+       nombra su modelo; una clase que el routing no tiene para el script (C8). Sin routing, el plan nombra la clase;
+     - `goal-mechanics.md` mandaba a `precios`, que solo tiene metadatos: las tarifas están en
+       `niveles.<nivel>.precio`. Y la proporción 5 a 1 vale para los niveles de Anthropic, no para los abiertos;
+     - `README-PAQUETE.md` y el `SKILL.md` dicen qué pasa sin `routing-modelos.json`: el modelo de la sesión, en
+       contexto limpio;
+     - `mide-bloque.mjs` sale con 2, no con 1, si un archivo no se lee;
+     - cuatro patrones más de capa A: el tope de turnos sin avance, la premisa, la RUBRICA entera en «cumple» y la red
+       como salida BLOQUEADO.
 - **Por qué**: el laboratorio pidió comparar `goal-compiler` con `arena` y `architect` de pstack (`cursor/plugins`
   `6806285b`, MIT) y preparar los puntos 1, 5 y 6 del análisis (2026-12-31). No se copia texto de pstack. Se toman dos
   ideas, la rúbrica y el juez que no construyó (`arena`, `interrogate`), y un principio que ya estaba en la casa.
@@ -5383,14 +5399,17 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     spec se saltaba el routing (C8);
   - este repo no tiene ningún archivo de conectoma, y la sección del metagrafo mandaba a actualizar uno.
 - **Evidencia** (2026-12-31, en el worktree):
-  - **Capa A**: 244/244, con los 7 contratos de `goal-compiler` (5 nuevos). Cinco siembras, una por contrato nuevo, y
-    cada una tumba la capa A en el suyo (1 de 244): quitar el revisor del bloque; quitar la RUBRICA de la plantilla;
-    volver a la red por turnos; escribir «el bloque se entrega con su salida»; y volver a citar `public/conectoma`.
-    Restaurado el archivo (`cmp` idéntico), 244/244 otra vez.
+  - **Capa A**: 248/248, con los 11 contratos de `goal-compiler` (9 nuevos). Nueve siembras, una por contrato nuevo, y
+    cada una tumba la capa A en el suyo (1 de 248): quitar el revisor del bloque; quitar la RUBRICA de la plantilla;
+    volver a la red por turnos; escribir «el bloque se entrega con su salida»; volver a citar `public/conectoma`;
+    quitar el tope sin avance; quitar la premisa; volver a «cerrado o listado»; y sacar la red de BLOQUEADO.
+    Restaurado el archivo (`cmp` idéntico), 248/248 otra vez.
   - `mide-bloque.mjs` sobre los tres bloques de `main`: 2 290, 2 879 y 2 884, uno menos que `wc -m` porque no cuenta
-    el salto de línea final. Sale con 0.
+    el salto de línea final. Sale con 0; con 1 sobre un archivo de 4 001 caracteres; con 2 sin argumento o con un
+    archivo que no existe.
   - `grafo2plan.py` sobre `growth-nova-grafo.json` da el mismo plan (15 fases, 7 con paralelismo): solo cambian las 22
-    etiquetas del ejecutor.
+    etiquetas del ejecutor, que ahora dicen `implementar-feature → anthropic/claude-sonnet-5`. Sin routing a mano, el
+    plan nombra la clase; con una clase que el routing no tiene, el script sale con 1 y nombra la arista.
   - `mide:contexto`: lo que se paga en cada sesión baja de 12 392 a 12 330 de 12 500 (la `description`, 62 tokens). La
     suma de los skills sube de 95 598 a 95 786, y esa se paga solo al invocar.
   - `verifica:specs` 365/365, `verify:gobernanza` 183/183, `verifica:inventario` al día y `quick_validate.py` de
@@ -5399,8 +5418,10 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
 - **Lo que queda abierto** (esta entrada NO lo aprueba):
   - **la conducta no está medida.** La capa A prueba que las reglas están escritas y no se pierden, no que un goal con
     revisor cierre mejor. Lo dirá el próximo goal compilado y su post-mortem;
-  - **la plantilla del bloque crece 316 caracteres** (de 1 415 a 1 731), por el revisor y la red. Los bloques reales
+  - **la plantilla del bloque crece 418 caracteres** (de 1 415 a 1 833), por el revisor y la red. Los bloques reales
     ya llevaban casi todo eso a mano;
+  - **un criterio que no puede llegar a «cumple»** ya no deja cerrar el goal como HECHO: lo para la red y cierra como
+    BLOQUEADO. Es más estricto que antes, a propósito;
   - **el revisor cuesta** una corrida de `revision-de-codigo` por goal;
   - **fuera de este CDC**, los puntos 2, 3, 4 y 7 del análisis: atacar la DoF antes de entregarla, `arena` para
     compilar goals con grafo o caros, las dos formas de `architect` dentro del bloque con la traza de los contratos que

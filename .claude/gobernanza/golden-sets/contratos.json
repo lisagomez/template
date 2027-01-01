@@ -317,6 +317,22 @@
         "porque": "la red para por causa repetida y ataca la premisa, no solo por tope de turnos: así paraban ya los goals reales (2026-12-31)"
       },
       {
+        "patron": "turnos sin un criterio o lazo\\s+nuevo en verde",
+        "porque": "la red también para cuando el goal deja de avanzar, no solo cuando repite un rojo (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "escribe la premisa que comparten\\s+y\\s+pruebala",
+        "porque": "al segundo arreglo que cae por la misma causa se prueba la premisa, no un tercer arreglo: «Atacar la premisa» de turno25-mode (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "todos los criterios en «cumple» \\(las notas fuera de la RUBRICA",
+        "porque": "un criterio en «no cumple» o «no concluyente» no se lista para cerrar: el goal cierra solo con la RUBRICA entera en «cumple» (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "o salta la RED DE SEGURIDAD",
+        "porque": "una parada de la red cierra el goal como BLOQUEADO: el evaluador solo acepta lo que dice la condición, y ninguno de los cinco bloques reales le daba salida (revisión del PR #528, 2026-12-31)"
+      },
+      {
         "patron": "Ningun bloque se entrega sin su\\s+salida",
         "porque": "el límite de 4000 caracteres lo comprueba mide-bloque.mjs antes de entregar, no la prosa (2026-12-31)"
       },

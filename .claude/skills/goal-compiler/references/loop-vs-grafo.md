@@ -53,6 +53,8 @@ diagnóstico da GRAFO, además:
 1. **El spec.md gana la sección `## GRAFO DEL SISTEMA`**: nodos = ARTEFACTOS (no agentes), aristas
    = transformaciones tipadas (script/agente/manual) con contratos, lazos = comparadores
    (sensor/comparador/referencia) montados sobre nodos o aristas. Topología ANTES que dinámica.
+   Una arista de agente puede llevar `clase`, una tarea de `.claude/routing-modelos.json` (sin ella,
+   `implementar-feature`): el plan nombra el modelo de esa clase.
 2. **Los agentes se derivan del grafo, no al revés**: el orden topológico dicta qué corre en
    paralelo; dos agentes solo pueden coexistir si escriben nodos disjuntos y se hablan por aristas.
 3. **El grafo vive junto al goal**, en `docs/goals/<slug>-grafo.json` (el shape que lee

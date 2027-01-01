@@ -66,9 +66,11 @@ bloque pide el veredicto de un revisor:
   experto del dominio miraria para decir si quedo bien. «No concluyente» no es un pase.
 - **El revisor es un subagente nuevo, con contexto limpio**, que lee la RUBRICA y el artefacto real, no el resumen del
   ejecutor. Puntua criterio por criterio, y cada hallazgo trae el comando que lo prueba y su salida: lo que no se corrio
-  no cuenta. El ejecutor cierra cada hallazgo o lo lista.
+  no cuenta. **El goal cierra con todos los criterios en «cumple»**: uno en «no cumple» o «no concluyente» se arregla y
+  se vuelve a revisar. Solo las notas fuera de la RUBRICA se pueden listar sin cerrar.
 - **Su modelo sale de `.claude/routing-modelos.json`** (`revision-de-codigo`). Un revisor de otro proveedor mira distinto,
   pero eso es flujo de datos (C4): solo si el dato puede salir. Con datos de terceros, el mismo proveedor en contexto limpio.
+  Sin ese archivo (la skill instalada en otro proyecto), el modelo de la sesion, en contexto limpio.
 
 Medido el 2026-12-31: 4 de 5 bloques de goal ya pedian a mano un «revisor fresco» o una «revision ciega con otro
 modelo», y en landing-nicho el Supervisor aprobo tres frases falsas que se cazaron leyendo, no con una prueba. La idea
@@ -199,21 +201,22 @@ HECHO cuando (el evaluador solo ve esta conversacion, no corre comandos: surfea 
   con antes/despues que demuestre movimiento/interaccion]
 - reporte de decisiones (que stack elegiste y por que)
 - veredicto de un revisor con contexto limpio (modelo de routing-modelos.json): la
-  RUBRICA del spec criterio por criterio, cada hallazgo con su comando y su salida,
-  cerrado o listado
+  RUBRICA del spec criterio por criterio, cada hallazgo con su comando y su salida, y
+  todos los criterios en «cumple» (las notas fuera de la RUBRICA, listadas)
 O BIEN, BLOQUEADO: si falta algo que solo da una persona (llave, saldo, firma, copia
-licenciada), detente y pega el bloqueo, quien lo destraba y el estado del grafo: eso
-tambien cierra el goal.
+licenciada) o salta la RED DE SEGURIDAD, detente y pega la causa, su evidencia, quien
+lo destraba y el estado del grafo: eso tambien cierra el goal.
 RESTRICCIONES: [app web que corre con un comando; sin APIs de pago; lo que no se toca].
 RED DE SEGURIDAD: 3 rojos seguidos por la misma causa, [N] turnos sin un criterio o lazo
-nuevo en verde, o una decision que solo toma el laboratorio: detente y reporta. Al
+nuevo en verde, o una decision que solo toma el laboratorio: cierra como BLOQUEADO. Al
 segundo arreglo que cae por la misma causa, escribe la premisa que comparten y pruebala
 antes del tercero.
 ````
 
 > **Por que el BLOQUEADO va dentro de HECHO** (post-mortem del goal del SGI, 2026-10-01): sin llave, la
 > condicion no podia cumplirse y el evaluador relanzo cientos de turnos vacios. La RED DE SEGURIDAD le pide al
-> agente que pare, pero quien decide si el goal termino es el evaluador, y solo acepta lo que la condicion dice.
+> agente que pare, pero quien decide si el goal termino es el evaluador, y solo acepta lo que la condicion dice: por
+> eso sus paradas tambien son BLOQUEADO (2026-12-31; ninguno de los cinco bloques reales les daba salida).
 
 > **Por que la red para por causa y no por turnos** (2026-12-31): un tope de turnos para igual al que avanza despacio que
 > al que da vueltas, y los bloques reales ya paraban por «3 rojos seguidos por la misma causa». La ultima frase es

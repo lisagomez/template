@@ -53,8 +53,10 @@ Niveles: `low` / `medium` / `high` / `xhigh` / `max` (via comando `/effort` o fr
   Util para builds grandes donde quieres revisar el enfoque antes de soltar al agente.
 
 ## Costo
-Los precios del dia viven en `precios` de `.claude/routing-modelos.json`, no en esta nota: una cifra
-copiada aqui caduca sin avisar. Lo estable es la proporcion: el output cuesta unas 5 veces el input.
+Los precios del dia viven en `.claude/routing-modelos.json`, en `niveles.<nivel>.precio` (y
+`alternativa_abierta.precio`); su bloque `precios` dice de donde salen y cuando se consultaron. Una cifra
+copiada aqui caduca sin avisar. La proporcion depende del modelo: en los cuatro niveles de Anthropic el
+output cuesta 5 veces el input; en las alternativas abiertas, entre 2 y 5.
 Implicacion para el prompt: pide trabajo
 sustancial que justifique el premium, y batchea el contexto al inicio (Fable tiene
 time-to-first-token alto; mejor contexto upfront que a goteo).

@@ -3,7 +3,8 @@
 // del SKILL.md: una instruccion que se repite cuatro veces es el sintoma de que falta el script.
 //
 // Uso: node .claude/skills/goal-compiler/scripts/mide-bloque.mjs <bloque.txt> [mas bloques]
-// Sale 1 si alguno pasa de 4000 (`/goal` lo rechaza) y avisa por encima de 3000 (el objetivo, con margen).
+// Sale 1 si alguno pasa de 4000 (`/goal` lo rechaza), 2 si falta el argumento o un archivo no se lee, y avisa por
+// encima de 3000 (el objetivo, con margen).
 //
 // Cuenta unidades UTF-16 (`String.length`), que nunca son menos que los caracteres de `wc -m`, e incluye el prefijo
 // `/goal `: si cabe aqui, cabe en `/goal`.
@@ -20,7 +21,15 @@ if (archivos.length === 0) {
 
 let rojo = false;
 for (const archivo of archivos) {
-  const largo = readFileSync(archivo, 'utf8').trimEnd().length;
+  let texto;
+  try {
+    texto = readFileSync(archivo, 'utf8');
+  } catch (e) {
+    // Un bloque que no se pudo leer no se midio: sale con 2, no con el 1 de «pasa de 4000».
+    console.error(`${archivo}: no se pudo leer (${e.code ?? e.message})`);
+    process.exit(2);
+  }
+  const largo = texto.trimEnd().length;
   let estado = 'dentro del objetivo';
   if (largo > LIMITE) {
     estado = 'ROJO: /goal lo rechaza, muda detalle al spec';
