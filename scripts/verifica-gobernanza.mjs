@@ -22,6 +22,7 @@ import { textoCompleto, revisaRotacion, pruebaRotacion, leeIndice, rutaRotado, l
 import { pruebaVeredicto, SIEMBRAS_VEREDICTO } from './lib/veredicto-regresion.mjs';
 import { pruebaGpu, SIEMBRAS_GPU, SIEMBRAS_COLA } from './despliegue/gpu.mjs';
 import { pruebaFreno, SIEMBRAS_FRENO } from '../.claude/hooks/frena-fusion.mjs';
+import { pruebaAviso, SIEMBRAS_AVISO } from '../.claude/hooks/aviso-main-atrasado.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GOB = '.claude/gobernanza';
@@ -1147,6 +1148,25 @@ comprueba(
   `frena-fusion caza sus ${SIEMBRAS_FRENO.length} siembras (${frenan} que frena y ${SIEMBRAS_FRENO.length - frenan} controles que deja pasar)`,
   frenoFallido.length === 0,
   `no ve como debe: ${frenoFallido.join(' | ')}`,
+);
+
+// --- 6b-bis-copia. La sesion sabe si arranco sobre una copia de main atrasada ----------------------------
+// La sesion carga AGENTS.md, la memoria, las rules y las skills de la copia donde arranca. El 2027-01-01 la copia de
+// main iba 158 commits atras y la sesion trabajo con una nota de memoria vieja sin saberlo. El hook `aviso-main-atrasado`
+// lo avisa; si se desconecta o deja de avisar, nada mas se pone rojo y se vuelve a trabajar a ciegas.
+const avisoCableado = (settings?.hooks?.SessionStart ?? []).some((h) => (h.hooks ?? [])
+  .some((x) => x.type === 'command' && /\.claude\/hooks\/aviso-main-atrasado\.mjs/.test(x.command ?? '')));
+comprueba(
+  '.claude/settings.json cablea el hook aviso-main-atrasado en SessionStart',
+  avisoCableado,
+  'sin ese hook una sesion que arranca sobre una copia de main atrasada carga memoria y reglas viejas sin saberlo',
+);
+const avisoFallido = pruebaAviso();
+const avisan = SIEMBRAS_AVISO.filter(([n]) => !n.startsWith('control:')).length;
+comprueba(
+  `aviso-main-atrasado ve sus ${SIEMBRAS_AVISO.length} siembras (${avisan} que avisan de algo y ${SIEMBRAS_AVISO.length - avisan} controles)`,
+  avisoFallido.length === 0,
+  `no ve como debe: ${avisoFallido.join(' | ')}`,
 );
 
 // --- 6b-ter. Ningun gate entra al padron sin su CDC firmado --------------------------------------

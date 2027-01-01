@@ -5583,3 +5583,44 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **la capa B** la decide el laboratorio.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2027-01-01 — la sesión avisa cuando arranca sobre una copia de `main` atrasada: hook nuevo `aviso-main-atrasado` en SessionStart — radio: configuración del agente (`.claude/settings.json`, SessionStart), un hook nuevo y dos comprobaciones de `verify:gobernanza` (183 → 185); sin modelo, skill, prompt ni `gates.json`
+
+- **Cambio**:
+  1. hook nuevo `.claude/hooks/aviso-main-atrasado.mjs`, en SessionStart de `.claude/settings.json`:
+     - solo actúa si la copia donde arranca la sesión está en `main`. En otra rama sale sin tocar la red;
+     - trae `origin/main` con un tope de 4 s. Sin red, compara con el último `origin/main` que conoce y lo dice;
+     - si la copia va por detrás, le dice al agente cuántos commits, qué cambia de lo que se carga al arrancar (memoria,
+       `AGENTS.md` o `CLAUDE.md`, rules, skills, `settings.json`), cómo leer la versión al día
+       (`git show origin/main:<ruta>`) y si un avance rápido chocaría con los cambios sin guardar. A la persona le
+       enseña una línea;
+     - solo avisa. Avanzar la copia lo decide el laboratorio, porque otra sesión puede estar escribiendo en ella;
+     - nunca frena el arranque: cualquier error sale con 0 y en silencio. El tope en `settings.json` es de 10 s;
+  2. `verify:gobernanza` suma 2 comprobaciones (183 → 185), como con `frena-fusion`: que `settings.json` cablee el
+     hook, y que el aviso vea sus 11 siembras (6 que avisan y 5 controles). Los dos README dicen 185;
+  3. el `_comentario` de `settings.json` describe el hook, y el inventario lo suma a la unidad de gobernanza.
+- **Por qué**:
+  - el 2027-01-01 la copia de `main` donde arrancan las sesiones iba 158 commits por detrás. La sesión cargó la nota
+    vieja de push y PR, que decía que el modo automático los bloqueaba; la nota al día decía lo contrario desde el
+    2026-12-27 (#490). Nada lo avisaba;
+  - el agente propuso el hook al encontrar el desfase, y el laboratorio pidió el CDC el mismo día.
+- **Evidencia** (2027-01-01):
+  - `verify:gobernanza` 185/185, con las 11 siembras del aviso. Tres roturas, una por una, y cada una cae en su
+    comprobación: el hook fuera de `settings.json`, el aviso en cualquier rama y un prefijo que no es carpeta contado
+    como choque. Los dos archivos, restaurados (`cmp` idéntico);
+  - de punta a punta sobre repos git desechables, con un origen y una copia dos commits atrás: avisa; con un archivo
+    sin guardar que llega, dice que chocaría; con el remoto inalcanzable, compara con el último conocido y lo dice. Al
+    día, en otra rama, fuera de un repo o sin `git` en el PATH, sale con 0 y sin salida;
+  - una sesión real (`claude -p`, Haiku 5.5) sobre esa copia recibió el aviso literal como contexto de SessionStart;
+  - sobre la copia real de `main`, 4 commits atrás tras fusionarse el #528: tarda 1,2 s con red y avisa «cambian
+    skills (6)»;
+  - el `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **cada arranque en `main` hace un `git fetch`**, 1,2 s medidos. En otra rama no;
+  - **el aviso entra en el contexto** solo cuando la copia va atrasada, unos 130 tokens. `mide:contexto` no lo cuenta,
+    porque mide lo que se carga siempre;
+  - **solo mira `main`**. Un worktree no recibe aviso aunque su rama vaya por detrás, porque carga lo de su rama;
+  - **avanzar la copia sigue siendo a mano**, con la pregunta al laboratorio;
+  - **la capa B** la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (`verify:gobernanza` con siembras y contrapruebas; sin skill no hay capa A que tocar; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
