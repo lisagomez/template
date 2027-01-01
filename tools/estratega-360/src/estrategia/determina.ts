@@ -40,6 +40,8 @@ export interface Estrategia {
   limites: { parte: string; nombre: string; equilibrio: number; banda: string; porque: string }[]
   plan: { inicial: Plan; propuesta: Plan }; cumplimiento: { version: string | null; terminos: Termino[] }
   rangos: ResumenRangos
+  /** Cuántas corridas del motor gastó la búsqueda. Es casi todo el costo de determinar, y cuenta igual en cualquier máquina. */
+  busqueda: { corridas: number }
   redactadoPor: 'plantilla' | string
 }
 
@@ -141,7 +143,7 @@ export function determina(c: Caso, reglas: ConsultaReglas | null = null, rangos:
     caso: c.id, nombre: c.nombre, modalidades: modalidades(c, base), relojes: relojes(c, base), estructura: estructura(c, final, pctPost, base), nichos: nichos(c, base), sensibilidadIva: sensibilidadIva(c, ajustes, r.final.enBanda),
     terminos: { inicial: { enBanda: r.inicial.enBanda, partes: Object.keys(r.inicial.eq).length, fuera: r.inicial.fuera }, final: { enBanda: r.final.enBanda, partes: Object.keys(r.final.eq).length, fuera: r.final.fuera } },
     propuesta: { ajustes, palancas, razones: palancas.map((p) => ({ palanca: `${p.palanca}: ${p.de} → ${p.a}`, quien: p.quien, porque: p.porque })) },
-    limites: limites(c, r.final.eq, disponibles.length), plan: { inicial: plan(c, {}), propuesta: plan(c, ajustes) }, cumplimiento: cumplimiento(c, final, reglas), rangos: resumenRangos(c, rangos, disponibles), redactadoPor: 'plantilla',
+    limites: limites(c, r.final.eq, disponibles.length), plan: { inicial: plan(c, {}), propuesta: plan(c, ajustes) }, cumplimiento: cumplimiento(c, final, reglas), rangos: resumenRangos(c, rangos, disponibles), busqueda: { corridas: r.corridas }, redactadoPor: 'plantilla',
   }
 }
 

@@ -2,7 +2,8 @@
  * Lazo L7 «el LLM no da cifras» y la estrategia por caso: el estratega determina, para tres casos distintos, tres
  * estrategias distintas; sin cerebro de lenguaje la estrategia es la misma (un cerebro solo reescribe razones, y si
  * inventa una cifra se descarta). Lazo L9: cada término con clave resuelve a una regla de `tools/conocimiento`.
- * RNF-7: cada estrategia se determina en menos de 10 s; se mide al calcularla, sin corridas de más.
+ * RNF-7: cada estrategia se determina en menos de 10 s; se mide al calcularla, sin corridas de más. En todas partes se
+ * vigilan las corridas del motor de cada caso; fuera del CI, también los segundos de CPU.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -14,9 +15,11 @@ const reglas = reglasDeConocimiento(conocimiento)
 const rangos = rangosDelLaboratorio()
 const IDS = ['ceiba', 'red-dental', 'taller-cocinas']
 const E: Record<string, Estrategia> = {}
-// RNF-7 se mide en CPU del hilo que determina: es el trabajo de la búsqueda, y no crece porque las otras suites
-// compartan la máquina (con cuatro núcleos, Ceiba tardaba 4.4 s sola y 7.7 s de reloj junto a ellas). Si el Node
-// que corre las pruebas no da el CPU del hilo, se mide el reloj.
+// RNF-7 se mide en CPU del hilo que determina, que es el trabajo de la búsqueda. Si el Node que corre las pruebas no da
+// el CPU del hilo, se mide el reloj. El CPU del hilo no crece cuando otro proceso le quita turnos al núcleo, pero sí
+// cuando comparte el núcleo físico: el 2027-01-01, red dental gastó 4.7 s sola en un núcleo, 5.1 s con la suite en dos
+// núcleos y 6.0 s con la suite en cuatro CPUs lógicas de dos núcleos. En el runner de GitHub, que además va más lento
+// por núcleo, llegó a 10.2 s.
 const cpuHilo = (): number => { const u = process.threadCpuUsage?.(); return u ? (u.user + u.system) / 1e6 : performance.now() / 1000 }
 const SEGUNDOS: Record<string, { cpu: number; reloj: number }> = {}
 for (const id of IDS) {
@@ -27,6 +30,16 @@ for (const id of IDS) {
 }
 /** El tope de RNF-7 (spec 017). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar), red dental 4.0 s, taller 0.3 s. */
 const TOPE_S = 10
+/**
+ * Lo que cuesta una corrida del motor en cada caso: el CPU de determinar entre sus corridas, medido el 2027-01-01 en la
+ * máquina del laboratorio con Node 26, en un núcleo y sin carga, y redondeado hacia arriba. Ceiba 1 195 corridas en
+ * 3.4 s, red dental 732 en 4.7 s, taller 66 en 0.2 s. El tope de cada caso son las corridas que caben en `TOPE_S` a ese
+ * costo. Cuenta igual en cualquier máquina, así que es lo único que mira el CI; si sube el costo de una corrida, lo ven
+ * los segundos del validate local.
+ */
+const MS_POR_CORRIDA: Record<string, number> = { ceiba: 3.0, 'red-dental': 6.5, 'taller-cocinas': 3.2 }
+const topeCorridas = (id: string) => Math.floor((TOPE_S * 1000) / MS_POR_CORRIDA[id]!)
+const EN_CI = process.env.CI === 'true'
 const pct = (x: number) => `${(x * 100).toFixed(0)} %`
 const m = (x: number) => `${(x / 1e6).toFixed(2)} M`
 
@@ -60,8 +73,12 @@ test('el estratega determina una estrategia distinta para cada caso', () => {
 })
 
 test(`RNF-7: cada estrategia se determina en menos de ${TOPE_S} s`, () => {
-  console.log(IDS.map((id) => `${id}: ${SEGUNDOS[id]!.cpu.toFixed(2)} s de CPU (${SEGUNDOS[id]!.reloj.toFixed(2)} s de reloj)`).join(' · '))
-  for (const id of IDS) assert.ok(SEGUNDOS[id]!.cpu < TOPE_S, `${id}: la estrategia gastó ${SEGUNDOS[id]!.cpu.toFixed(1)} s de CPU contra el tope de ${TOPE_S} s`)
+  console.log(IDS.map((id) => `${id}: ${SEGUNDOS[id]!.cpu.toFixed(2)} s de CPU (${SEGUNDOS[id]!.reloj.toFixed(2)} s de reloj), ${E[id]!.busqueda.corridas} de ${topeCorridas(id)} corridas`).join(' · '))
+  for (const id of IDS) {
+    const corridas = E[id]!.busqueda.corridas
+    assert.ok(corridas <= topeCorridas(id), `${id}: la búsqueda gastó ${corridas} corridas del motor; a ${MS_POR_CORRIDA[id]} ms cada una pasan de ${TOPE_S} s (tope ${topeCorridas(id)})`)
+    if (!EN_CI) assert.ok(SEGUNDOS[id]!.cpu < TOPE_S, `${id}: la estrategia gastó ${SEGUNDOS[id]!.cpu.toFixed(1)} s de CPU contra el tope de ${TOPE_S} s`)
+  }
 })
 
 test('sin cerebro de lenguaje la estrategia es la misma; un cerebro que inventa una cifra se descarta', async () => {
