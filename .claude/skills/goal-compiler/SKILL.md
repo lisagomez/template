@@ -1,6 +1,6 @@
 ---
 name: goal-compiler
-description: "Convierte una intencion vaga y ambiciosa en un prompt soberano para /goal: outcome CLARO, como LIBRE (el modelo elige arquitectura/stack), apuntando al horizonte maximo, no un MVP. Incluye el DIAGNOSTICO DE FORMA loop-vs-grafo (Fase 1.5): decide si la tarea es UN loop o un GRAFO de especialidades, y cuando es grafo compila topologia-primero (nodos=artefactos, aristas tipadas, lazos con referencia). Triggers: 'conviérteme esto en /goal', compila este prompt, hazme un prompt para goal, prompt soberano, eleva este prompt, 'quiero construir X pero no se como pedirlo', 'que el modelo decida', prompt ambicioso, ¿esto es loop o grafo?, compila un grafo, cuando usar grafos vs loops. NO: ejecutar/construir directamente (eso es /goal), guiones (youtube-os), imagenes (image-generation), skills (skill-creator)."
+description: "Convierte una intencion vaga y ambiciosa en un prompt soberano para /goal: outcome claro, como libre, horizonte maximo, no un MVP; decide si la tarea es un loop o un grafo. Triggers: 'conviérteme esto en /goal', compila este prompt, hazme un prompt para goal, prompt soberano, eleva este prompt, 'quiero construir X pero no se como pedirlo', 'que el modelo decida', prompt ambicioso, ¿esto es loop o grafo?, compila un grafo, cuando usar grafos vs loops. NO: ejecutar/construir directamente (eso es /goal), guiones (youtube-os), imagenes (image-generation), skills (skill-creator)."
 ---
 
 # Goal Compiler — De ambicion vaga a prompt soberano para `/goal`
@@ -10,12 +10,15 @@ description: "Convierte una intencion vaga y ambiciosa en un prompt soberano par
 
 ## ⛔ REGLA INNEGOCIABLE: el bloque `/goal` SIEMPRE < 4000 caracteres
 
-El campo de condicion de `/goal` corta a **4000 caracteres**. Un bloque mas largo lo rechaza con `Goal condition is limited to 4000 characters`. Esto NO es negociable:
+El campo de condicion de `/goal` corta a **4000 caracteres** (`Goal condition is limited to 4000 characters`). La regla
+la comprueba un script, no esta prosa:
 
-1. **Objetivo: <2000 caracteres.** Limite absoluto: 4000. Nunca lo cruces.
-2. **VERIFICA antes de entregar.** Antes de dar CUALQUIER bloque `/goal` al usuario, mide su largo de verdad (escribelo a un archivo y corre `wc -m`, o cuentalo). Si pasa de 4000 (idealmente de 2500), NO lo entregues: mueve detalle al `spec.md` y recorta hasta que quepa. Reporta el conteo al usuario para que lo vea.
-3. **Toda la profundidad va al `spec.md`, no al bloque.** El bloque solo lleva: puntero al spec + outcome en una linea + DoF verificable + restricciones + red de seguridad. La vision, el horizonte y el detalle de features viven en el spec (sin limite).
-4. **Lo que se pega en `/goal` es el bloque corto, NUNCA el `spec.md`.** Dejaselo claro al usuario para que no pegue el archivo largo por error.
+    node .claude/skills/goal-compiler/scripts/mide-bloque.mjs docs/goals/<slug>-goal.txt
+
+Sale en rojo por encima de 4000 y avisa por encima de 3000, el objetivo con margen. **Ningun bloque se entrega sin su
+salida**, y la salida se le ensena al laboratorio. Si no cabe, el detalle se muda al `spec.md`: el bloque lleva puntero al
+spec, outcome en una linea, DoF, restricciones y red de seguridad. Lo que se pega en `/goal` es el bloque, **nunca el
+`spec.md`**.
 
 ## Por que existe esta skill
 
@@ -31,13 +34,14 @@ Esta skill toma una idea ("un simulador de robots IA tipo SolidWorks", "el siste
 
 **El detalle que define todo el diseño del prompt:** el evaluador **solo juzga lo que el agente dejo visible en la conversacion. NO corre comandos, NO lee archivos, NO abre el navegador por su cuenta.** Cita oficial: *"write the condition as something Claude's own output can demonstrate."*
 
-Entonces la ambicion y la condicion de parada tiran en direcciones opuestas, y el prompt compilado las separa en dos capas:
+Entonces la ambicion y la condicion de parada tiran en direcciones opuestas, y el prompt compilado las separa en capas:
 
 | Capa | Donde vive | Como se escribe |
 |------|-----------|-----------------|
 | **Ambicion** (el QUE, al horizonte) | Mision + libertad tecnica | Abierta, sin stack impuesto, "el mejor del mundo", sin MVP |
 | **Verificacion** (la prueba de que existe) | Definicion de Hecho | Cerrada y demostrable EN EL TRANSCRIPT: build corriendo, Playwright con screenshots, reporte de decisiones |
 | **Validacion continua** (la prueba DURANTE el loop) | Comando de validacion | UN comando shell exacto que el agente corre tras cada cambio grande y cuyo output surfea. Ver seccion siguiente |
+| **Juicio** (la prueba de que esta BIEN, no solo de que existe) | RUBRICA del spec | 3-6 criterios que puntua un revisor con contexto limpio, no el agente que construyo. Ver «El juez no es el constructor» |
 
 ## COMANDO DE VALIDACION — parte obligatoria del contrato (fusion goal-loop, 8 jul 2026)
 
@@ -50,6 +54,27 @@ Como se compila SIN romper la soberania del stack:
 Regla: lo obligatorio es el **mecanismo** (un comando, corrido siempre, output visible), no el comando en si.
 
 Si la condicion no es demostrable desde el transcript, `/goal` nunca cierra el loop (o cierra en falso). Por eso el prompt **obliga al agente a surfear evidencia**.
+
+## El juez no es el constructor (RUBRICA + revisor)
+
+El evaluador de `/goal` comprueba que la evidencia ESTA en la conversacion, no que el resultado este BIEN. Y «lista las
+formas en que podria estar mal» lo contesta el mismo agente que construyo. Por eso todo spec lleva una **RUBRICA** y todo
+bloque pide el veredicto de un revisor:
+
+- **La RUBRICA la escribes tu al compilar**, no el ejecutor: de 3 a 6 criterios de calidad de ESTE outcome, cada uno
+  puntuable por separado (cumple / no cumple / no concluyente). No es la lista de evidencias de la DoF: es lo que un
+  experto del dominio miraria para decir si quedo bien. «No concluyente» no es un pase.
+- **El revisor es un subagente nuevo, con contexto limpio**, que lee la RUBRICA y el artefacto real, no el resumen del
+  ejecutor. Puntua criterio por criterio, y cada hallazgo trae el comando que lo prueba y su salida: lo que no se corrio
+  no cuenta. **El goal cierra con todos los criterios en «cumple»**: uno en «no cumple» o «no concluyente» se arregla y
+  se vuelve a revisar. Solo las notas fuera de la RUBRICA se pueden listar sin cerrar.
+- **Su modelo sale de `.claude/routing-modelos.json`** (`revision-de-codigo`). Un revisor de otro proveedor mira distinto,
+  pero eso es flujo de datos (C4): solo si el dato puede salir. Con datos de terceros, el mismo proveedor en contexto limpio.
+  Sin ese archivo (la skill instalada en otro proyecto), el modelo de la sesion, en contexto limpio.
+
+Medido el 2026-12-31: 4 de 5 bloques de goal ya pedian a mano un «revisor fresco» o una «revision ciega con otro
+modelo», y en landing-nicho el Supervisor aprobo tres frases falsas que se cazaron leyendo, no con una prueba. La idea
+viene de `arena` e `interrogate` de pstack (`cursor/plugins`, MIT).
 
 ## El proceso (fases 0 a 4)
 
@@ -90,8 +115,7 @@ loop.* No te gradúas de loops a grafos: COMPONES loops en grafos (cada nodo ES 
   sensor/referencia; topología ANTES que dinámica), y **el plan de orquestación se COMPILA, no se
   improvisa**: `python3 scripts/grafo2plan.py GRAFO.json -o plan.md` deriva fases por orden
   topológico, paralelismo (artefactos disjuntos), convergencias y gates por fase — el plan entra
-  al spec. Si el sistema es durable se materializa como conectoma
-  (`public/conectoma/grafos/<slug>.json` → Biblioteca). Caso de estudio, anti-patrones y
+  al spec. El grafo vive junto al goal, en `docs/goals/<slug>-grafo.json`. Caso de estudio, anti-patrones y
   EL CICLO DE CIERRE (el trabajo del graph engineer): la reference. ⛔ Sobre-grafear tareas
   simples = teatro de complejidad; ante la duda, loop.
 
@@ -99,10 +123,10 @@ loop.* No te gradúas de loops a grafos: COMPONES loops en grafos (cada nodo ES 
 No hagas un cuestionario. Pregunta unicamente lo que cambia el resultado y que no puedas inferir. Buenos ejemplos de pregunta que si mueve la aguja: "¿esto lo vas a mostrar en pantalla (web) o corre local?", "¿quien lo usa, tu o un usuario final?", "¿hay alguna restriccion real de infra/plataforma o el modelo elige todo?". Si no hay nada que de verdad bloquee, **no preguntes, compila**.
 
 **Como preguntar las pocas que sobrevivan (mecanica de grilling / Matt Pocock, 22 jul 2026):**
-- **HECHOS vs DECISIONES.** Un HECHO se descubre explorando el entorno (archivos, codigo, BD, herramientas): buscalo TU, no lo preguntes. Solo las DECISIONES —lo que vive en la cabeza de Daniel y el modelo no puede inferir— se le ponen a el.
+- **HECHOS vs DECISIONES.** Un HECHO se descubre explorando el entorno (archivos, codigo, BD, herramientas): buscalo TU, no lo preguntes. Solo las DECISIONES —lo que vive en la cabeza del laboratorio y el modelo no puede inferir— se le ponen a el.
 - **Credenciales y saldo son HECHOS** (post-mortem del goal del SGI, 2026-10-01: el goal se paró dos veces, primero sin llave y luego sin saldo). Toda llave de la que dependa la DEFINICION DE HECHO se comprueba ANTES de entregar el bloque, sin imprimirla (presente/ausente, largo). Si el goal gasta en un proveedor, tambien el saldo de la cuenta y el tope propio de la llave (OpenRouter: `GET /api/v1/key`, `limit_remaining`, y `GET /api/v1/credits`), contra la estimacion de gasto del spec. Si falta la llave o el saldo no cubre, se dice antes de lanzar: se consigue, o lo que depende de ella sale del HECHO a una fase aparte.
 - **Una a la vez.** Si necesitas 2-4, hazlas de una en una esperando respuesta; varias juntas desconciertan y bajan la calidad de cada respuesta.
-- **Con respuesta recomendada.** Para CADA pregunta propon tu default marcado, para que Daniel confirme o corrija en vez de responder en frio. Rellenas el hueco, no solo lo señalas.
+- **Con respuesta recomendada.** Para CADA pregunta propon tu default marcado, para que el laboratorio confirme o corrija en vez de responder en frio. Rellenas el hueco, no solo lo señalas.
 
 Regla de oro: ante la duda entre preguntar un detalle tecnico o dejarlo abierto, **dejalo abierto**. El detalle tecnico es justo lo que el modelo resuelve mejor que tu.
 
@@ -110,15 +134,16 @@ Regla de oro: ante la duda entre preguntar un detalle tecnico o dejarlo abierto,
 Reescribe el outcome a su version world-class. No "un visor de anatomia", sino "un atlas anatomico 3D interactivo nivel referencia mundial, con sistemas seleccionables, cortes, capas, y experimentacion simulada". Sube el techo a proposito. Es mas barato pedir el horizonte y aterrizar, que pedir poco y quedarse corto.
 
 ### Fase 4 — Compila (bloque `/goal` corto + `spec.md`)
-El campo de condicion de `/goal` **corta a 4000 caracteres**; si te pasas, lo rechaza. Por eso NO metas todo inline. Genera DOS cosas: un **`spec.md`** en disco con toda la ambicion y el detalle (sin limite), con la linea `**Spec**:` de la Fase 0 en su cabecera, y un **bloque `/goal` corto** (apunta a <2000 chars) que referencia el spec y solo carga lo que el evaluador necesita ver. Devuelve el bloque `/goal` en un bloque de codigo para copiarlo limpio, y crea el `spec.md` en disco con ruta absoluta. **Antes de entregar el bloque, VERIFICA su largo con `wc -m` y confirma que es <4000 (idealmente <2000); si pasa, recorta moviendo detalle al spec.** Reporta el conteo al usuario. No ejecutes el build (a menos que Daniel lo pida): esta skill **produce el prompt y el spec**, no construye la app.
-
-## Limite duro: 4000 caracteres en la condicion de `/goal`
-
-El campo de condicion de `/goal` corta a **4000 caracteres**; si te pasas, lo rechaza. Por eso la salida es de **dos archivos**: toda la profundidad va a un `spec.md` en disco (sin limite), y el bloque que se pega queda corto (apunta a <2000 chars para margen). El bloque referencia el spec por ruta absoluta; el agente lo lee antes de construir. Asi el evaluador solo necesita ver el outcome + la DoF verificable + la parada, y la vision/horizonte/detalle viven en el spec sin tocar el limite.
+Genera DOS archivos. El **`spec.md`**, en `docs/goals/<slug>.md`, lleva toda la ambicion, el detalle y la RUBRICA (sin
+limite), con la linea `**Spec**:` de la Fase 0 en su cabecera. El **bloque `/goal`**, en `docs/goals/<slug>-goal.txt`,
+referencia el spec por ruta absoluta y solo carga lo que el evaluador necesita ver. Antes de entregarlo, `mide-bloque.mjs`
+sobre el `-goal.txt` (la regla de arriba) y pega su salida. Devuelve el bloque en un bloque de codigo para copiarlo limpio.
+No ejecutes el build (a menos que el laboratorio lo pida): esta skill **produce el prompt y el spec**, no construye la app.
 
 ## Plantilla A — el `spec.md` (en disco, SIN limite)
 
-Aqui va toda la ambicion. Es lo que en la version vieja iba inline. Guardalo con ruta absoluta (ej. dentro de `youtube/videos/.../specs/`).
+Aqui va toda la ambicion. Va en `docs/goals/<slug>.md`: ahi lo busca `verifica:specs`, y fuera de esa carpeta ningun gate
+lo lee.
 
 ````markdown
 # [Nombre] — Spec
@@ -143,6 +168,10 @@ edicion grande para no driftar.
 ## DEFINICION DE HECHO (evidencia visible en la conversacion)
 [La version expandida y detallada de la DoF: cada flujo interactivo del dominio.]
 
+## RUBRICA (la usa el revisor; no es la lista de evidencias)
+[De 3 a 6 criterios de calidad de ESTE outcome, cada uno puntuable por separado: cumple /
+no cumple / no concluyente. Lo que un experto del dominio miraria para decir si quedo bien.]
+
 ## COMANDO DE VALIDACION
 [Infra conocida: el comando exacto, ej. `npm run build && npm test`. Stack libre:
 "Declara tu comando de validacion en el primer checkpoint (build/test/lint en uno)."
@@ -152,7 +181,7 @@ Siempre: correlo tras cada cambio grande y surfea el output en la conversacion.]
 [Solo lo no negociable. Si no hay, "ninguna, libertad total".]
 ````
 
-## Plantilla B — el bloque `/goal` (lo que se pega, <2000 chars)
+## Plantilla B — el bloque `/goal` (lo que se pega; objetivo 3000, limite 4000)
 
 ALWAYS conserva esta forma; ata la parada a evidencia que el evaluador pueda VER:
 
@@ -171,20 +200,31 @@ HECHO cuando (el evaluador solo ve esta conversacion, no corre comandos: surfea 
 - con Playwright abres la pagina y pegas screenshots de: [flujo 1]; [flujo 2]; [flujo 3
   con antes/despues que demuestre movimiento/interaccion]
 - reporte de decisiones (que stack elegiste y por que)
-- lista las formas en que podria estar mal/incompleto y resuelvelas
+- veredicto de un revisor con contexto limpio (modelo de routing-modelos.json): la
+  RUBRICA del spec criterio por criterio, cada hallazgo con su comando y su salida, y
+  todos los criterios en «cumple» (las notas fuera de la RUBRICA, listadas)
 O BIEN, BLOQUEADO: si falta algo que solo da una persona (llave, saldo, firma, copia
-licenciada), detente y pega el bloqueo, quien lo destraba y el estado del grafo: eso
-tambien cierra el goal.
+licenciada) o salta la RED DE SEGURIDAD, detente y pega la causa, su evidencia, quien
+lo destraba y el estado del grafo: eso tambien cierra el goal.
 RESTRICCIONES: [app web que corre con un comando; sin APIs de pago; lo que no se toca].
-RED DE SEGURIDAD: si tras [N] turnos no convergaes, detente y reporta el bloqueo.
+RED DE SEGURIDAD: 3 rojos seguidos por la misma causa, [N] turnos sin un criterio o lazo
+nuevo en verde, o una decision que solo toma el laboratorio: cierra como BLOQUEADO. Al
+segundo arreglo que cae por la misma causa, escribe la premisa que comparten y pruebala
+antes del tercero.
 ````
 
 > **Por que el BLOQUEADO va dentro de HECHO** (post-mortem del goal del SGI, 2026-10-01): sin llave, la
 > condicion no podia cumplirse y el evaluador relanzo cientos de turnos vacios. La RED DE SEGURIDAD le pide al
-> agente que pare, pero quien decide si el goal termino es el evaluador, y solo acepta lo que la condicion dice.
+> agente que pare, pero quien decide si el goal termino es el evaluador, y solo acepta lo que la condicion dice: por
+> eso sus paradas tambien son BLOQUEADO (2026-12-31; ninguno de los cinco bloques reales les daba salida).
+
+> **Por que la red para por causa y no por turnos** (2026-12-31): un tope de turnos para igual al que avanza despacio que
+> al que da vueltas, y los bloques reales ya paraban por «3 rojos seguidos por la misma causa». La ultima frase es
+> «Atacar la premisa» (`turno25-mode`): en el centro de mando un umbral paso por 200, 150 y 120 ms, y el de 150 venia de
+> una medicion con el microfono cerrado. Lo que fallaba era la premisa, no el arreglo.
 
 > ⛔ **NO metas "Corre con /effort max y Auto mode" (ni similares) DENTRO del bloque `/goal` (Daniel, 4 jul).**
-> El effort y el Auto mode los fija Daniel DESDE FUERA al lanzar; ponerlo en el prompt es redundante y gasta
+> El effort y el Auto mode los fija el laboratorio DESDE FUERA al lanzar; ponerlo en el prompt es redundante y gasta
 > caracteres del limite. El bloque solo lleva outcome + DoF + restricciones + red de seguridad.
 
 ### Dos notas operativas que van junto al artefacto (fuera del bloque)
@@ -205,7 +245,7 @@ RED DE SEGURIDAD: si tras [N] turnos no convergaes, detente y reporta el bloqueo
 - **DoF no demostrable** ("que quede bonito", "que funcione bien"). Si el evaluador no lo puede ver en el transcript, no sirve. Atalo a evidencia (Playwright, screenshots, reporte).
 - **Cuestionario de 10 preguntas.** Solo lo que bloquea el outcome. El resto se deja abierto a proposito.
 - **Bajar la ambicion a un MVP.** El default es la version world-class.
-- **Pasarte de 4000 chars en el bloque `/goal`.** Es un limite duro que lo rechaza. Si no cabe, mueve la profundidad al `spec.md` y deja el bloque corto apuntando al spec.
+- **Cerrar con autocritica.** El agente que construyo no juzga su obra: la DoF pide el veredicto del revisor sobre la RUBRICA.
 
 ## Fase 5 — Post-mortem al grafo (el lazo de plasticidad, formalizado 21 jul)
 
@@ -213,22 +253,12 @@ Cuando un `/goal` compilado termina (converge o se detiene por la red de segurid
 cierra hasta el post-mortem: (1) pedir/extraer el retrospectivo del ejecutor (fricciones, gaps,
 fallas, qué funcionó); (2) mapear CADA hallazgo a un elemento del grafo del sistema (¿qué arista
 era frágil? ¿qué lazo faltaba?); (3) los hallazgos se vuelven gates/reglas/estados — se actualiza
-el conectoma Y la skill del dominio; (4) lo que funcionó se declara intocable; (5) la spec de `.claude/specs/` que
+el grafo (`docs/goals/<slug>-grafo.json`) Y la skill del dominio; (4) lo que funcionó se declara intocable; (5) la spec de `.claude/specs/` que
 nombra la cabecera se pone al día en el mismo PR: su línea de Estado (qué se construyó, cuándo y con qué evidencia) y
 una nota fechada donde el goal cambió el QUÉ. Lo que decía y ya no vale se marca «Antes decía»: una spec que se
 contradice sobre su propio estado es lo que esto evita (la 004 lo hizo tres meses). Precedente: el
 retrospectivo del run 1 de video parió 7 scripts y el cierre completo del grafo en un día. La
 dinámica esculpe la topología — sin este paso, el grafo se pudre y las mismas fallas se repiten.
-
-## El metagrafo de esta skill (se contempla a sí misma)
-
-Esta skill está mapeada como conectoma con su propia semántica (morado = cubierta · ámbar = sin
-estreno · gris = hueco · ↻ = lazos): **Biblioteca → Conectomas → "Goal Compiler — el metagrafo"**
-(`/conectoma/index.html?g=goal-compiler`). Ahí se VE: la Fase 1.5 en ámbar hasta su primera
-compilación real, el hueco `grafo → orquestación` (el compilador de topología a Workflow aún no
-existe; hoy el ejecutor deriva sus agentes leyendo el spec), y el lazo de plasticidad (post-mortem
-→ skill). Al cerrar cada uno, actualizar su `estado` en
-`public/conectoma/grafos/goal-compiler.json` — el mapa respira con el trabajo, no se pudre.
 
 ## Profundidad tecnica
 Para la mecanica fina de `/goal` (evaluador, exit codes de hooks), niveles de effort, combos con Auto mode, y la lista verificada de comandos nuevos de Claude Code: leer `references/goal-mechanics.md`.

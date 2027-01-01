@@ -5,7 +5,7 @@ EL HUECO QUE CIERRA: el GRAFO DEL SISTEMA decía QUIÉN conecta con QUIÉN, pero
 orquestación (qué corre en paralelo, en qué orden, con qué gates) era juicio del ejecutor leyendo
 el spec. Este script lo vuelve DETERMINISTA: mapa y máquina, una sola pluma.
 
-QUÉ HACE: lee un grafo en el schema conectoma (nodos = artefactos, aristas = transformaciones
+QUÉ HACE: lee un grafo de `docs/goals/<slug>-grafo.json` (nodos = artefactos, aristas = transformaciones
 tipadas script/agente/manual/mixta, lazos = comparadores sobre nodos/aristas) y deriva el PLAN:
 
   - FASES por orden topológico (capa de un artefacto = 1 + máx capa de sus insumos).
@@ -13,12 +13,15 @@ tipadas script/agente/manual/mixta, lazos = comparadores sobre nodos/aristas) y 
     (la regla de oro: dos agentes coexisten si escriben nodos disjuntos y se hablan por aristas).
   - Varias aristas al MISMO artefacto = convergencia (se marca: van al mismo worker/merge).
   - Los LAZOS se montan como GATES: al cerrar la fase que produce su nodo/arista anclada.
-  - Tipos → ejecutores: script = correr determinista · agente = spawnear subagente (Sonnet) ·
-    manual = checkpoint de Daniel · mixta = agente con scripts.
+  - Tipos → ejecutores: script = correr determinista · agente = spawnear subagente · manual = checkpoint del
+    laboratorio · mixta = agente con scripts.
+  - Una arista agente o mixta puede llevar `clase` (una tarea de `.claude/routing-modelos.json`); sin ella,
+    `implementar-feature`. Con el routing a mano, el plan nombra el modelo de esa clase, y una clase que el routing
+    no tiene para el script: heredaria el modelo caro por defecto (C8). Sin el routing, el plan nombra solo la clase.
 
 USO:
   python3 grafo2plan.py GRAFO.json [-o plan.md] [--json plan.json]
-  # GRAFO.json = schema conectoma (arbrain/public/conectoma/README.md) o un GRAFO DEL SISTEMA
+  # GRAFO.json = docs/goals/<slug>-grafo.json o un GRAFO DEL SISTEMA
   #              exportado del spec con el mismo shape.
 
 Validado contra el grafo real de edicion-de-video: deriva solo que el carril de CORTE y el de
@@ -26,16 +29,41 @@ DISEÑO corren en paralelo y convergen en timeline.json — exactamente lo que p
 """
 import json, sys, argparse
 from collections import defaultdict
+from pathlib import Path
 
 EJECUTOR = {
     "script": "▸ correr script (determinista)",
-    "agente": "◆ spawnear subagente (Sonnet)",
-    "manual": "⏸ checkpoint de Daniel",
+    "agente": "◆ spawnear subagente",
+    "manual": "⏸ checkpoint del laboratorio",
     "mixta": "◆ subagente con scripts",
 }
+CLASE_POR_DEFECTO = "implementar-feature"
 
 
-def compilar(G):
+def cargar_routing():
+    """El routing de la casa: el del directorio actual o el del repo de esta skill. Sin él, None."""
+    for ruta in (Path.cwd() / ".claude/routing-modelos.json", Path(__file__).resolve().parents[3] / "routing-modelos.json"):
+        if ruta.is_file():
+            return json.loads(ruta.read_text(encoding="utf-8"))
+    return None
+
+
+def ejecutor(a, routing):
+    """Quién ejecuta la arista; para un subagente, su clase del routing y, si hay routing, su modelo."""
+    base = EJECUTOR.get(a["tipo"], a["tipo"])
+    if a["tipo"] not in ("agente", "mixta"):
+        return base, None, None
+    clase = a.get("clase", CLASE_POR_DEFECTO)
+    if routing is None:
+        return f"{base} · clase {clase} (su modelo, en routing-modelos.json)", clase, None
+    nivel = routing.get("tareas", {}).get(clase)
+    if not isinstance(nivel, str) or nivel not in routing.get("niveles", {}):
+        sys.exit(f"✗ arista '{a['id']}': la clase '{clase}' no está en routing-modelos.json (heredaría el modelo caro por defecto)")
+    modelo = routing["niveles"][nivel]["modelo"]
+    return f"{base} · {clase} → {modelo}", clase, modelo
+
+
+def compilar(G, routing=None):
     nodos = {n["id"]: n for n in G["nodos"]}
     aristas = G["aristas"]
     lazos = G.get("lazos", [])
@@ -90,8 +118,8 @@ def compilar(G):
                 "produce": dest,
                 "produce_label": nodos[dest]["label"],
                 "transformaciones": [
-                    {"id": a["id"], "label": a["label"], "tipo": a["tipo"],
-                     "desde": nodos[a["from"]]["label"], "ejecutor": EJECUTOR.get(a["tipo"], a["tipo"])}
+                    dict(zip(("ejecutor", "clase", "modelo"), ejecutor(a, routing)),
+                         id=a["id"], label=a["label"], tipo=a["tipo"], desde=nodos[a["from"]]["label"])
                     for a in arls
                 ],
                 "convergencia": len(arls) > 1,
@@ -136,7 +164,7 @@ def main():
     args = ap.parse_args()
 
     G = json.load(open(args.grafo))
-    plan = compilar(G)
+    plan = compilar(G, cargar_routing())
     md = render_md(G, plan)
     if args.out:
         open(args.out, "w").write(md)

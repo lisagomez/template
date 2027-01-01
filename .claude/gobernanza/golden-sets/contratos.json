@@ -303,6 +303,42 @@
       {
         "patron": "O BIEN, BLOQUEADO",
         "porque": "el bloque /goal deja terminar con el bloqueo pegado; sin esa salida el evaluador relanza turnos vacios cuando falta una llave o el saldo (2026-10-01)"
+      },
+      {
+        "patron": "veredicto de un revisor con contexto limpio",
+        "porque": "el agente que construyó no juzga su obra: el bloque pide a un revisor nuevo la RUBRICA criterio por criterio (4 de 5 goals ya lo pedían a mano; el Supervisor de landing-nicho aprobó tres frases falsas) (2026-12-31)"
+      },
+      {
+        "patron": "## RUBRICA \\(la usa el revisor",
+        "porque": "la plantilla del spec lleva de 3 a 6 criterios de calidad, distintos de la lista de evidencias: sin ellos el revisor no tiene contra qué puntuar (2026-12-31)"
+      },
+      {
+        "patron": "RED DE SEGURIDAD: 3 rojos seguidos por la misma causa",
+        "porque": "la red para por causa repetida y ataca la premisa, no solo por tope de turnos: así paraban ya los goals reales (2026-12-31)"
+      },
+      {
+        "patron": "turnos sin un criterio o lazo\\s+nuevo en verde",
+        "porque": "la red también para cuando el goal deja de avanzar, no solo cuando repite un rojo (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "escribe la premisa que comparten\\s+y\\s+pruebala",
+        "porque": "al segundo arreglo que cae por la misma causa se prueba la premisa, no un tercer arreglo: «Atacar la premisa» de turno25-mode (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "todos los criterios en «cumple» \\(las notas fuera de la RUBRICA",
+        "porque": "un criterio en «no cumple» o «no concluyente» no se lista para cerrar: el goal cierra solo con la RUBRICA entera en «cumple» (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "o salta la RED DE SEGURIDAD",
+        "porque": "una parada de la red cierra el goal como BLOQUEADO: el evaluador solo acepta lo que dice la condición, y ninguno de los cinco bloques reales le daba salida (revisión del PR #528, 2026-12-31)"
+      },
+      {
+        "patron": "Ningun bloque se entrega sin su\\s+salida",
+        "porque": "el límite de 4000 caracteres lo comprueba mide-bloque.mjs antes de entregar, no la prosa (2026-12-31)"
+      },
+      {
+        "prohibido": "public/conectoma",
+        "porque": "ruta de otro repo: aquí el grafo vive en docs/goals/<slug>-grafo.json, y la sección que la citaba mandaba a actualizar un archivo que no existe (2026-12-31)"
       }
     ],
     "actualizar-capa": [
