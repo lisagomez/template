@@ -20,8 +20,9 @@ async function comoAgenteLee<T>(db: PGlite, consultora: string, f: (q: Consulta)
   await db.exec(`set role soporte_sap_agente; select set_config('ss.tarea', '${tokenDe(consultora)}', false);`)
   try { return await f(consultaDe(db)) } finally { await db.exec(`reset role; select set_config('ss.tarea', '', false);`) }
 }
-const evento = (tipo: string, datos: object) => `insert into ss_evento (incidencia_id, consultora_id, cliente_id, seq, tipo, datos, actor, fecha, anterior, hash)
-  values ('${INC.a1}', '${ORG.CA}', '${ORG.A1}', 1, '${tipo}', '${JSON.stringify(datos)}', 'agente:soporte-sap-a2a', now(), 'x', 'x')`
+const evento = (tipo: string, datos: object, fecha = 'now()', seq = 1) => `insert into ss_evento (incidencia_id, consultora_id, cliente_id, seq, tipo, datos, actor, fecha, anterior, hash)
+  values ('${INC.a1}', '${ORG.CA}', '${ORG.A1}', ${seq}, '${tipo}', '${JSON.stringify(datos)}', 'agente:soporte-sap-a2a', ${fecha}, 'x', 'x')`
+const instante = (...utc: [number, number, number, number]) => `'${new Date(Date.UTC(...utc)).toISOString()}'::timestamptz`
 const ESTE_MES = mesDe(new Date().toISOString())
 const MES_PASADO = mesDe(new Date(Date.parse(ESTE_MES) - 86_400_000).toISOString())
 const del = (p: Partial<PresupuestoDelMes>): PresupuestoDelMes =>
@@ -39,6 +40,23 @@ test('H-18 · el tope sale de la base por mes y lo gastado de la cadena del mes:
   const antes = await comoAgenteLee(db, ORG.CA, (q) => leePresupuesto(q, ORG.CA, MES_PASADO))
   assert.deepEqual([antes.topeTokens, antes.tokens, antes.paginasOcr], [5000, 0, 0], 'los eventos de este mes no cuentan para el pasado')
   assert.deepEqual(ocrDelMes(hoy), { maximas: 10, usadas: 3 })
+})
+
+test('H-18 · el mes del presupuesto es el mes en UTC, sea cual sea la zona horaria de la sesión: lo gastado junto al cambio de mes cuenta en el suyo', async () => {
+  // El mes sale de una fecha ISO (UTC). Si los límites del SQL siguieran la zona de la sesión, las primeras horas del
+  // mes contarían en el anterior (zona al oeste de UTC) y las últimas, en el siguiente (zona al este).
+  // Los eventos entran como historia, igual que en una restauración (`src/respaldo.ts`): sin disparadores, porque al
+  // agente la fecha se la pone el reloj de la base.
+  for (const zona of [`interval '-06:00' hour to minute`, `interval '+09:00' hour to minute`]) {
+    const db = await baseSoporte()
+    await db.exec(`set time zone ${zona}`)
+    await db.exec(`begin; set local session_replication_role = replica;
+      ${evento('PLAN_PREPARADO', { tokens: 1000, tokensSon: 'estimados' }, instante(2026, 11, 31, 22), 901)};
+      ${evento('PLAN_PREPARADO', { tokens: 20, tokensSon: 'estimados' }, instante(2027, 0, 1, 2), 902)}; commit;`)
+    const diciembre = await comoAgenteLee(db, ORG.CA, (q) => leePresupuesto(q, ORG.CA, '2026-12-15'))
+    const enero = await comoAgenteLee(db, ORG.CA, (q) => leePresupuesto(q, ORG.CA, '2027-01-15'))
+    assert.deepEqual([diciembre.tokens, enero.tokens], [1000, 20], `sesión en ${zona}`)
+  }
 })
 
 test('H-18 · el agente no lee el presupuesto de otra consultora: para él no hay tope, y sin tope nada llama al modelo', async () => {

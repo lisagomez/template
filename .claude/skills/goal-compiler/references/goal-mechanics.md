@@ -25,7 +25,7 @@ rechaza ("Goal condition is limited to 4000 characters"). Por eso el patron es d
 archivos: `spec.md` en disco con toda la profundidad + bloque `/goal` corto (<2000 chars
 para margen) que referencia el spec por ruta absoluta. El agente lee el spec; el evaluador
 solo juzga la DoF que quedo en el bloque. Apunta SIEMPRE con ruta absoluta para que el
-`Read` del agente funcione sin importar el cwd donde Daniel lance `/goal`.
+`Read` del agente funcione sin importar el cwd donde el laboratorio lance `/goal`.
 
 ## `/goal` vs `/loop` vs `/workflows` vs `/batch`
 - **`/goal`** — "trabaja hasta que la condicion verificable se cumpla". Profundidad
@@ -45,7 +45,6 @@ Niveles: `low` / `medium` / `high` / `xhigh` / `max` (via comando `/effort` o fr
   **reflexiona y valida su propio output antes de devolverlo**. Default para builds world-class.
 - **medium** — tareas bien definidas que aun necesitan razonamiento, sin auto-chequeo exhaustivo.
 - **low** — pasos rutinarios dentro de un trabajo mayor; mas rapido y barato.
-- Opus 4.8 viene en `xhigh` por default.
 
 ## Combinar para autonomia real
 - **Auto mode + `/goal`**: Auto mode quita los prompts de aprobacion por tool; `/goal` quita
@@ -53,9 +52,12 @@ Niveles: `low` / `medium` / `high` / `xhigh` / `max` (via comando `/effort` o fr
 - **`/ultraplan`** antes de ejecutar: planea y bloquea escrituras hasta aprobar el plan.
   Util para builds grandes donde quieres revisar el enfoque antes de soltar al agente.
 
-## Costo (Fable 5)
-~$10 / $1M tokens input, ~$50 / $1M output. Output cuesta 5x el input. Una tarea de
-~200K in + 50K out ~= $4.50 antes de caching. Implicacion para el prompt: pide trabajo
+## Costo
+Los precios del dia viven en `.claude/routing-modelos.json`, en `niveles.<nivel>.precio` (y
+`alternativa_abierta.precio`); su bloque `precios` dice de donde salen y cuando se consultaron. Una cifra
+copiada aqui caduca sin avisar. La proporcion depende del modelo: en los cuatro niveles de Anthropic el
+output cuesta 5 veces el input; en las alternativas abiertas, entre 2 y 5.
+Implicacion para el prompt: pide trabajo
 sustancial que justifique el premium, y batchea el contexto al inicio (Fable tiene
 time-to-first-token alto; mejor contexto upfront que a goteo).
 
