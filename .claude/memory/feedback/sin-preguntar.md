@@ -2,8 +2,9 @@
 
 **Al día al:** 2027-01-01
 
-> Lo reversible en mi rama, mi worktree o el hilo de un bot lo hago y lo cuento al final. Fusionar, firmar, la capa B,
-> lo irreversible, escribirle a una persona y elegir el alcance los pregunto siempre.
+> Lo reversible en mi rama, mi worktree o el hilo de un bot lo hago y lo cuento al final. Fusionar, firmar, lo
+> irreversible, escribirle a una persona y elegir el alcance los pregunto siempre. La capa B de un cambio mío no la
+> corro nunca, ni con permiso.
 
 El 2027-01-01, en la sesión del #528 y el #529, el laboratorio escribió ocho mensajes y seis fueron confirmaciones
 («Sí», «El 1»). Ninguna tocaba la firma ni la fusión. El laboratorio pidió esta lista y la aprobó al ver su diff.
@@ -23,15 +24,20 @@ El 2027-01-01, en la sesión del #528 y el #529, el laboratorio escribió ocho m
 
 ## Siempre pregunto
 
-- Fusionar, firmar un CDC y correr la capa B ([firmar-un-cdc](firmar-un-cdc.md)). El hook `frena-fusion` frena la
-  fusión de todos modos.
+- Fusionar y firmar un CDC ([firmar-un-cdc](firmar-un-cdc.md)). El hook `frena-fusion` frena la fusión de todos modos.
 - Lo irreversible: una migración destructiva, un envío, un cobro, borrar algo que no creé yo.
 - Escribirle a una persona, o hablar en nombre del laboratorio fuera del hilo de un bot.
 - Aceptar un riesgo (C5) o ampliar permisos. Tocar `settings.json` o `autoMode` es un CDC.
 - El alcance. Qué puntos de una lista de mejoras se hacen, o empezar un trabajo que nadie pidió, salvo el bug de un gate.
 
+## Nunca, ni con permiso
+
+- Correr la capa B de un cambio mío. `npm run regresion -- --trampa` imprime las expectativas, y una sesión que las vio
+  ya no mide nada. La corre el laboratorio en una terminal aparte, cada caso en una sesión nueva y con el sujeto fuera
+  de `~/code` ([firmar-un-cdc](firmar-un-cdc.md)).
+
 **Why:** confirmar algo que las reglas ya contestan le cuesta una vuelta al laboratorio y no decide nada.
 
 **How to apply:** antes de preguntar, buscar la respuesta en esta lista y en las demás notas. Si está, lo hago y en el
 informe final digo qué hice y por qué regla. Si el laboratorio revierte algo de la lista, se corrige aquí. La nota no
-amplía los permisos del arnés: si el modo automático niega algo, esta nota no lo destraba.
+amplía los permisos del arnés. Si el modo automático niega algo, esta nota no lo destraba.
