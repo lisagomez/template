@@ -5,7 +5,7 @@ EL HUECO QUE CIERRA: el GRAFO DEL SISTEMA decía QUIÉN conecta con QUIÉN, pero
 orquestación (qué corre en paralelo, en qué orden, con qué gates) era juicio del ejecutor leyendo
 el spec. Este script lo vuelve DETERMINISTA: mapa y máquina, una sola pluma.
 
-QUÉ HACE: lee un grafo en el schema conectoma (nodos = artefactos, aristas = transformaciones
+QUÉ HACE: lee un grafo de `docs/goals/<slug>-grafo.json` (nodos = artefactos, aristas = transformaciones
 tipadas script/agente/manual/mixta, lazos = comparadores sobre nodos/aristas) y deriva el PLAN:
 
   - FASES por orden topológico (capa de un artefacto = 1 + máx capa de sus insumos).
@@ -13,12 +13,12 @@ tipadas script/agente/manual/mixta, lazos = comparadores sobre nodos/aristas) y 
     (la regla de oro: dos agentes coexisten si escriben nodos disjuntos y se hablan por aristas).
   - Varias aristas al MISMO artefacto = convergencia (se marca: van al mismo worker/merge).
   - Los LAZOS se montan como GATES: al cerrar la fase que produce su nodo/arista anclada.
-  - Tipos → ejecutores: script = correr determinista · agente = spawnear subagente (Sonnet) ·
-    manual = checkpoint de Daniel · mixta = agente con scripts.
+  - Tipos → ejecutores: script = correr determinista · agente = spawnear subagente (modelo de su clase en .claude/routing-modelos.json) ·
+    manual = checkpoint del laboratorio · mixta = agente con scripts.
 
 USO:
   python3 grafo2plan.py GRAFO.json [-o plan.md] [--json plan.json]
-  # GRAFO.json = schema conectoma (arbrain/public/conectoma/README.md) o un GRAFO DEL SISTEMA
+  # GRAFO.json = docs/goals/<slug>-grafo.json o un GRAFO DEL SISTEMA
   #              exportado del spec con el mismo shape.
 
 Validado contra el grafo real de edicion-de-video: deriva solo que el carril de CORTE y el de
@@ -29,8 +29,8 @@ from collections import defaultdict
 
 EJECUTOR = {
     "script": "▸ correr script (determinista)",
-    "agente": "◆ spawnear subagente (Sonnet)",
-    "manual": "⏸ checkpoint de Daniel",
+    "agente": "◆ spawnear subagente (modelo según routing-modelos.json)",
+    "manual": "⏸ checkpoint del laboratorio",
     "mixta": "◆ subagente con scripts",
 }
 

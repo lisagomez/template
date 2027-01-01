@@ -3,7 +3,7 @@
 > Se consulta en la Fase 1.5 del compiler, ANTES de compilar. Fuentes: AI Builder Club
 > ("Graph Engineering Guide" + "Graph vs Loop Engineering", jul 2026) + nuestra doctrina
 > grafo×lazo×variedad + el PoC edicion-de-video (21 jul: topología → gates → compositor en un día).
-> **Documentada para que cualquiera (Daniel, un miembro de SFC, un agente fresco) tenga la
+> **Documentada para que cualquiera (el laboratorio, un miembro de SFC, un agente fresco) tenga la
 > autonomía de elegir bien la forma sin re-litigar.**
 
 ## Los dos objetos (no confundir)
@@ -55,9 +55,8 @@ diagnóstico da GRAFO, además:
    (sensor/comparador/referencia) montados sobre nodos o aristas. Topología ANTES que dinámica.
 2. **Los agentes se derivan del grafo, no al revés**: el orden topológico dicta qué corre en
    paralelo; dos agentes solo pueden coexistir si escriben nodos disjuntos y se hablan por aristas.
-3. **(Opcional, si el sistema es durable)** el grafo se materializa como conectoma
-   (`public/conectoma/grafos/<slug>.json`, schema en su README) → visible en la Biblioteca,
-   con cobertura morado/ámbar/gris = la agenda de trabajo visible.
+3. **El grafo vive junto al goal**, en `docs/goals/<slug>-grafo.json` (el shape que lee
+   `scripts/grafo2plan.py`), con cobertura morado/ámbar/gris = la agenda de trabajo visible.
 
 ## EL TRABAJO DEL GRAPH ENGINEER: el ciclo de cierre (nombrado por Daniel, 21 jul)
 
@@ -69,7 +68,7 @@ diagnóstico da GRAFO, además:
    real (¿qué costó sangre en el último run?) y test de Hormozi (¿cerrar esto paga?).
 3. **CERRAR CON EVIDENCIA**: cada cierre = un gate/script/convención VALIDADO contra material
    real (el dedup se probó contra el EDL del run que sangró; jamás flip por fe).
-4. **FLIP DE ESTADO**: actualizar el `estado` en el JSON del conectoma. El mapa respira con el
+4. **FLIP DE ESTADO**: actualizar el `estado` en el JSON del grafo. El mapa respira con el
    trabajo — un mapa que no se actualiza al cerrar es un mapa muerto.
 5. **ESTRENAR**: ámbar → morado SOLO tras uso en producción real. Instalado ≠ estrenado.
 6. **POST-MORTEM AL GRAFO** (el lazo de plasticidad): cada falla del siguiente run se vuelve
@@ -80,8 +79,8 @@ diagnóstico da GRAFO, además:
 descubierto al mapear es ORO, no vergüenza (el mapa honesto te dice dónde trabajar) · si cierras
 algo y el mapa no cambió, no cerraste nada · si el mapa cambió y no cerraste nada, mentiste.
 
-**El compilador `scripts/grafo2plan.py`** cierra el tramo mapa→máquina: lee un grafo (schema
-conectoma) y deriva el PLAN determinista — fases por orden topológico, grupos hacia artefactos
+**El compilador `scripts/grafo2plan.py`** cierra el tramo mapa→máquina: lee un grafo
+(`docs/goals/<slug>-grafo.json`) y deriva el PLAN determinista — fases por orden topológico, grupos hacia artefactos
 disjuntos = PARALELO, convergencias marcadas (el merge silencioso es EL fallo de grafo), y los
 lazos montados como gates de su fase. Validado: derivó solo que en edicion-de-video el corte y
 el diseño corren en paralelo y convergen en el SSOT — idéntico a la producción real.

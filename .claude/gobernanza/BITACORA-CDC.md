@@ -5335,3 +5335,77 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **soporte SAP, Ágora y los grafos de goals** siguen con lo suyo. Migrarlos al enjambre es una decisión por cada uno.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y las suites en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-31 — `goal-compiler`: un revisor con contexto limpio y una RUBRICA en cada goal, una red de seguridad que para por causa repetida, y fuera lo que sobraba — radio: skill (`SKILL.md` con su `description`, sus dos referencias, `grafo2plan.py`, un script nuevo y `README-PAQUETE.md`) y su contrato de capa A; sin modelo, prompt de sistema, `settings.json` ni `gates.json`
+
+- **Cambio** (rama `skills/goal-compiler-juez`, desde `main` `df33e803`):
+  1. **El juez no es el constructor.** Una sección nueva y una fila nueva en la tabla de capas:
+     - la plantilla A suma `## RUBRICA`: de 3 a 6 criterios de calidad del outcome, cada uno puntuable por separado
+       (cumple, no cumple, no concluyente), distintos de la lista de evidencias;
+     - en la plantilla B, «lista las formas en que podría estar mal y resuélvelas» deja su sitio al veredicto de un
+       revisor con contexto limpio: la RUBRICA criterio por criterio, cada hallazgo con su comando y su salida;
+     - el modelo del revisor sale de `routing-modelos.json` (`revision-de-codigo`). Otro proveedor, solo si el dato
+       puede salir (C4).
+  2. **La red de seguridad.** La plantilla B decía «si tras [N] turnos no converges». Ahora para con «3 rojos seguidos
+     por la misma causa, [N] turnos sin un criterio o lazo nuevo en verde, o una decisión que solo toma el
+     laboratorio». Al segundo arreglo que cae por la misma causa, se escribe la premisa y se prueba antes del tercero
+     («Atacar la premisa», de `turno25-mode`). Una nota dice por qué.
+  3. **Restar**:
+     - la regla de los 4000 caracteres vivía en cuatro secciones. Queda una, que manda a `scripts/mide-bloque.mjs`:
+       rojo por encima de 4000 y aviso por encima de 3000. Salen la sección «Límite duro» y su anti-patrón, y entra
+       el anti-patrón «Cerrar con autocrítica»;
+     - el objetivo del bloque pasa de «<2000» a 3000;
+     - sale la sección del metagrafo, y el conectoma deja la Fase 1.5, la Fase 5 y `loop-vs-grafo.md`: el grafo vive
+       en `docs/goals/<slug>-grafo.json`;
+     - la plantilla A guardaba el spec en `youtube/videos/.../specs/`. Ahora va en `docs/goals/<slug>.md`, donde lo
+       lee `verifica:specs`, y el bloque en `docs/goals/<slug>-goal.txt`;
+     - `grafo2plan.py` decía «spawnear subagente (Sonnet)» y «checkpoint de Daniel». Ahora dice «(modelo según
+       routing-modelos.json)» y «checkpoint del laboratorio». «Daniel» pasa a «el laboratorio» donde la skill dice
+       quién decide: cuatro veces en el `SKILL.md` y dos en las referencias. Las dos citas fechadas («Daniel, 4 jul»,
+       «nombrado por Daniel, 21 jul») se quedan: son del autor de SaaS Factory, no del laboratorio;
+     - `goal-mechanics.md` pierde «Opus 4.8 viene en xhigh» y los precios de Fable 5: los del día viven en
+       `routing-modelos.json`;
+     - la `description` conserva todos los disparadores y pierde la explicación del grafo;
+     - `README-PAQUETE.md` dice «Contiene 5 archivos» (decía 4).
+  4. **Contrato de capa A**: cuatro patrones nuevos (el revisor del bloque, la RUBRICA de la plantilla, la red por
+     causa y «ningún bloque se entrega sin su salida») y una forma prohibida, `public/conectoma`.
+- **Por qué**: el laboratorio pidió comparar `goal-compiler` con `arena` y `architect` de pstack (`cursor/plugins`
+  `6806285b`, MIT) y preparar los puntos 1, 5 y 6 del análisis (2026-12-31). No se copia texto de pstack. Se toman dos
+  ideas, la rúbrica y el juez que no construyó (`arena`, `interrogate`), y un principio que ya estaba en la casa.
+  Lo medido:
+  - de los cinco bloques de goal de la carpeta principal (tres en `main`), cuatro pedían a mano un «revisor fresco» o
+    una «revisión ciega con otro modelo», y los cinco paraban por «3 rojos seguidos por la misma causa». La plantilla
+    iba por detrás de la práctica;
+  - en landing-nicho el Supervisor aprobó tres frases falsas, y se cazaron leyendo, no con una prueba
+    (`docs/goals/landing-nicho-parada.md`);
+  - ningún bloque medido cumplía «<2000»: van de 2 291 a 2 885 caracteres;
+  - el plan de `grafo2plan.py` sobre `growth-nova-grafo.json` decía «Sonnet» en 22 pasos: el plan que se pega en el
+    spec se saltaba el routing (C8);
+  - este repo no tiene ningún archivo de conectoma, y la sección del metagrafo mandaba a actualizar uno.
+- **Evidencia** (2026-12-31, en el worktree):
+  - **Capa A**: 244/244, con los 7 contratos de `goal-compiler` (5 nuevos). Cinco siembras, una por contrato nuevo, y
+    cada una tumba la capa A en el suyo (1 de 244): quitar el revisor del bloque; quitar la RUBRICA de la plantilla;
+    volver a la red por turnos; escribir «el bloque se entrega con su salida»; y volver a citar `public/conectoma`.
+    Restaurado el archivo (`cmp` idéntico), 244/244 otra vez.
+  - `mide-bloque.mjs` sobre los tres bloques de `main`: 2 290, 2 879 y 2 884, uno menos que `wc -m` porque no cuenta
+    el salto de línea final. Sale con 0.
+  - `grafo2plan.py` sobre `growth-nova-grafo.json` da el mismo plan (15 fases, 7 con paralelismo): solo cambian las 22
+    etiquetas del ejecutor.
+  - `mide:contexto`: lo que se paga en cada sesión baja de 12 392 a 12 330 de 12 500 (la `description`, 62 tokens). La
+    suma de los skills sube de 95 598 a 95 786, y esa se paga solo al invocar.
+  - `verifica:specs` 365/365, `verify:gobernanza` 183/183, `verifica:inventario` al día y `quick_validate.py` de
+    `skill-creator`, válido.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **la conducta no está medida.** La capa A prueba que las reglas están escritas y no se pierden, no que un goal con
+    revisor cierre mejor. Lo dirá el próximo goal compilado y su post-mortem;
+  - **la plantilla del bloque crece 316 caracteres** (de 1 415 a 1 731), por el revisor y la red. Los bloques reales
+    ya llevaban casi todo eso a mano;
+  - **el revisor cuesta** una corrida de `revision-de-codigo` por goal;
+  - **fuera de este CDC**, los puntos 2, 3, 4 y 7 del análisis: atacar la DoF antes de entregarla, `arena` para
+    compilar goals con grafo o caros, las dos formas de `architect` dentro del bloque con la traza de los contratos que
+    toca el goal (reescribir el JSON del inventario se repitió en dos post-mortems y no está en ninguna regla), y «más
+    hondo antes que más grande»;
+  - **la capa B** la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR

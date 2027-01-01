@@ -7,4 +7,4 @@ Paquete preparado para la comunidad SaaS Factory. Copia esta carpeta dentro de
 unzip goal-compiler.zip -d .claude/skills/
 ```
 
-Contiene 4 archivos.
+Contiene 5 archivos.
