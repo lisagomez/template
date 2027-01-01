@@ -17,12 +17,11 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import catalogo from '../.claude/routing-modelos.json' with { type: 'json' };
 import {
   CLASES, PARALELO_DEFAULT, PRESUPUESTOS_DEFAULT, RETOMAR_DEFAULT, TOPES_DEFAULT, armaTrio, esquemaEntrada, explica,
 } from '../tools/como-funciona/dist/index.js';
-import { ENTORNO_AHORRO, LECTURA_NEGADA, agenteClaude, detenTodos, type Uso } from '../tools/trio/dist/agente/index.js';
-import { costeUsd, modeloPara, type ClaseDeTarea } from '../src/lib/ai/routing.ts';
+import { ENTORNO_AHORRO, LECTURA_NEGADA, agenteClaude, detenTodos } from '../tools/trio/dist/agente/index.js';
+import { costeaUso as costea, modeloArnes } from './lib/arnes.ts';
 
 const raizRepo = resolve(import.meta.dirname, '..');
 const RUTA_TRABAJADOR = join(raizRepo, '.claude/skills/turno25-mode/trabajador.md');
@@ -34,18 +33,8 @@ const { values } = parseArgs({
   },
 });
 
-/** La clase del routing → el identificador del modelo en el arnés. Lanza si no hay: nada hereda un default caro. */
-export function modeloArnes(clase: string): string {
-  if (!Object.hasOwn(catalogo.tareas, clase) || clase.startsWith('_')) throw new Error(`clase sin asignar en routing-modelos.json: ${clase}`);
-  const { modelo } = modeloPara(clase as ClaseDeTarea);
-  const id = Object.entries(catalogo.arnes.modelos).find(([, m]) => (m as { catalogo?: string }).catalogo === modelo)?.[0];
-  if (!id) throw new Error(`la clase ${clase} usa ${modelo}, que no tiene identificador en el bloque arnes de routing-modelos.json`);
-  return id;
-}
-
 const retomar = () => (values['de-cero'] ? false : RETOMAR_DEFAULT);
 
-const costea = (clase: string, u: Uso) => costeUsd(clase as ClaseDeTarea, { entrada: u.entrada, salida: u.salida, cacheados: u.cacheLeida });
 
 function plan(e: ReturnType<typeof esquemaEntrada.parse>): void {
   const fila = (papel: string, clase: string, n: number, tipo: keyof typeof PRESUPUESTOS_DEFAULT) =>

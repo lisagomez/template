@@ -21,6 +21,20 @@ const aFila = (r: Crudo): FilaTarea => ({ ...r });
 const IDENTIFICADOR = /^[a-z_][a-z0-9_.]*$/;
 
 /**
+ * Una consulta fija por columna, de la lista blanca `COLUMNAS`: `cambiaTarea` nunca arma el `set` con texto, elige
+ * una de estas plantillas. Un nombre de columna jamás llega a formar parte del SQL.
+ */
+const PLANTILLAS_CAMBIO: Readonly<Record<keyof CambiosTarea, string>> = {
+  estado: 'update trio_tareas set estado = $2 where task_id = $1',
+  huella: 'update trio_tareas set huella = $2 where task_id = $1',
+  motivo: 'update trio_tareas set motivo = $2 where task_id = $1',
+  intentos: 'update trio_tareas set intentos = $2 where task_id = $1',
+  tarea: 'update trio_tareas set tarea = $2::jsonb where task_id = $1',
+  resultado: 'update trio_tareas set resultado = $2::jsonb where task_id = $1',
+  veredicto: 'update trio_tareas set veredicto = $2::jsonb where task_id = $1',
+};
+
+/**
  * El mecanismo de aislamiento, para quien guarde su propio estado en PGlite: abre una transacción, fija cada ajuste
  * (`app.inquilino`, o los que use quien llama) con `set_config(..., true)`, que vale solo para esa transacción, y
  * baja al rol dado con `set local role`. La política de cada tabla lee esos ajustes: el aislamiento no depende de que
@@ -59,11 +73,14 @@ export class AlmacenPglite implements AlmacenTrio {
   }
 
   async cambiaTarea(inquilino: string, taskId: string, c: CambiosTarea): Promise<void> {
-    const claves = (Object.keys(c) as (keyof CambiosTarea)[]).filter((k) => k in COLUMNAS);
+    const claves = (Object.keys(c) as (keyof CambiosTarea)[]).filter((k) => Object.prototype.hasOwnProperty.call(COLUMNAS, k));
     if (claves.length === 0) return;
-    const sets = claves.map((k, i) => `${k} = $${i + 2}${COLUMNAS[k] === 'json' ? '::jsonb' : ''}`).join(', ');
-    const valores = claves.map((k) => (COLUMNAS[k] === 'json' ? JSON.stringify(c[k] ?? null) : (c[k] ?? null)));
-    await this.en(inquilino, (tx) => tx.query(`update trio_tareas set ${sets} where task_id = $1`, [taskId, ...valores]));
+    await this.en(inquilino, async (tx) => {
+      for (const k of claves) {
+        const valor = COLUMNAS[k] === 'json' ? JSON.stringify(c[k] ?? null) : (c[k] ?? null);
+        await tx.query(PLANTILLAS_CAMBIO[k], [taskId, valor]);
+      }
+    });
   }
 
   async anotaEvento(inquilino: string, e: EventoTarea): Promise<void> {

@@ -21,7 +21,7 @@ import {
   ESTADOS_DE_LOTE,
   TABLAS_DE_NEGOCIO,
 } from '../banco/esquema.ts'
-import { abreBase, tablasDe, columnasDe } from '../banco/base.ts'
+import { abreBase, tablasDe, columnasDe, cuenta, identificador } from '../banco/base.ts'
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..')
 const sql = readFileSync(join(raiz, 'migraciones', '001-extractor-documental.sql'), 'utf8')
@@ -111,6 +111,30 @@ test('las tablas de negocio NO salen de la migracion: son del proyecto consumido
       !new RegExp(`create table if not exists public\\.${tabla}\\b`, 'i').test(sql),
       `"${tabla}" es una tabla de negocio y no debe estar en la migracion de la herramienta`,
     )
+  }
+})
+
+test('identificador acepta un nombre de tabla o columna normal', () => {
+  assert.equal(identificador('documentos'), 'documentos')
+  assert.equal(identificador('organizacion_id'), 'organizacion_id')
+})
+
+test('identificador rechaza lo que no es un nombre de tabla o columna, asi venga con SQL dentro', () => {
+  // Es la barrera del CWE-89: `cuenta`, `columnasDe` y quien mas interpole un nombre en SQL pasan
+  // por aqui, y esto es lo que les impide colar una consulta donde solo cabe un identificador.
+  assert.throws(() => identificador('documentos; drop table documentos --'), /identificador invalido/)
+  assert.throws(() => identificador("documentos' or '1'='1"), /identificador invalido/)
+  assert.throws(() => identificador('1documentos'), /identificador invalido/)
+})
+
+test('cuenta propaga el rechazo de identificador en vez de ejecutar un nombre de tabla envenenado', () => {
+  const base = abreBase()
+  try {
+    assert.throws(() => cuenta(base, 'documentos; drop table documentos --'), /identificador invalido/)
+    // Y con un nombre real, cuenta sigue funcionando igual que antes del arreglo.
+    assert.equal(cuenta(base, 'documentos'), 0)
+  } finally {
+    base.cierra()
   }
 })
 

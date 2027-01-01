@@ -7,7 +7,7 @@
  *   3. Las Tablas Elásticas (agregaciones SQL automáticas sobre cualquier CSV/JSON ingestado).
  *   4. El Índice FTS5 de Conocimiento y Documentos.
  */
-import { AlmacenSqliteLocal, formateaMoneda } from '../almacen/sqlite-local.ts';
+import { AlmacenSqliteLocal, formateaMoneda, identificador } from '../almacen/sqlite-local.ts';
 import type { ImpactoBusqueda, ReglaEmpresa } from '../almacen/tipos.ts';
 
 export interface RespuestaOraculo {
@@ -223,11 +223,11 @@ export function consultarOraculo(almacen: AlmacenSqliteLocal, pregunta: string):
     for (const col of colsNumericas) {
       const stats = almacen.consultarSqlSoloLectura(
         `SELECT
-          ROUND(COALESCE(SUM("${col.nombre}"), 0), 2) AS suma,
-          ROUND(COALESCE(AVG("${col.nombre}"), 0), 2) AS promedio,
-          ROUND(COALESCE(MIN("${col.nombre}"), 0), 2) AS min,
-          ROUND(COALESCE(MAX("${col.nombre}"), 0), 2) AS max
-         FROM "${meta.nombreTabla}"`
+          ROUND(COALESCE(SUM("${identificador(col.nombre)}"), 0), 2) AS suma,
+          ROUND(COALESCE(AVG("${identificador(col.nombre)}"), 0), 2) AS promedio,
+          ROUND(COALESCE(MIN("${identificador(col.nombre)}"), 0), 2) AS min,
+          ROUND(COALESCE(MAX("${identificador(col.nombre)}"), 0), 2) AS max
+         FROM "${identificador(meta.nombreTabla)}"`
       )[0];
       if (stats) {
         resumenNumerico[col.nombre] = {
@@ -239,7 +239,9 @@ export function consultarOraculo(almacen: AlmacenSqliteLocal, pregunta: string):
       }
     }
 
-    const muestraFilas = almacen.consultarSqlSoloLectura(`SELECT * FROM "${meta.nombreTabla}" LIMIT 8`);
+    const muestraFilas = almacen.consultarSqlSoloLectura(
+      `SELECT * FROM "${identificador(meta.nombreTabla)}" LIMIT 8`
+    );
 
     return {
       nombreTabla: meta.nombreTabla,
@@ -285,7 +287,9 @@ export function cruzarPpdConAgenda(almacen: AlmacenSqliteLocal, tablas: string[]
   const agendas = tablas.filter((t) => /^tabla_agenda_[a-z0-9_]+$/.test(t));
   if (!agendas.length || !ppd.length) return [];
   const eventos = agendas.flatMap((t) =>
-    almacen.consultarSqlSoloLectura(`SELECT fecha_inicio, titulo, descripcion FROM "${t}" ORDER BY fecha_inicio`)
+    almacen.consultarSqlSoloLectura(
+      `SELECT fecha_inicio, titulo, descripcion FROM "${identificador(t)}" ORDER BY fecha_inicio`
+    )
   ).map((e) => ({ fecha: String(e.fecha_inicio ?? '').slice(0, 10), titulo: String(e.titulo ?? ''), texto: ` ${tokenizarSinAcentos(`${String(e.titulo ?? '')} ${String(e.descripcion ?? '')}`).join(' ')} ` }));
   return ppd.map((p) => {
     const datos = JSON.parse(String(p.datos_json || '{}')) as Record<string, unknown>;

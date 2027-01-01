@@ -55,7 +55,7 @@ export function respaldar(almacen: AlmacenSqliteLocal, destino = carpetaDeRespal
   mkdirSync(join(parcial, 'archivos'), { recursive: true, mode: 0o700 });
   try {
     const db = join(parcial, 'empresa.sqlite');
-    almacen.db.exec(`VACUUM INTO '${db.replaceAll("'", "''")}'`);
+    almacen.db.prepare('VACUUM INTO ?').run(db);
     compruebaIntegridad(db);
     if (existsSync(almacen.rutaBlobs)) for (const f of readdirSync(almacen.rutaBlobs)) copyFileSync(join(almacen.rutaBlobs, f), join(parcial, 'archivos', f));
     if (existsSync(rutaConfiguracion(almacen))) copyFileSync(rutaConfiguracion(almacen), join(parcial, 'configuracion.json'));
