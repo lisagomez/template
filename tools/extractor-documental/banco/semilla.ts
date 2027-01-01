@@ -8,7 +8,7 @@
  * ninguna prueba de datos lo notara.
  */
 import { aleatorioCon } from './aleatorio.ts'
-import { abreBase, cuenta, tablasDe } from './base.ts'
+import { abreBase, cuenta, identificador, tablasDe } from './base.ts'
 import type { Base, OpcionesDeBase } from './base.ts'
 import { ORGANIZACION, USUARIOS, PROVEEDORES, PRODUCTOS } from './negocio.ts'
 import { generaFacturas } from './documentos.ts'
@@ -125,7 +125,7 @@ export function siembra(opciones: OpcionesDeSiembra = {}): { base: Base; resumen
 export function huellaDe(base: Base): string {
   const partes: string[] = []
   for (const tabla of tablasDe(base)) {
-    const filas = base.db.prepare(`select * from ${tabla}`).all() as Record<string, unknown>[]
+    const filas = base.db.prepare(`select * from ${identificador(tabla)}`).all() as Record<string, unknown>[]
     const ordenadas = filas
       .map((f) =>
         Object.keys(f)

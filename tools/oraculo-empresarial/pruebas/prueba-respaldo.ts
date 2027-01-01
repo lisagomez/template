@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { casaPorDefecto, MANIFIESTO_DISTRIBUCION } from '../src/casa.ts';
 import { arranqueDelMcp, configuracionPara, textoParaConectar, CLIENTES } from '../src/conectar.ts';
+import { respaldar } from '../src/respaldo.ts';
+import { AlmacenSqliteLocal } from '../src/almacen/sqlite-local.ts';
 import { oraculo, raiz } from './_gog-falso.ts';
 
 const DIA = 86_400_000;
@@ -48,6 +50,25 @@ test('respaldar y restaurar: la base vuelve entera tras limpiar, con los conteos
   assert.equal(documentos(env), 7);
   assert.equal(restaurado.previo, null, 'sobre una casa vacía no hace falta respaldar antes');
 }));
+
+test('respaldar: una carpeta destino con comilla simple no rompe VACUUM INTO (CWE-89)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'oraculo-prueba-comilla-'));
+  const almacen = new AlmacenSqliteLocal({
+    rutaDb: join(dir, 'casa', 'empresa.sqlite'),
+    rutaBlobs: join(dir, 'casa', 'archivos'),
+    inquilino: 'prueba-comilla',
+  });
+  try {
+    almacen.guardarEntidad({ tipo: 'cliente', clave: 'A1', nombre: "Cliente O'Brien", origenArchivo: 'x' });
+    const destino = join(dir, "con'comilla");
+    const { ruta, manifiesto } = respaldar(almacen, destino);
+    assert.ok(statSync(join(ruta, 'empresa.sqlite')).isFile());
+    assert.equal(manifiesto.conteos.totalEntidades, 1);
+  } finally {
+    almacen.db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('restaurar: un respaldo dañado no toca la casa, y con datos pide --forzar y respalda antes', () => conCasa((env, dir) => {
   json(oraculo(env, 'ingestar', join(raiz, 'demo-empresa')));

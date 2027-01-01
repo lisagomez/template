@@ -11,7 +11,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { consultaFts, DIR_BORDE, sqlCarga, titulosLocales } from '../dist/borde/index.js'
+import { consultaFts, DIR_BORDE, identificador, sqlCarga, titulosLocales } from '../dist/borde/index.js'
 import { borraTodo, enmascara, exigeCuentaVacia, type GrupoWorker, leeCreados, resumeWorkers } from '../dist/laboratorio/cloudflare-cuenta.js'
 
 // Si una guarda falla, wrangler no puede llegar a Cloudflare: su API apunta a un puerto cerrado (en la contraprueba
@@ -30,6 +30,13 @@ function oraculoDePrueba(): string {
   db.close()
   return ruta
 }
+
+test('identificador solo deja pasar nombres de tabla o columna, nunca SQL armado', () => {
+  for (const ok of ['documentos', 'inquilino', '_x', 'a1']) assert.equal(identificador(ok), ok)
+  for (const mal of ['documentos; DROP TABLE reglas;--', 'a b', 'a-b', "a' OR '1'='1", '1a', '']) {
+    assert.throws(() => identificador(mal), /identificador SQL inválido/)
+  }
+})
 
 test('el volcado SQL reproduce las filas y la búsqueda sin acentos en una base nueva', () => {
   const { sql, cuentas } = sqlCarga(oraculoDePrueba())

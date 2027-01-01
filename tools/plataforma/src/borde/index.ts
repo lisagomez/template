@@ -33,6 +33,12 @@ export async function levantaBorde(o: { tenants: readonly string[]; jwks: unknow
 const COLUMNAS = { documentos: ['id', 'inquilino', 'tipo', 'nombre_archivo', 'resumen'], reglas: ['id', 'inquilino', 'codigo', 'titulo', 'veredicto', 'cita_textual'], indice_busqueda: ['inquilino', 'origen_id', 'tipo', 'titulo', 'contenido', 'origen_archivo'] } as const
 const ESQUEMA_D1 = "CREATE TABLE IF NOT EXISTS documentos (id TEXT PRIMARY KEY, inquilino TEXT, tipo TEXT, nombre_archivo TEXT, resumen TEXT); CREATE TABLE IF NOT EXISTS reglas (id TEXT PRIMARY KEY, inquilino TEXT, codigo TEXT, titulo TEXT, veredicto TEXT, cita_textual TEXT); CREATE VIRTUAL TABLE IF NOT EXISTS indice_busqueda USING fts5(inquilino, origen_id, tipo, titulo, contenido, origen_archivo, tokenize='unicode61 remove_diacritics 2');"
 
+/** Nombre de tabla o columna seguro para interpolar en SQL: nunca pasa un valor armado antes sin pasar por aquí. */
+export function identificador(nombre: string): string {
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nombre)) throw new Error(`identificador SQL inválido: ${nombre}`)
+  return nombre
+}
+
 /** Copia lo que el Oráculo lee para responder (documentos, reglas, índice FTS5) de su SQLite a la D1 del tenant. */
 /** La normalización de `borde/worker.mjs` (la del Oráculo): minúsculas, sin acentos, palabras de 2+ letras, en OR. */
 export const consultaFts = (q: string) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter((p) => p.length >= 2).map((p) => `"${p}"`).join(' OR ')
@@ -52,10 +58,10 @@ export async function cargaD1(d1: D1, rutaSqlite: string): Promise<Record<string
   const cuentas: Record<string, number> = {}
   try {
     for (const [tabla, cols] of Object.entries(COLUMNAS)) {
-      await d1.exec(`DELETE FROM ${tabla};`)
-      const filas = src.prepare(`SELECT ${cols.join(', ')} FROM ${tabla}`).all() as Record<string, unknown>[]
+      await d1.exec(`DELETE FROM ${identificador(tabla)};`)
+      const filas = src.prepare(`SELECT ${cols.map(identificador).join(', ')} FROM ${identificador(tabla)}`).all() as Record<string, unknown>[]
       for (let i = 0; i < filas.length; i += 50) {
-        await d1.batch(filas.slice(i, i + 50).map((f) => d1.prepare(`INSERT INTO ${tabla} (${cols.join(', ')}) VALUES (${cols.map((_, k) => `?${k + 1}`).join(', ')})`).bind(...cols.map((c) => f[c] ?? null))))
+        await d1.batch(filas.slice(i, i + 50).map((f) => d1.prepare(`INSERT INTO ${identificador(tabla)} (${cols.map(identificador).join(', ')}) VALUES (${cols.map((_, k) => `?${k + 1}`).join(', ')})`).bind(...cols.map((c) => f[c] ?? null))))
       }
       cuentas[tabla] = filas.length
     }
@@ -75,9 +81,9 @@ export function sqlCarga(rutaSqlite: string): { sql: string; cuentas: Record<str
   const cuentas: Record<string, number> = {}
   try {
     for (const [tabla, cols] of Object.entries(COLUMNAS)) {
-      lineas.push(`DELETE FROM ${tabla};`)
-      const filas = src.prepare(`SELECT ${cols.join(', ')} FROM ${tabla}`).all() as Record<string, unknown>[]
-      for (const f of filas) lineas.push(`INSERT INTO ${tabla} (${cols.join(', ')}) VALUES (${cols.map((c) => literal(f[c])).join(', ')});`)
+      lineas.push(`DELETE FROM ${identificador(tabla)};`)
+      const filas = src.prepare(`SELECT ${cols.map(identificador).join(', ')} FROM ${identificador(tabla)}`).all() as Record<string, unknown>[]
+      for (const f of filas) lineas.push(`INSERT INTO ${identificador(tabla)} (${cols.map(identificador).join(', ')}) VALUES (${cols.map((c) => literal(f[c])).join(', ')});`)
       cuentas[tabla] = filas.length
     }
   } finally { src.close() }

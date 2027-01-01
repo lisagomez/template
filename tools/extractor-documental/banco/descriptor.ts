@@ -15,6 +15,7 @@
 import type { DescriptorDeEsquema, TablaDescrita, ColumnaDescrita, FilaDeCatalogo } from '../dist/index.js'
 import { esquemaVacio } from '../dist/index.js'
 import type { Base } from './base.ts'
+import { identificador } from './base.ts'
 import { TABLAS_DE_NEGOCIO } from './esquema.ts'
 
 interface FilaTableInfo {
@@ -46,9 +47,13 @@ const ES_CATALOGO: ReadonlySet<string> = new Set(['proveedores', 'productos'])
 export function descriptorDesdeLaBase(base: Base, version = '1'): DescriptorDeEsquema {
   const tablas: TablaDescrita[] = []
   for (const nombre of TABLAS_DE_NEGOCIO) {
-    const info = base.db.prepare(`pragma table_info(${nombre})`).all() as unknown as FilaTableInfo[]
+    const info = base.db
+      .prepare(`pragma table_info(${identificador(nombre)})`)
+      .all() as unknown as FilaTableInfo[]
     if (info.length === 0) continue
-    const fks = base.db.prepare(`pragma foreign_key_list(${nombre})`).all() as unknown as FilaForeignKey[]
+    const fks = base.db
+      .prepare(`pragma foreign_key_list(${identificador(nombre)})`)
+      .all() as unknown as FilaForeignKey[]
     const columnas: ColumnaDescrita[] = info.map((c) => {
       const fk = fks.find((f) => f.from === c.name)
       const columna: ColumnaDescrita = {
@@ -111,7 +116,7 @@ export function catalogoDe(base: Base, tabla: 'proveedores' | 'productos'): read
   if (existe === undefined) return []
   const columna = tabla === 'proveedores' ? 'razon_social' : 'gtin'
   const filas = base.db
-    .prepare(`select id, ${columna} as etiqueta from ${tabla} order by id`)
+    .prepare(`select id, ${identificador(columna)} as etiqueta from ${identificador(tabla)} order by id`)
     .all() as { id: string; etiqueta: string }[]
   return filas.map((f) => ({ id: f.id, etiqueta: f.etiqueta }))
 }
