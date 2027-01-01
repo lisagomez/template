@@ -923,8 +923,8 @@
       "referencia": "la tabla del 2026-11-23 (partes en banda en base, conservador y agresivo: Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2) reproducida antes de tocar la búsqueda; RF-44 a RF-69 con su prueba en la suite del Estratega; RNF-8 y RNF-9 medidos con Ceiba; RNF-10 con un corte forzado, dos veces. Medido el 2026-11-24 y en main con el #356: tabla reproducida, RNF-8 0.04 s, RNF-9 26.4 s, RNF-10 con corte a 60 corridas",
       "estado": "verde",
       "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
-      "contraprueba": "un cambio sembrado en tools/estratega-360",
-      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+      "contraprueba": "un cambio sembrado en tools/estratega-360, en una rama que también toca tools/growth-nova",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo. 2027-01-01: se acota a las ramas que tocan tools/growth-nova; en main ponía en rojo a cualquier rama que tocara el Estratega"
     },
     {
       "id": "L25",

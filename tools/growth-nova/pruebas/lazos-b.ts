@@ -170,13 +170,18 @@ function bocaDelCliente(e: Expediente, casa: Expediente): string[] {
 lazo('L23', 'el choque sale de la boca del cliente', async () => { const c = await laCorrida(); return bocaDelCliente(c.expedientes['agencia-lumbre']!, c.expedientes['turno-25']!); },
   async () => { const c = await laCorrida(); const e = c.expedientes['agencia-lumbre']!; const ch = lee<ChoqueCitadoDato[]>(e, 'escenarios.choques')!; return bocaDelCliente({ ...e, datos: { ...e.datos, 'escenarios.choques': { ...e.datos['escenarios.choques']!, valor: [...ch, { ...ch[0]!, id: 'pm9', cita: 'Un choque que nadie dijo.' }] } } }, c.expedientes['turno-25']!); });
 
-const estrategaIntacto = (cambios: readonly string[]) => cambios.map((c) => `el goal tocó el Estratega: ${c}`);
-function cambiosEnElEstratega(): string[] {
+// L24 es del goal de Growth NOVA: su trabajo usa el Estratega como está y no lo toca. Una rama que no toca
+// tools/growth-nova no es ese goal, y los cambios del Estratega los mide su propia suite (RNF-7 a RNF-10). Sin este corte,
+// L24 ponía en rojo a cualquier rama que tocara el Estratega: el 2027-01-01, la que arregla la guarda de RNF-7.
+const estrategaIntacto = (cambios: readonly string[]) => (cambios.some((c) => c.startsWith('tools/growth-nova/'))
+  ? cambios.filter((c) => c.startsWith('tools/estratega-360/')).map((c) => `el goal tocó el Estratega: ${c}`)
+  : []);
+function cambiosDeLaRama(): string[] {
   const git = (a: string[]) => execFileSync('git', a, { cwd: REPO, encoding: 'utf8' });
   const base = git(['merge-base', 'HEAD', 'origin/main']).trim();
-  return git(['diff', '--name-only', base, '--', 'tools/estratega-360']).split('\n').filter(Boolean);
+  return git(['diff', '--name-only', base, '--', 'tools/estratega-360', 'tools/growth-nova']).split('\n').filter(Boolean);
 }
-lazo('L24', 'la enmienda del Estratega, medida (su suite corre en prueba:tools; aquí: el goal no la toca)', () => estrategaIntacto(cambiosEnElEstratega()), () => estrategaIntacto(['tools/estratega-360/src/estrategia/en-escenarios.ts']));
+lazo('L24', 'la enmienda del Estratega, medida (su suite corre en prueba:tools; aquí: el goal no la toca)', () => estrategaIntacto(cambiosDeLaRama()), () => estrategaIntacto(['tools/growth-nova/src/expediente.ts', 'tools/estratega-360/src/estrategia/en-escenarios.ts']));
 
 const fallaVista = (f: Awaited<ReturnType<typeof laCorrida>>['falla']) => fallosDe([f.conChoque !== null && f.conChoque !== 'hoy', `con el revendedor que se va en el mes ${FALLA_PLANTADA.mesesDespuesDelCorte} se recomienda la que solo mira el base`], [f.sinChoque === 'hoy', 'sin ese choque, la recomendación no vuelve a la del base'], [!f.hoyEsRecomendable && f.porque.length > 0, 'la estrategia no dice por qué']);
 lazo('L25', 'la falla plantada se ve antes de recomendar', async () => fallaVista((await laCorrida()).falla), async () => fallaVista({ ...(await laCorrida()).falla, conChoque: 'hoy' }));
