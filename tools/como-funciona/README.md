@@ -23,9 +23,10 @@ en el routing, y el Supervisor vuelve a abrir cada cita en el repo sin creerle a
   holgura), comprueba la forma del contrato, que una afirmación «medido» lleve cita y que nada tenga forma de
   credencial. Un rechazo vuelve al Ejecutor con sus hallazgos, hasta tres intentos; al tope, la tarea se escala.
 - **Lee de solo lectura.** El agente es el compartido del trío (`@tu-scope/trio/agente`): un `claude -p` con leer,
-  buscar y listar. Sin terminal, sin escritura, sin hooks, sin MCP y sin skills, con la lectura negada a los `.env*`, a
-  `.git`, a las worktrees de otras sesiones, a los datos de trayectorias y a `node_modules`, y con un tope de gasto por
-  llamada. Corre con caché de cinco minutos y sin las instrucciones de la casa.
+  buscar y listar, solo dentro del repo (desde el 2026-12-31: buscar y listar permitidos a secas salían de él). Sin
+  terminal, sin escritura, sin hooks, sin MCP y sin skills, con la lectura negada a los `.env*`, a `.git`, a las
+  worktrees de otras sesiones, a los datos de trayectorias y a `node_modules`, y con un tope de gasto por llamada.
+  Corre con caché de cinco minutos y sin las instrucciones de la casa.
 - **Retoma tras un rechazo.** Un intento tras un rechazo sigue la conversación del anterior y solo recibe lo que el
   Supervisor rechazó: en la corrida medida, cada reintento costó unos 0,04 USD contra 0,19 a 0,30 de uno desde cero.
   `--de-cero` lo apaga. Al terminar, las conversaciones guardadas se borran.

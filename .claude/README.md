@@ -13,7 +13,7 @@ Template **production-ready** para crear aplicaciones SaaS modernas con desarrol
 - Next.js 16 (App Router) + TypeScript
 - Supabase (Database + Auth)
 - Tailwind CSS + shadcn/ui
-- 36 Skills de Claude Code (V4 Skills 2.0)
+- 37 Skills de Claude Code (V4 Skills 2.0)
 - Arquitectura Feature-First optimizada para IA
 - Auto port detection (3000-3006)
 - Capa de gobernanza agentica: 7 controles cableados y auto-verificados
@@ -142,7 +142,7 @@ npm run verifica:generados  # lo generado lleva banner ALTO y coincide con su fu
 > V4 migra TODO a Skills 2.0. Hot reload, auto-discovery, zero config.
 > Cada skill es una carpeta con `SKILL.md` (frontmatter YAML + instrucciones).
 
-Los 36 skills son invocables con `/nombre` y activables por Claude segun
+Los 37 skills son invocables con `/nombre` y activables por Claude segun
 el `description` de su frontmatter.
 
 | Skill | Comando | Descripcion |
@@ -171,6 +171,7 @@ el `description` de su frontmatter.
 | `god-animation` | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto. Solo manual |
 | `turno25-mode` | `/turno25-mode` | Modo de trabajo del laboratorio (adaptado de poteto-mode): playbooks, principios y trabajo verificado. Solo manual |
 | `como-funciona` | `/como-funciona` | Explica cómo funciona algo del repo y dónde va algo nuevo, con citas al código; si se pide, critica su arquitectura (adaptado de `how`, pstack) |
+| `software` | `/software` | Construye o cambia código de una herramienta, o revisa y arregla sus debilidades CWE, con el trío: escribe un agente, juzga un Supervisor aislado |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `knowledge-search` | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |
@@ -350,7 +351,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 
 ```
 .claude/
-├── skills/                    # Skills 2.0 (V4) - 36 skills
+├── skills/                    # Skills 2.0 (V4) - 37 skills
 │   ├── new-app/                 # Entrevista de negocio → BUSINESS_LOGIC.md
 │   ├── add-login/               # Auth completo Supabase: login, signup, password reset, profiles, RLS
 │   ├── add-payments/            # Pagos con Polar (MoR): checkout, webhooks, suscripciones
@@ -370,6 +371,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 │   ├── god-animation/           # Animación por código (solo manual: /god-animation)
 │   ├── turno25-mode/            # Modo de trabajo del laboratorio (solo manual: /turno25-mode)
 │   ├── como-funciona/           # Cómo funciona algo del repo, dónde va algo nuevo, y su crítica
+│   ├── software/                # El departamento de software del trío: construir, revisar CWE y arreglar
 │   ├── autoresearch/            # Auto-optimizar skills con loop autonomo
 │   ├── skill-creator/           # Crear nuevos skills
 │   ├── update-sf/               # Actualizar a ultima version

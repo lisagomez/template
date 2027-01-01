@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
-  ENTORNO_AHORRO, LECTURA_NEGADA, agenteClaude, agenteFijo, argumentos, interpreta, llamaRetomando, type RespuestaAgente,
+  ENTORNO_AHORRO, ESCRITURA_NEGADA, LECTURA_NEGADA, agenteClaude, agenteFijo, argumentos, interpreta, llamaRetomando, type RespuestaAgente,
 } from '../dist/agente/index.js';
 import { temporal } from './_ayuda.ts';
 
@@ -40,9 +40,13 @@ function claudeFalso() {
 
 const tras = (a: readonly string[], f: string) => a[a.indexOf(f) + 1];
 
+const permitidas = (a: readonly string[]) => a.slice(a.indexOf('--allowedTools') + 1, a.indexOf('--disallowedTools'));
+
 test('la superficie es de solo lectura: tres herramientas, sin hooks, sin MCP, sin skills, con tope', () => {
-  const a = argumentos(peticion);
+  const a = argumentos(peticion, '/repo/x');
   assert.equal(tras(a, '--tools'), 'Read,Grep,Glob');
+  // Ninguna herramienta a secas: Grep y Glob permitidos así buscaban fuera de la carpeta (medido el 2026-12-31).
+  assert.deepEqual(permitidas(a), ['Read(//repo/x/**)']);
   assert.equal(tras(a, '--model'), 'modelo-x');
   assert.equal(tras(a, '--max-budget-usd'), '1.50');
   assert.equal(tras(a, '--permission-mode'), 'dontAsk');
@@ -53,6 +57,27 @@ test('la superficie es de solo lectura: tres herramientas, sin hooks, sin MCP, s
   for (const r of ['Read(**/.env*)', 'Read(.git/**)', 'Read(**/.claude/worktrees/**)']) assert.ok(ajustes.permissions.deny.includes(r), r);
   assert.deepEqual(ajustes.permissions.deny, [...LECTURA_NEGADA]);
   assert.ok(!a.includes('hola'), 'el prompt no va en los argumentos: va por stdin');
+});
+
+test('la superficie de escritura edita solo en su carpeta, sin terminal, y no toca lo que decide cómo se verifica', () => {
+  const a = argumentos(peticion, '/arboles/t-1/', undefined, 'escritura');
+  assert.equal(tras(a, '--tools'), 'Read,Grep,Glob,Edit,Write');
+  assert.deepEqual(permitidas(a), ['Read(//arboles/t-1/**)', 'Edit(//arboles/t-1/**)']);
+  const negadas = a.slice(a.indexOf('--disallowedTools') + 1, a.indexOf('--permission-mode'));
+  for (const t of ['Bash', 'WebFetch', 'WebSearch', 'NotebookEdit']) assert.ok(negadas.includes(t), t);
+  assert.ok(!negadas.includes('Edit') && !negadas.includes('Write'));
+  const deny = (JSON.parse(tras(a, '--settings')!) as { permissions: { deny: string[] } }).permissions.deny;
+  for (const r of ['Edit(//arboles/t-1/.git/**)', 'Edit(//arboles/t-1/**/package.json)', 'Edit(//arboles/t-1/.claude/**)', 'Edit(//arboles/t-1/**/tsconfig*.json)']) assert.ok(deny.includes(r), r);
+  assert.equal(deny.length, LECTURA_NEGADA.length + ESCRITURA_NEGADA.length);
+});
+
+test('la llamada corre en su carpeta: la de la petición, o el repo del agente', async () => {
+  const f = claudeFalso();
+  const otra = temporal();
+  await agenteClaude({ repo: f.d, bin: f.bin, superficie: 'escritura' }).corre({ ...peticion, prompt: 'x', dir: otra });
+  await agenteClaude({ repo: f.d, bin: f.bin }).corre({ ...peticion, prompt: 'y' });
+  assert.ok(f.llamada(1).args.includes(`Edit(/${otra}/**)`), f.llamada(1).args.join(' '));
+  assert.ok(f.llamada(2).args.includes(`Read(/${f.d}/**)`), f.llamada(2).args.join(' '));
 });
 
 test('interpreta: salida, uso con lo escrito y lo leído del caché aparte, sin uso es null y el error guarda su status', () => {

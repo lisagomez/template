@@ -22,15 +22,20 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
   `fan_out_max` a la vez, y deja de lanzar cuando el plan agota su presupuesto. Cada sub-tarea pasa por su Ejecutor y su
   Supervisor como cualquier tarea, y recibe dónde quedó lo aprobado de las que dependía. Al cerrar, el departamento decide
   el siguiente paso.
-- **Presta un agente de solo lectura.** `./agente` es un `claude -p` que lee, busca y lista, para el motor de cualquier
-  departamento. Lleva el caché de cinco minutos y no carga las instrucciones de la casa, y puede retomar la conversación
-  de un intento al siguiente. Cada respuesta dice lo que costó esa llamada, también al retomar, cuando `claude` reporta
-  lo de la sesión entera.
+- **Presta un agente, de lectura o de escritura.** `./agente` es un `claude -p` para el motor de cualquier departamento.
+  - La superficie de lectura lee, busca y lista.
+  - La de escritura además edita y crea, sin terminal y sin tocar cómo se verifica (`package.json`, configuración,
+    `.claude`, `.git`).
+  - Ninguna sale de su carpeta. Medido el 2026-12-31: con `Grep` y `Glob` permitidos a secas, buscaba fuera.
+  - Lleva el caché de cinco minutos y no carga las instrucciones de la casa.
+  - Puede retomar la conversación de un intento al siguiente.
+  - Cada respuesta dice lo que costó esa llamada, también al retomar, cuando `claude` reporta lo de la sesión entera.
 
 ### Qué no hace
 
 - No publica ni despliega. Aprobar no es publicar.
-- No trae motor con shell. El agente de `./agente` solo lee, y uno que escriba es un CDC aparte.
+- No trae motor con terminal. El agente de escritura edita sin terminal, y lo que escribe solo corre en el Supervisor de
+  su departamento, aislado (`tools/software`).
 - No arma el plan con un modelo: lo pide el departamento. El Planner con modelo de Hermes sería otro CDC.
 - No integra diffs como Hermes: si un plan necesita juntar lo de sus sub-tareas, el departamento lo pide como una tarea más,
   y el Supervisor la juzga de cero.
@@ -39,6 +44,9 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Casos de uso
 
 - **Un departamento de landings** (`tools/landing-nicho`): otro agente pide una página por A2A y recibe un paquete aprobado.
+- **Construir y arreglar código** (`tools/software`): la skill `/software` pide una tarea o un plan por fases, el agente
+  de escritura implementa en su árbol de git, el Supervisor juzga el parche aislado (tipos, lint, pruebas, debilidades
+  CWE) y la entrega queda en una rama local con su huella.
 - **Explicar el repo** (`tools/como-funciona`): la skill `/como-funciona` pide una explicación, el enjambre reparte a
   exploradores, explicador y críticos, y el Supervisor vuelve a abrir cada cita en el código. Su motor usa `./agente`.
 - **Repartir trabajo en paralelo que hay que verificar**: un plan con dependencias, tope de concurrencia y presupuesto,
@@ -76,6 +84,10 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 > 0,017 USD) y en esa exploración, mucho menos (0,04 contra 0,19 a 0,30 por reintento). Se enciende por departamento;
 > `como-funciona` lo enciende. La cifra de 0,05 que daba este README contaba la sesión entera: `claude` la reporta así al
 > retomar, y el agente ahora resta lo que ya llevaba.
+>
+> **El agente de escritura y el departamento de software (2026-12-31, CDC firmado al fusionar).** El agente quedó
+> atado a su carpeta en sus dos superficies, medido con `claude` real. Lo usa `tools/software`; el detalle, en la
+> entrada de la bitácora.
 
 ## Uso
 

@@ -18,7 +18,7 @@ segun cual sea:
 | Comando | `npm run configura:deploy` + `npm run deploy` | `npm run empaqueta <nombre>` |
 
 Lo que **no** cambia entre las dos: la capa de gobernanza, el gate `npm run validate`, las
-specs y los 36 skills. Se hereda entero, construyas lo que construyas.
+specs y los 37 skills. Se hereda entero, construyas lo que construyas.
 
 Un mismo repo puede llevar las dos: la app en `src/`, y en `tools/` lo que ya reusaste
 lo bastante como para sacarlo de ahi.
@@ -43,7 +43,7 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 - Supabase (Database + Auth + RLS)
 - Tailwind CSS 3.4 + shadcn/ui **cableado**: tokens en variables CSS, tema claro/oscuro, `cn()` y `Button`
 - Zustand para el estado que comparten los componentes de una feature
-- 36 Skills de Claude Code (V4 Skills 2.0)
+- 37 Skills de Claude Code (V4 Skills 2.0)
 - Specs con requisitos en notacion EARS + `docs/constitution.md`
 - `tools/` + `npm run empaqueta`: el camino de paquete reutilizable, con su integracion probada
 - **Extractor documental** listo para instalar (`tools/extractor-documental/`): OCR, codigos de
@@ -164,7 +164,7 @@ src/
     └── types/
 ```
 
-## Skills (36 total)
+## Skills (37 total)
 
 Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 
@@ -193,6 +193,7 @@ Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto (material propio del laboratorio). Solo manual: el modelo no la lanza solo |
 | `/turno25-mode` | Modo de trabajo del laboratorio, adaptado de poteto-mode (pstack, MIT): elige un playbook y trabaja con evidencia. Solo manual |
 | `/como-funciona` | Explica cómo funciona algo del repo y dónde debe vivir algo nuevo, con citas al código; si se pide, critica su arquitectura. Lo ejecuta el trío. Adaptado de `how` (pstack, MIT) |
+| `/software` | Construye o cambia código de una herramienta de `tools/`, o revisa y arregla sus debilidades CWE: un agente escribe en su árbol, un Supervisor sin modelo lo juzga aislado y la entrega se concreta en una rama local. Lo ejecuta el trío, con la lógica del departamento de software de Hermes OS |
 | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `/skill-creator` | Crear nuevos skills |
 | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |
@@ -392,7 +393,7 @@ consultarse y un verificador falla si el papel y el codigo divergen.
 
 ```bash
 npm run verify:gobernanza   # falla si la capa quedo suelta (183 comprobaciones; el propio verificador vigila esta cifra)
-npm run regresion           # C2 capa A: contratos de los 36 skills
+npm run regresion           # C2 capa A: contratos de los 37 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
 npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos; avisa al 90 % del tope del índice (9 siembras)
@@ -652,7 +653,7 @@ o lo declara no medido y fuera de produccion.
 
 ```
 .claude/
-├── skills/                    # 36 Skills (V4 Skills 2.0)
+├── skills/                    # 37 Skills (V4 Skills 2.0)
 │   └── ai/references/         # AI Templates (11 bloques)
 ├── gobernanza/                # 7 controles, plantillas, registros y golden-sets
 ├── specs/                     # spec.md (EARS) + plan.md + tareas.md, por feature

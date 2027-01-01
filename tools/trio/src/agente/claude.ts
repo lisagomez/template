@@ -11,24 +11,59 @@
  *    `claude` reporta en `total_cost_usd` lo de la sesión entera: el agente le resta lo que ya llevaba, y cada
  *    respuesta dice lo que costó esa llamada (medido el 2026-12-31: la resta coincide con el uso al quinto decimal).
  *
- * La superficie no cambia con el departamento: leer, buscar y listar (`Read`, `Grep`, `Glob`); sin terminal, sin
- * escritura, sin hooks, sin MCP y sin skills; lectura negada a `.env*`, `.git`, worktrees ajenas, datos de trayectorias
- * y `node_modules`; salida estructurada y un tope de gasto por llamada. Un agente que escriba es otro CDC.
+ * Dos superficies, y ninguna sale de su carpeta (la de la llamada, o el repo). Medido el 2026-12-31: con `Grep` y
+ * `Glob` permitidos a secas, el agente buscó fuera de su carpeta y encontró; con el permiso atado a la ruta, dentro
+ * funcionan y fuera quedan negados. Por eso no se permite ninguna herramienta a secas, solo `Read(//<carpeta>/**)`,
+ * que cubre también `Grep` y `Glob`.
+ *
+ *  - `lectura` (la de siempre): leer, buscar y listar.
+ *  - `escritura` (CDC del 2026-12-31, departamento de software): además edita y crea, solo dentro de su carpeta
+ *    (`Edit(//<carpeta>/**)`, que cubre `Write`). No escribe en `.git`, `.claude`, `.github`, `.env*`, los
+ *    `package.json` y sus candados, ni la configuración de TypeScript, ESLint o Playwright: lo que decide cómo se
+ *    verifica no lo toca quien es verificado, y una dependencia nueva la decide una persona. Sin terminal: el código
+ *    que escribe el modelo solo corre en el Supervisor, aislado.
+ *
+ * Las dos: sin terminal, sin hooks, sin MCP y sin skills; lectura negada a `.env*`, `.git`, worktrees ajenas, datos de
+ * trayectorias y `node_modules`; salida estructurada y un tope de gasto por llamada.
  */
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { ErrorTransitorio, errorDeProveedor } from '../errores.js';
+
+export type Superficie = 'lectura' | 'escritura';
 
 export const HERRAMIENTAS = ['Read', 'Grep', 'Glob'] as const;
 export const NEGADAS = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch'] as const;
+export const HERRAMIENTAS_ESCRITURA = ['Read', 'Grep', 'Glob', 'Edit', 'Write'] as const;
+export const NEGADAS_ESCRITURA = ['Bash', 'NotebookEdit', 'WebFetch', 'WebSearch'] as const;
 export const LECTURA_NEGADA = [
   'Read(**/.env*)', 'Read(.env*)', 'Read(.git/**)', 'Read(**/.claude/worktrees/**)', 'Read(.claude/worktrees/**)',
   'Read(trayectorias/datos/**)', 'Read(**/node_modules/**)',
 ] as const;
+/** Relativas a la carpeta de la llamada. Lo que decide cómo se verifica, y lo que trae dependencias nuevas. */
+export const ESCRITURA_NEGADA = [
+  '.git', '.git/**', '**/.env*', '.claude/**', '.github/**', '.husky/**', '**/package.json', '**/package-lock.json',
+  '**/tsconfig*.json', '**/eslint.config.*', '**/.eslintrc*', '**/playwright*.config.*', 'scripts/lib/gates.mjs', 'scripts/corre-gates.mjs',
+] as const;
 export const AJUSTES = { disableAllHooks: true, permissions: { deny: [...LECTURA_NEGADA] } } as const;
+
+/** La carpeta en la forma absoluta de los permisos de `claude` (`//ruta`), sin barra final. */
+const rutaPermiso = (dir: string) => `/${resolve(dir)}`.replace(/\/+$/, '');
+
+/** Lo que una superficie permite y niega, atado a su carpeta. */
+export function permisos(superficie: Superficie, dir: string) {
+  const r = rutaPermiso(dir);
+  const escribe = superficie === 'escritura';
+  return {
+    herramientas: escribe ? HERRAMIENTAS_ESCRITURA : HERRAMIENTAS,
+    permitidas: [`Read(${r}/**)`, ...(escribe ? [`Edit(${r}/**)`] : [])],
+    negadas: escribe ? NEGADAS_ESCRITURA : NEGADAS,
+    deny: [...LECTURA_NEGADA, ...(escribe ? ESCRITURA_NEGADA.map((x) => `Edit(${r}/${x})`) : [])],
+  };
+}
 /** Lo que se le añade al entorno del agente: los dos arreglos de costo que no tocan la superficie. */
 export const ENTORNO_AHORRO = { FORCE_PROMPT_CACHING_5M: '1', CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1' } as const;
 export const TIMEOUT_DEFAULT_MS = 900_000;
@@ -51,6 +86,8 @@ export interface PeticionAgente {
   readonly presupuestoUsd: number;
   /** La clave de la conversación (inquilino y tarea). Con ella la sesión se guarda, y la siguiente con la misma la retoma. */
   readonly sesion?: string;
+  /** La carpeta de esta llamada: su directorio de trabajo, y de ahí no sale. Por defecto, el `repo` del agente. */
+  readonly dir?: string;
 }
 
 interface Comun { readonly uso: Uso | null; readonly costoProveedorUsd: number | null; readonly turnos: number | null; readonly retomada: boolean }
@@ -70,8 +107,10 @@ export interface Agente {
 }
 
 export interface OpcionesAgenteClaude {
-  /** La raíz que se lee: es el directorio de trabajo del agente. */
+  /** La raíz que se lee: es el directorio de trabajo del agente si la llamada no trae el suyo. */
   readonly repo: string;
+  /** `lectura` si no se dice. `escritura` es la del departamento de software (CDC del 2026-12-31). */
+  readonly superficie?: Superficie;
   readonly bin?: string;
   readonly timeoutMs?: number;
   /** Dónde guarda `claude` las transcripciones. Por defecto, `projects` de su carpeta de configuración. */
@@ -81,13 +120,14 @@ export interface OpcionesAgenteClaude {
 export interface Sesion { readonly id: string; readonly retoma: boolean }
 
 /** Los argumentos de `claude`, sin el prompt. Exportado para que las pruebas vean la superficie entera. */
-export function argumentos(p: Omit<PeticionAgente, 'prompt'>, sesion?: Sesion): string[] {
+export function argumentos(p: Omit<PeticionAgente, 'prompt'>, dir: string, sesion?: Sesion, superficie: Superficie = 'lectura'): string[] {
   const conversacion = sesion ? (sesion.retoma ? ['--resume', sesion.id] : ['--session-id', sesion.id]) : ['--no-session-persistence'];
+  const x = permisos(superficie, dir);
   return [
     '-p', '--model', p.modelo, '--output-format', 'json', '--json-schema', JSON.stringify(p.esquema),
-    '--tools', HERRAMIENTAS.join(','), '--allowedTools', ...HERRAMIENTAS, '--disallowedTools', ...NEGADAS,
+    '--tools', x.herramientas.join(','), '--allowedTools', ...x.permitidas, '--disallowedTools', ...x.negadas,
     '--permission-mode', 'dontAsk', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
-    '--settings', JSON.stringify(AJUSTES), ...conversacion, '--disable-slash-commands',
+    '--settings', JSON.stringify({ ...AJUSTES, permissions: { deny: x.deny } }), ...conversacion, '--disable-slash-commands',
     '--max-budget-usd', p.presupuestoUsd.toFixed(2),
   ];
 }
@@ -190,6 +230,7 @@ function correProceso(bin: string, args: string[], cwd: string, prompt: string, 
 
 export function agenteClaude(o: OpcionesAgenteClaude): Agente {
   const bin = o.bin ?? 'claude';
+  const superficie = o.superficie ?? 'lectura';
   const timeoutMs = o.timeoutMs ?? TIMEOUT_DEFAULT_MS;
   const transcripciones = o.transcripciones ?? join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'), 'projects');
   const sesiones = new Map<string, string>();
@@ -202,14 +243,15 @@ export function agenteClaude(o: OpcionesAgenteClaude): Agente {
     if (id) borraTranscripcion(transcripciones, id);
   };
   return {
-    nombre: `claude-p(${bin})`,
+    nombre: superficie === 'escritura' ? `claude-p-escritura(${bin})` : `claude-p(${bin})`,
     conoce: (clave) => sesiones.has(clave),
     olvida,
     cierra() { for (const clave of [...sesiones.keys()]) olvida(clave); },
     async corre(p) {
       const previa = p.sesion ? sesiones.get(p.sesion) : undefined;
       const sesion = p.sesion ? { id: previa ?? randomUUID(), retoma: previa !== undefined } : undefined;
-      const r = await correProceso(bin, argumentos(p, sesion), o.repo, p.prompt, timeoutMs, sesion?.retoma ?? false);
+      const dir = p.dir ?? o.repo;
+      const r = await correProceso(bin, argumentos(p, dir, sesion, superficie), dir, p.prompt, timeoutMs, sesion?.retoma ?? false);
       let costo = r.costoProveedorUsd;
       if (p.sesion && sesion) {
         const previo = acumulados.get(p.sesion);

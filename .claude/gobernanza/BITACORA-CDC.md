@@ -5335,3 +5335,156 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **soporte SAP, Ágora y los grafos de goals** siguen con lo suyo. Migrarlos al enjambre es una decisión por cada uno.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y las suites en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2026-12-31 — El departamento de software del trío (`/software`): un agente que escribe en su árbol, un Supervisor que lo juzga aislado, revisión CWE que arregla sola — radio: skill nueva (`SKILL.md`, `ORIGEN.md`), una plantilla de encargo nueva (`prompts/implementar.md`), las reglas de un Supervisor nuevo (`reglas/software.json`) y una superficie nueva del agente compartido del trío (escritura); la de lectura queda atada a su carpeta, también para `como-funciona`; sin modelo nuevo, `settings.json` ni `gates.json`
+
+- **Cambio**:
+  1. **`tools/software`, el departamento.**
+     - Lo pide una tarea, o un plan de hasta seis partes con dependencias. El enjambre lo reparte de a dos, `detiene`
+       si una parte no pasa y tiene presupuesto por plan (15 USD si no se dice otro, hasta 40).
+     - Cada parte nace sobre lo aprobado de las suyas. Varias ramas sueltas al final se juntan con una tarea
+       `integrar`, sin modelo (`git apply --3way`), y un choque escala.
+     - Toda tarea lleva el criterio de prueba, su clase del routing (C8) y su alcance (herramientas de `tools/` que ya
+       existen).
+  2. **El Ejecutor** abre un árbol de git separado en la base (un commit fijo para todo el plan) y llama al agente de
+     escritura con el modelo de la clase.
+     - El paquete es la base, el parche contra la base (no contra HEAD) y lo que el agente afirma, que no cuenta.
+     - Un reintento sigue en el mismo árbol y retoma la conversación con solo lo rechazado.
+     - Si el agente dice que necesita una persona (una dependencia nueva, por ejemplo), la tarea escala sin reintento.
+  3. **El Supervisor** aplica el parche en un árbol limpio y corre lo que él elige: `prepara-gate`, `tsc` del repo,
+     ESLint sobre lo tocado y las pruebas de cada herramienta tocada.
+     - Nunca corre los `scripts` del árbol.
+     - Corre con `bwrap`: sin red, sin la carpeta personal, con el entorno vacío y escribiendo solo en su árbol. Sin
+       `bwrap`, esos gates quedan `no_ejecutable`.
+     - Mira además el texto del parche: alcance (leído del Orquestador, no del paquete), forma, prueba obligatoria,
+       sin `any`, sin silenciar comprobaciones, sin secretos, archivos de hasta 500 líneas, RLS por tabla y
+       debilidades CWE.
+     - Tocar cómo se verifica (`verificacion_intacta`) escala a una persona.
+     - 13 gates activos y 3 declarados inactivos: `cwe_logica`, `cumple_criterios` y `app_build_y_e2e`.
+  4. **CWE** (pedido del laboratorio: «que revise los errores [de cwe.mitre.org] y los arregle»).
+     - 17 reglas del Top 25 de 2026 (publicado el 2026-12-16) y vecinas, cada una con su arreglo, en lo que el parche
+       agrega.
+     - `--revisa-cwe` escanea la base sin modelo y sin gastar, y arma la tarea de arreglar lo encontrado.
+     - En una revisión, el Supervisor busca en todo el código del alcance y no aprueba mientras quede una debilidad.
+     - Lo que un patrón no ve quedó declarado. Una excepción (`cwe-ok`) la marca una persona, nunca el agente.
+  5. **Autonomía** (pedido del laboratorio: «lo más autónomo posible»).
+     - `--auto` concreta sola la entrega aprobada en una rama local `software/<nombre>`, recalculando la huella y sin
+       push.
+     - La skill corre sin volver a preguntar dentro del presupuesto por defecto.
+     - Publicar (validate completo, push, PR) y fusionar siguen siendo del laboratorio.
+  6. **El agente compartido del trío** (`tools/trio/src/agente/claude.ts`):
+     - La superficie de escritura edita y crea solo dentro de su carpeta (`Edit(//<carpeta>/**)`), sin terminal, y no
+       escribe en `.git`, `.claude`, `.github`, `.env*`, los `package.json` y sus candados ni la configuración de
+       TypeScript, ESLint o Playwright.
+     - **Las dos superficies quedan atadas a su carpeta**: ninguna herramienta se permite a secas, solo
+       `Read(//<carpeta>/**)`. Esto cambia también el agente de `como-funciona`.
+  7. **Lo compartido sube un nivel**: `gastoPorIntento` al trío (lo usaba `como-funciona` por su cuenta) y
+     `scripts/lib/arnes.ts` (la clase → el modelo del arnés y el costo), que usan los dos CLI.
+  8. La skill `/software`, su `ORIGEN.md`, los README del departamento, del trío y de `como-funciona`, los contratos de
+     regresión de la skill (14), las cuentas de skills (37) y el inventario (`TPL-software`).
+- **Por qué**: el laboratorio pidió analizar el departamento de software de Hermes OS (`trio-software`), tomar las
+  mejores prácticas de su lógica e implementarlas aquí, sin puente con ese repo. Después pidió que fuera lo más
+  autónomo posible y que revisara y arreglara las debilidades CWE. El análisis de Hermes encontró que su Ejecutor podía
+  aprobarse solo:
+  - el Supervisor corría los `scripts` del árbol que el Ejecutor acababa de escribir con permisos totales;
+  - un commit vaciaba el diff;
+  - la llave de servicio estaba en el entorno del modelo;
+  - lo aprobado no estaba atado a lo publicado.
+
+  Aquí se cerró cada uno; el detalle está en `ORIGEN.md`.
+- **Evidencia** (2026-12-31, en el worktree):
+  - **El agente atado a su carpeta, con `claude` real** (tres sondas, 0,03 USD):
+    - escribir dentro, sí; fuera y en `.git`, negado;
+    - leer fuera, negado;
+    - con `Grep` permitido a secas, buscó fuera de su carpeta y encontró; con el permiso atado a la ruta, `Grep` y
+      `Glob` dentro funcionan y fuera quedan negados.
+  - **El aislamiento con `bwrap`, de verdad**: la prueba no vio la carpeta personal ni una variable del entorno, no
+    salió a la red y no escribió fuera de su árbol.
+  - **El Supervisor aislado sobre este repo, sin modelo**: un paquete real (una prueba nueva en el trío) se aprobó en
+    156 s con los 12 gates de entonces corridos de verdad (`prepara-gate` de las 35 herramientas, `tsc`, ESLint, las
+    pruebas del trío). El control negativo, el mismo paquete con la prueba en rojo, se rechazó en 151 s nombrando la
+    prueba (1 de 200).
+  - **El primer escaneo CWE del repo**: 29 avisos. 13 eran falsos positivos (el `exec` de una expresión regular o de
+    SQLite tomado por un comando, la definición de un Worker, las guardas de `__proto__`), y 6 estaban en scripts de
+    evidencia y de e2e. Las reglas se afinaron con esos casos, que quedaron como pruebas que deben callar. Quedan 14,
+    todos nombres de tabla o de columna pegados en SQL, en `extractor-documental`, `oraculo-empresarial`, `plataforma`
+    y el trío.
+  - **Las corridas reales** (`--revisa-cwe --herramienta trio --auto`, con `claude` real). Había una debilidad: el `set`
+    del `update` de PGlite se armaba con texto.
+    - **La primera** escaló en 88 s por un error mío del contrato. El campo «necesita una persona» era un texto «vacío
+      si no», y el modelo devolvió `""`. Costó 0,23 USD. El campo pasó a ser un sí o un no, con el porqué aparte, y lo
+      cubren dos pruebas.
+    - **La segunda** llegó a `lista` en 858 s y concretó sola la rama local `software/60899fdbc8a5`. Costó 1,22 USD
+      según `claude` (1,17 por las tarifas del routing), en dos intentos:
+      - **el primero** (0,30) agregó `identificador()` con lista blanca y su prueba, pero dejó `${sets}` en la consulta.
+        La regla no sigue el flujo de los datos, y en una revisión se mira todo el archivo, así que la rechazó. El
+        arreglo que viaja al Ejecutor ahora lo dice;
+      - **el segundo**, retomado, costó 0,92, más que el primero, porque reescribió la función. Pasó a una consulta fija
+        por columna dentro de la transacción. Encontró además que el filtro con `in` dejaba pasar nombres del prototipo
+        (`toString`).
+
+      El Supervisor corrió los 13 gates aislado en cada intento.
+    - Revisé el cambio contra el criterio y va en este PR como su propio commit.
+    - **Las otras tres herramientas** (`--revisa-cwe --auto`, 8 USD de presupuesto cada una). Corrieron una tras otra y
+      dejaron cuatro aprendizajes que este PR ya trae:
+      - **`extractor-documental`**: `lista` al primer intento, en 242 s y por 0,34 USD. Validó cada nombre en la
+        interpolación misma, como pide la pista.
+      - **`oraculo-empresarial`**: `lista` en el segundo intento, en 1422 s y por 4,21 USD (1,50 y 2,71). El primero
+        volvió a dejar una variable armada antes y hizo crecer de 1064 a 1084 líneas un archivo que ya pasaba del tope.
+        El segundo partió ese archivo en seis módulos. Los nombres que valida ya salen normalizados a `[a-z0-9_]`, así
+        que no rompe datos que antes funcionaban. El hallazgo de las 500 líneas ahora pide lo nuevo en un módulo
+        aparte, en vez de empujar a partir el archivo.
+      - **`plataforma`**: escaló tras tres intentos (0,63 USD) por dos errores míos.
+        - Una de sus pruebas corre `git status` sobre su árbol, y el aislamiento escondía el `.git` del repo. El agente
+          lo señaló en cada intento como ajeno a su cambio, y tenía razón. Ahora se monta de solo lectura.
+        - La regla CWE-89 no aceptaba `cols.map(identificador)`. Ahora acepta la función pasada como referencia.
+      - **El informe no decía con qué se escalaba.** Ahora trae los últimos hallazgos de cada tarea que no pasó.
+    - **Un hallazgo de la medición**: la línea `Lee …/trabajador.md` apuntaba al repo, que el agente ya no puede leer.
+      Ahora apunta a la copia del árbol (con su sabotaje en rojo). La segunda corrida ya lo llevaba.
+  - **La suite del departamento**: 41/41, sin modelo. **23 sabotajes**, cada uno en rojo y compilando:
+    - el Supervisor corre `npm run` del árbol;
+    - el diff contra HEAD;
+    - la verificación sin escalar;
+    - sin alcance;
+    - sin prueba obligatoria;
+    - la revisión ignorada;
+    - `fetch` sin su excepción;
+    - `bwrap` con red o con el entorno;
+    - concretar sin huella;
+    - juntar sin `--3way`;
+    - pedir una persona ignorado;
+    - un plazo vencido como pasado;
+    - `cwe-ok` permitido al agente;
+    - archivos largos sin tope;
+    - una base ajena aceptada;
+    - cobrar lo que ya estaba;
+    - la línea de `trabajador.md` fuera del árbol;
+    - la escritura o la lectura sin atar a la carpeta;
+    - el `.git` sin montar;
+    - la función por referencia sin contar;
+    - escalar sin el último hallazgo.
+
+    Tres se escribieron primero de forma que no compilaban o dejaban viva la mitad de la protección; rehechos, salieron
+    en rojo. El del `.git` con escritura siguió en verde porque esa escritura no hacía falta; se quitó y quedó solo la
+    lectura.
+  - **La suite del trío**: 201/201; la de `como-funciona`, 27/27.
+  - `tsc` del repo y ESLint, limpios. La regresión de capa A da 256/256, con los 14 contratos nuevos.
+    `verify:gobernanza` y `mide:contexto` en verde: la descripción de la skill se acortó para caber en el presupuesto
+    de cada sesión.
+  - El `validate` completo: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **la app (`src/`) queda fuera**: su build pide red (las fuentes) y sus pruebas, un servidor y Playwright. Falta un
+    runner aislado que lo dé; `app_build_y_e2e` está declarado e inactivo;
+  - **las debilidades de lógica** (autenticación, autorización, subida de archivos) no se ven con un patrón:
+    `cwe_logica` está declarada e inactiva, y que el cambio cumpla los criterios lo juzga quien concreta;
+  - **los arreglos de `extractor-documental`, `oraculo-empresarial` y `plataforma`** van en un PR aparte, con su propio
+    validate. El del Oráculo parte un archivo: revisarlo es más que un arreglo de seguridad;
+  - **retomar no siempre ahorra**: en el trío y en el Oráculo, el reintento retomado costó más que el primero, porque
+    reescribió más;
+  - **la regla CWE-89 no sigue el flujo de los datos**: la pista lo dice, y aun así el Oráculo cayó una vez en lo mismo;
+  - **el agente escribe sin terminal**: no compila ni corre pruebas, y aprende de los rechazos. Darle una terminal
+    (aislada) es otro CDC, si la medición muestra demasiados reintentos;
+  - **juzgar cuesta unos 150 s por paquete**, la mayor parte en construir las 35 herramientas; los juicios van de a uno;
+  - **`bwrap` es requisito**: donde no hay espacios de nombres de usuario, el departamento no corre.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A, y las suites en `prueba:tools`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR

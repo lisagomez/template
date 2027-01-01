@@ -334,8 +334,16 @@
    "cubre": ["tools/como-funciona", "scripts/como-funciona.ts"]
   },
   {
+   "id": "TPL-software",
+   "nombre": "Departamento de software del trio: un agente de escritura en su arbol de git, un Supervisor sin modelo que juzga el parche aislado (bwrap, sin red) con tipos, lint, pruebas y debilidades CWE, una revision CWE que arregla sola y la concrecion en una rama local con la huella aprobada (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/software", "responsable": "dep-sw",
+   "origen": [".claude/skills/software/ORIGEN.md", ".claude/gobernanza/BITACORA-CDC.md"],
+   "cubre": ["tools/software", "scripts/software.ts", "scripts/lib/arnes.ts"]
+  },
+  {
    "id": "TPL-trio",
-   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, enjambre (plan de sub-tareas con dependencias, tope de concurrencia y presupuesto), agente de solo lectura compartido, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
+   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, enjambre (plan de sub-tareas con dependencias, tope de concurrencia y presupuesto), agente compartido de lectura o de escritura atado a su carpeta, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/trio", "responsable": "dep-sw",
    "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md", "docs/SDD-fase7-swarm-hermes-ejecutores.md"],
