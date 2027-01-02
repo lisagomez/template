@@ -151,16 +151,19 @@ trazo suyo está en el recorte oficial, y `sitios/turno25/genera.prueba.mjs` fal
 sobre oscuro de la plantilla pinta «Turno» en gris 200 y el trazo del squircle en gris 450, porque el pizarra sobre
 `#161618` daría 2,8:1. No hay SVG oficial sobre oscuro: esa variante es de la plantilla.
 
-- **Tamaño mínimo**: 96 px de ancho el lockup, lo menor que usa la plantilla (la barra a 375 px, 28 px de alto).
-- **Área de respeto**: 0,375 veces la altura del lockup por cada lado, lo que deja libre la barra de la plantilla
-  (40 px de logo en 70 px de barra). Medida en la plantilla, no escrita en la ficha: queda para que el laboratorio
-  la confirme.
+- **Tamaño mínimo**: 96 × 28 px el lockup. Es la regla de la plantilla de la entrega a 540 px o menos
+  (`.logo svg { height: 28px; width: 96px; }`), lo menor que la entrega usa.
+- **Área de respeto**: 0,375 veces la altura del lockup por cada lado. Es el menor aire que la entrega le deja,
+  medido con Playwright: 15 px sobre 40 de alto en la barra a 1440 px (a 375 px, 21 sobre 28, o 0,75; en el pie,
+  16 px sobre 34, o 0,47). La ficha no trae estas cifras; el laboratorio decidió el 2027-01-02 tomarlas de la
+  entrega.
 - **Qué no se hace**: recolorear el naranja o el pizarra, poner blanco sobre el naranja, separar la pestaña del
   squircle, estirarlo, o usar el lockup claro sobre fondos oscuros.
 
-La ilustración de la ficha dibuja un isotipo distinto, un infinito rotado 90°. La entrega llama «Logotipo oficial»
-al Squircle [25] V5.5 y la plantilla en producción usa ese, así que la v2 toma el archivo oficial. La diferencia queda
-en las decisiones abiertas.
+La ilustración de la ficha dibuja un isotipo distinto, un infinito rotado 90°. La entrega llama «Isotipo / icono
+Squircle [25]» a `isotipo-turno-25.svg` y la plantilla en producción usa ese. El laboratorio lo decidió el 2027-01-02
+(«basate en la entrega»): el isotipo es el Squircle [25] de la entrega, y el dibujo de la ficha no es un archivo de
+la marca.
 
 ## El bloque etiquetado
 
@@ -362,10 +365,6 @@ El estante no cuesta contexto por sesión. Pasar un skill del estante a `.claude
 
 ## Decisiones abiertas del laboratorio
 
-- **El isotipo de la ficha.** La ficha dibuja un infinito rotado 90°; la entrega y la plantilla usan el Squircle
-  [25] V5.5. La v2 toma el archivo oficial. Si la ficha es la buena, cambian los SVG de la entrega, no los tokens.
-- **Área de respeto y tamaño mínimo** del logo: medidos en la plantilla (0,375 de la altura, 96 px). Falta que el
-  laboratorio los confirme.
 - **El aviso de privacidad** de turno25.com (v1.2, revisado por un abogado) sigue diciendo que el sitio manda la IP
   de quien visita a Google Fonts. Tras la v2 ya no es así: el aviso declara de más, no de menos. Quitar esa línea es
   del laboratorio y su abogado.
