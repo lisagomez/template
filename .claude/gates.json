@@ -153,7 +153,7 @@
       "nombre": "revisa:interfaz",
       "runner": "comando",
       "comando": "npm run revisa:interfaz",
-      "guarda": "la parte comprobable de los skills de Emil Kowalski (emilkowalski/skills f1090bec: review-animations, animation-performance, mobile-native) y del color de la marca Turno 25 en src/: sin transition-all, sin ease-in, sin scale(0), sin animar el layout, curvas y duraciones solo de los tokens, 100dvh en vez de 100vh, inputs de 16 px o más, hover solo con puntero, sin destello al tocar, viewport-fit y movimiento reducido; y un trinquete de color literal: lo heredado vive en .claude/design-systems/turno-25/inventario-interfaz.json con su motivo y no puede subir",
+      "guarda": "la parte comprobable de los skills de Emil Kowalski (emilkowalski/skills f1090bec: review-animations, animation-performance, mobile-native) y del color de la marca Turno 25 en src/: sin transition-all, sin ease-in, sin scale(0), sin animar el layout, curvas y duraciones solo de los tokens de interfaz, 100dvh en vez de 100vh, inputs de 16 px o más, hover solo con puntero, sin destello al tocar, viewport-fit y movimiento reducido; un trinquete de color literal (lo heredado vive en .claude/design-systems/turno-25/inventario-interfaz.json con su motivo y no puede subir); los valores y clases de vitrina solo en el muestrario; y, desde la marca v2, lo escrito a mano de turno25.com sin inventario: sin curvas ni duraciones sueltas, ningún color fuera de la paleta de los tokens y ninguna fuente pedida fuera",
       "evidencia": "cada hallazgo con su familia, archivo, cuenta contra su tope y su regla de origen; el total heredado por familia; exit 1 si algo sube o un archivo nuevo no cumple",
       "perfiles": ["validate"],
       "activo": true,
@@ -847,12 +847,12 @@
       },
       {
         "nombre": "marca-turno25",
-        "rutas": ["src/app/marca.generada.css", "src/shared/marca/tokens.generado.ts"],
-        "fuentes": [".claude/design-systems/turno-25/tokens.json", "scripts/marca/genera.mjs"],
+        "rutas": ["src/app/marca.generada.css", "src/shared/marca/tokens.generado.ts", "sitios/turno25/public/assets/css/marca.generada.css"],
+        "fuentes": [".claude/design-systems/turno-25/tokens.json", "scripts/marca/genera.mjs", "src/app/fuentes/*"],
         "genera": "npm run marca:genera",
         "comprueba": { "comando": "node scripts/marca/genera.mjs --comprueba" },
         "banner": "ALTO: ARTEFACTO AUTOGENERADO",
-        "_nota": "ALTA del 2026-11-02 (goal gradio-marca-turno25), pendiente del CDC del padron. La marca Turno 25: una fuente de tokens y sus proyecciones a CSS (shadcn + marca, claro y .dark) y a TS (Tailwind). El banner va explicito porque el CSS lo lleva en un comentario /* */, que el patron por defecto no reconoce."
+        "_nota": "ALTA del 2026-11-02 (goal gradio-marca-turno25), pendiente del CDC del padron. La marca Turno 25: una fuente de tokens y sus proyecciones a CSS (shadcn + marca, claro y .dark) y a TS (Tailwind). El banner va explicito porque el CSS lo lleva en un comentario /* */, que el patron por defecto no reconoce. v2 (2027-01-01, CDC de la marca v2): suma el CSS de turno25.com (sus @font-face y el :root con los nombres de la plantilla), para que la landing y la app no puedan divergir; las fuentes que copia a sitios/turno25/public/assets/fuentes/ no llevan banner (son woff2) y las compara byte a byte el mismo --comprueba."
       },
       {
         "nombre": "contrato-oraculo",

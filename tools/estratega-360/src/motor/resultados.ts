@@ -7,7 +7,7 @@ import { politicaT, type EstadoLibro, type Mundo } from './mundo.js'
 import type { TotLineas } from './lineas.js'
 import type { CostosPartes } from './partes.js'
 import type { Cargo } from './intercompania.js'
-import { mesNum, miles } from './util.js'
+import { mesNum } from './util.js'
 
 export interface MesLibro {
   mes: string; t: number; real: boolean; registrado: boolean; libro: string
@@ -37,7 +37,7 @@ export function bonoYResultado(M: Mundo, L: EstadoLibro, x: MesLibro): void {
   if (mesNum(x.mes) === 12 && L.principal && L.anual) {
     const margen = L.anual.ingresos > 0 ? L.anual.ebitdaPreBono / L.anual.ingresos : 0
     if (margen >= P.bonoUmbralMargen) x.bono = P.bonoPctEbitda * L.anual.ebitdaPreBono
-    if (x.bono > 0) M.eventos.push({ mes: x.mes, tipo: 'bono', ref: 'socios', valor: Math.round(x.bono * 100) / 100, texto: `Bolsa de bono ${L.anual.anio}: ${miles(Math.round(x.bono))} (margen EBITDA ${(margen * 100).toFixed(1)}%)` })
+    if (x.bono > 0) M.eventos.push({ mes: x.mes, tipo: 'bono', ref: 'socios', valor: Math.round(x.bono * 100) / 100, texto: `Bolsa de bono ${L.anual.anio}: ${Math.round(x.bono).toLocaleString('es-MX')} (margen EBITDA ${(margen * 100).toFixed(1)}%)` })
   }
   x.ebitda = x.ebitdaPreBono - x.bono
   const vida = P.calendario.vidaActivoMeses

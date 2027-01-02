@@ -34,6 +34,10 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
 
 - «**no se adopta Gradio; se estudia y se construye una herramienta propia con su idea**» (goal, cabecera).
 - La guía **v1.0** es la canónica; «La "v2" compartida por otra persona **no se usa**» (goal §3).
+  **Enmienda del 2027-01-01** (goal `docs/goals/marca-turno25-v2.md`, decisión del laboratorio al compilarlo): hay una
+  sola marca y su fuente es la ficha oficial «Guía de color e identidad cromática» (Diseño 5 · V5.5) con la plantilla
+  de turno25.com. La v1.0 queda como historia. Cambian RF-1 y RF-8, y el logo deja de estar sin elegir: es el
+  oficial V5.5 de la entrega. Lo demás sigue.
 - «La **marca** es el default de la casa en todas las apps. Los productos que salen con la marca de su cliente (el
   ERP marca blanca, por ejemplo) conservan su override» (goal §2).
 - El humanizer y los skills de Emil Kowalski los pidió el laboratorio; el reparto de la ronda 5 «**sustituye el
@@ -80,7 +84,8 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
 
 **Una sola fuente de la marca**
 
-- RF-1: EL SISTEMA tendrá una sola fuente de la marca Turno 25, legible por máquina y transcrita de la guía v1.0.
+- RF-1: EL SISTEMA tendrá una sola fuente de la marca Turno 25, legible por máquina y transcrita de la ficha oficial
+  y de la plantilla de turno25.com (enmienda del 2027-01-01; antes, de la guía v1.0).
 - RF-2: EL SISTEMA generará desde esa fuente las variables de tema de la app, en claro y en oscuro.
 - RF-3: EL SISTEMA generará desde esa fuente las familias tipográficas, curvas, duraciones, radios y paleta que usa
   el código.
@@ -94,8 +99,8 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
 
 **La app habla Turno 25**
 
-- RF-8: EL SISTEMA servirá Source Sans 3 e IBM Plex Mono desde el propio repo, sin pedir fuentes a un tercero al
-  construir ni al servir.
+- RF-8: EL SISTEMA servirá Plus Jakarta Sans e IBM Plex Mono desde el propio repo, sin pedir fuentes a un tercero al
+  construir ni al servir (enmienda del 2027-01-01; antes, Source Sans 3).
 - RF-9: EL SISTEMA mostrará las cifras en la familia monoespaciada con dígitos tabulares.
 - RF-10: EL SISTEMA ofrecerá un bloque etiquetado compartido, con etiqueta en la esquina y dos variantes: neutra y
   resultado.

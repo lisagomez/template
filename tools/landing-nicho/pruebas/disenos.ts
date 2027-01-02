@@ -68,8 +68,8 @@ test('sobre el inverso, el botón se invierte cuando el acento no se distingue d
   const nogal = inquilinos.get('nogal-y-sal')!.marca!;
   assert.deepEqual(botonSobreOscuro(nogal), { fondo: nogal.colores.sobreInverso, texto: nogal.colores.inverso }, 'Nogal y Sal: acento e inverso son el mismo verde');
   const turno = inquilinos.get('turno-25')!.marca!;
-  assert.deepEqual(botonSobreOscuro(turno), { fondo: '#F26419', texto: '#141312' }, 'Turno 25: naranja con tinta, como manda su regla');
-  assert.match(hojaDeEstilo(turno, 'portada'), /--boton-oscuro:#F26419;--sobre-boton-oscuro:#141312/);
+  assert.deepEqual(botonSobreOscuro(turno), { fondo: '#FF9900', texto: '#1D1D1F' }, 'Turno 25: naranja con tinta, como manda su regla');
+  assert.match(hojaDeEstilo(turno, 'portada'), /--boton-oscuro:#FF9900;--sobre-boton-oscuro:#1D1D1F/);
 });
 
 test('la letra de un botón oscuro va en gris claro; en el naranja de Turno 25 y donde el gris no llega a AA, la de la marca', async () => {
@@ -77,7 +77,7 @@ test('la letra de un botón oscuro va en gris claro; en el naranja de Turno 25 y
   assert.equal(textoDeBoton(nogal), GRIS_BOTON, 'Nogal y Sal: verde oscuro');
   assert.match(hojaDeEstilo(nogal), new RegExp(`--texto-boton:${GRIS_BOTON}`));
   assert.match(hojaDeEstilo(nogal), /\.boton\{[^}]*color:var\(--texto-boton\)/);
-  assert.equal(textoDeBoton(inquilinos.get('turno-25')!.marca!), '#141312', 'Turno 25: tinta sobre naranja, su regla dura');
+  assert.equal(textoDeBoton(inquilinos.get('turno-25')!.marca!), '#1D1D1F', 'Turno 25: tinta sobre naranja, su regla dura');
   assert.equal(textoDeBoton(inquilinos.get('sonrisa-norte')!.marca!), '#FFFFFF', 'Sonrisa Norte: el gris daría 4.44:1');
   const conRegla = { ...nogal, reglasDuras: [{ tipo: 'color-exacto' as const, texto: 'Letra del botón en crema', rol: 'sobreAcento' as const, hex: '#FFFDF8' }] };
   assert.equal(textoDeBoton(conRegla), '#FFFDF8', 'una regla dura sobre ese color gana');

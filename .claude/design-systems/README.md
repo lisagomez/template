@@ -23,7 +23,7 @@ design-systems/
 | [Neobrutalism](./neobrutalism/) | Bordes duros, sombras sólidas, colores vibrantes | ✅ Completo |
 | [Bento Grid](./bento-grid/) | Layout modular estilo Apple/bento box | ✅ Completo |
 | [Gradient Mesh](./gradient-mesh/) | Fondos fluidos estilo Stripe/Linear/Vercel | ✅ Completo |
-| [Turno 25](./turno-25/) | La marca de la casa: tokens como fuente única (generados a shadcn y Tailwind), bloque etiquetado, voz y revisores en `validate` | ✅ Completo, medido |
+| [Turno 25](./turno-25/) | La marca de la casa, v2: la ficha oficial (`#FF9900`, `#666666`, Plus Jakarta Sans, logo V5.5) como tokens de fuente única, generados a shadcn, Tailwind y turno25.com; movimiento en dos registros (interfaz con el criterio de Emil, vitrina con patrones medidos), muestrario vivo en `/laboratorio-marca`, voz y revisores en `validate` | ✅ Completo, medido |
 
 ## Cómo Usar
 

@@ -8,10 +8,10 @@
  * píxel. Y «cero salida de datos» solo se cree si el log de red lo enseña.
  *
  * QUÉ CUENTA COMO NARANJA: lo define `proporcion-color.mjs`, que comparte con el medidor de landings.
- * La pantalla es el viewport (1280×800), no la página entera: la regla habla de lo que ves.
+ * La pantalla es el viewport (1280×800 si no se dice otra con --vista), no la página entera: la regla habla de lo que ves.
  *
  * Uso: node scripts/marca/capturas.mjs --base http://localhost:3017 --salida <dir> --rutas /a,/b
- *      [--temas claro,oscuro] [--movimiento-reducido] [--json <archivo>]
+ *      [--temas claro,oscuro] [--movimiento-reducido] [--json <archivo>] [--vista 1440x900]
  * Exit: 0 si todo se capturó y nada salió de localhost · 1 si alguna ruta falló o hubo red externa.
  */
 import { chromium } from 'playwright';
@@ -29,6 +29,7 @@ const rutas = arg('rutas', '/').split(',').filter(Boolean);
 const temas = arg('temas', 'claro,oscuro').split(',');
 const reducido = process.argv.includes('--movimiento-reducido');
 const archivoJson = arg('json', null);
+const [ancho, alto] = arg('vista', '1280x800').split('x').map(Number);
 const LOCAL = /^(https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/|data:|blob:|about:)/;
 const GUIA_VISTA = [
   'capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque',
@@ -37,7 +38,7 @@ const GUIA_VISTA = [
 
 async function capturaUna(navegador, ruta, tema) {
   const contexto = await navegador.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: ancho, height: alto },
     colorScheme: tema === 'oscuro' ? 'dark' : 'light',
     ...(reducido ? { reducedMotion: 'reduce' } : {}),
   });
@@ -54,7 +55,7 @@ async function capturaUna(navegador, ruta, tema) {
   if (tema === 'oscuro') await pagina.evaluate(() => document.documentElement.classList.add('dark'));
   await pagina.waitForTimeout(400);
   const png = await pagina.screenshot();
-  const nombre = `${ruta.replace(/^\/|\/$/g, '').replace(/[^a-z0-9-]+/gi, '_') || 'inicio'}-${tema}${reducido ? '-reducido' : ''}.png`;
+  const nombre = `${ruta.replace(/^\/|\/$/g, '').replace(/[^a-z0-9-]+/gi, '_') || 'inicio'}-${tema}-${ancho}${reducido ? '-reducido' : ''}.png`;
   writeFileSync(join(salida, nombre), png);
   const naranja = await proporcionColor(pagina, png);
   await contexto.close();

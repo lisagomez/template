@@ -29,15 +29,16 @@ import e21 from '../../features/laboratorio-pymes/enchufe.json' with { type: 'js
 import e22 from '../../features/laboratorio-sgi/enchufe.json' with { type: 'json' };
 import e23 from '../../features/laboratorio-voz/enchufe.json' with { type: 'json' };
 import e24 from '../../features/landing-pages/enchufe.json' with { type: 'json' };
-import e25 from '../../features/project-settings/enchufe.json' with { type: 'json' };
-import e26 from '../../features/recepcion/enchufe.json' with { type: 'json' };
-import e27 from '../../features/reel/enchufe.json' with { type: 'json' };
-import e28 from '../../features/sgi/enchufe.json' with { type: 'json' };
-import e29 from '../../features/soporte-sap/enchufe.json' with { type: 'json' };
-import e30 from '../../features/ventas-whatsapp/enchufe.json' with { type: 'json' };
-import e31 from '../../../tools/calendario/enchufe.json' with { type: 'json' };
-import e32 from '../../../tools/ejemplo-herramienta/enchufe.json' with { type: 'json' };
-import e33 from '../../../tools/extractor-documental/enchufe.json' with { type: 'json' };
+import e25 from '../../features/muestrario/enchufe.json' with { type: 'json' };
+import e26 from '../../features/project-settings/enchufe.json' with { type: 'json' };
+import e27 from '../../features/recepcion/enchufe.json' with { type: 'json' };
+import e28 from '../../features/reel/enchufe.json' with { type: 'json' };
+import e29 from '../../features/sgi/enchufe.json' with { type: 'json' };
+import e30 from '../../features/soporte-sap/enchufe.json' with { type: 'json' };
+import e31 from '../../features/ventas-whatsapp/enchufe.json' with { type: 'json' };
+import e32 from '../../../tools/calendario/enchufe.json' with { type: 'json' };
+import e33 from '../../../tools/ejemplo-herramienta/enchufe.json' with { type: 'json' };
+import e34 from '../../../tools/extractor-documental/enchufe.json' with { type: 'json' };
 
 export const ARCHIVOS = [
   'src/features/agora-agentes/enchufe.json',
@@ -65,6 +66,7 @@ export const ARCHIVOS = [
   'src/features/laboratorio-sgi/enchufe.json',
   'src/features/laboratorio-voz/enchufe.json',
   'src/features/landing-pages/enchufe.json',
+  'src/features/muestrario/enchufe.json',
   'src/features/project-settings/enchufe.json',
   'src/features/recepcion/enchufe.json',
   'src/features/reel/enchufe.json',
@@ -76,4 +78,4 @@ export const ARCHIVOS = [
   'tools/extractor-documental/enchufe.json'
 ] as const;
 
-export const ENCHUFES: Enchufe[] = [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19, e20, e21, e22, e23, e24, e25, e26, e27, e28, e29, e30, e31, e32, e33].map((e) => EsquemaEnchufe.parse(e));
+export const ENCHUFES: Enchufe[] = [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19, e20, e21, e22, e23, e24, e25, e26, e27, e28, e29, e30, e31, e32, e33, e34].map((e) => EsquemaEnchufe.parse(e));

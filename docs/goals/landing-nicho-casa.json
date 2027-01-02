@@ -7,11 +7,11 @@
   "marca": {
     "fuente": ".claude/design-systems/turno-25/tokens.json",
     "lema": "Procesos que trabajan solos.",
-    "logo": null,
+    "logo": "sitios/turno25/public/assets/brand/logo-turno-25-oficial.svg",
     "reglasDuras": [
       "El naranja ocupa menos del 10 % de una pantalla",
       "Texto sobre naranja siempre en tinta, nunca blanco",
-      "Neutros cálidos, nada de grises azulados",
+      "Neutros fríos de la ficha oficial: los grises salen de la escala de los tokens",
       "El nombre se escribe «Turno 25», con espacio",
       "Voz cercana y concreta, de tú, sin emoji",
       "Fuentes autoalojadas: ninguna se pide a Google"

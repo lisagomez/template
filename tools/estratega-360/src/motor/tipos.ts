@@ -51,11 +51,4 @@ export interface Simulacion {
   aportacionesSocios: number
 }
 
-export interface Opciones {
-  escenario?: string; ruido?: boolean; ajustes?: import('../caso.js').Ajustes; ronda?: Caso['ronda'] | undefined; compat010?: boolean
-  /**
-   * En falso, la corrida no guarda el libro de movimientos (`movimientos` sale vacío) y todo lo demás sale idéntico. Es
-   * para quien corre el motor cientos de veces y solo lee partes, filas y deuda, como la búsqueda de palancas.
-   */
-  movimientos?: boolean
-}
+export interface Opciones { escenario?: string; ruido?: boolean; ajustes?: import('../caso.js').Ajustes; ronda?: Caso['ronda'] | undefined; compat010?: boolean }

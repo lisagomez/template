@@ -1,0 +1,173 @@
+/*
+  Turno 25 · registro de VITRINA (marketing: turno25.com y landings de nicho). Fuente única de los patrones de
+  movimiento con nombre; la doctrina y el porqué de cada uno están en .claude/design-systems/turno-25/turno-25.md
+  («Movimiento en dos registros»). La interfaz de producto NO usa este archivo: revisa:interfaz lo vigila.
+
+  Reglas que este archivo cumple y que se miden:
+  - Solo variables de los tokens (--t25-*), que genera `npm run marca:genera`. Ningún color ni duración suelta.
+  - Todo el movimiento vive bajo `prefers-reduced-motion: no-preference`. Con movimiento reducido se ve el
+    estado final, sin bucles.
+  - Solo se anima transform y opacity, salvo tres patrones que dicen su coste: brillo de borde (un ángulo
+    registrado), destello del CTA y brillo de cifra (background-position, que repinta). Ninguno anima el layout.
+  - Un bucle lleva la clase `v-bucle` y su `data-bucle`. Se pausa fuera de pantalla (`v-fuera`, que pone un
+    IntersectionObserver) y con el botón de pausa (`data-v-pausa` en <html>, WCAG 2.2.2). El tope de bucles
+    corriendo a la vez por pantalla es `movimiento.vitrina.tope-bucles` de los tokens.
+*/
+
+@property --v-angulo {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* --- Entrada escalonada: el texto sube y aparece, con un escalón corto entre piezas (--v-i = orden). ------- */
+@keyframes v-entrada {
+  from { opacity: 0; transform: translateY(var(--t25-vitrina-dist-entrada)); }
+}
+/* Titular: cada palabra sube desde debajo de su propia máscara (la palabra va en .w, con overflow hidden). */
+@keyframes v-titular {
+  from { transform: translateY(110%); }
+}
+/* Palabra que se asienta: el desenfoque se va y la palabra se cierra. De narmia se tomó el efecto, no la
+   propiedad: allá se anima letter-spacing, que recalcula el layout en cada cuadro; aquí es scaleX. */
+@keyframes v-asienta {
+  from { opacity: 0; filter: blur(var(--t25-vitrina-blur-palabra)); transform: scaleX(1.12); }
+}
+
+/* --- Revelado por scroll: entra al llegar a la vista, atado al scroll (sin JavaScript). ---------------------- */
+@keyframes v-revela {
+  from { opacity: 0; transform: translateY(var(--t25-vitrina-dist-revelado)); }
+}
+
+/* --- Contador por dígito, brillo de cifra y sello: una sola vez, al entrar en pantalla (`v-en-vista`). ------ */
+@keyframes v-digito {
+  from { opacity: 0.2; transform: translateY(var(--t25-vitrina-dist-digito)); }
+}
+@keyframes v-brillo-cifra {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes v-sello {
+  from { opacity: 0; transform: scale(var(--t25-vitrina-escala-sello)); }
+}
+
+/* --- Destello del CTA: un brillo cruza el botón dos veces y se detiene (menos de 5 s: WCAG 2.2.2). --------- */
+@keyframes v-destello {
+  0% { background-position: 160% 0; }
+  50%, 100% { background-position: -60% 0; }
+}
+
+/* --- Bucles --------------------------------------------------------------------------------------------- */
+@keyframes v-gira { to { --v-angulo: 360deg; } }
+@keyframes v-carril { to { transform: translateX(-50%); } }
+@keyframes v-deriva { to { transform: rotate(360deg); } }
+@keyframes v-pulso {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(var(--t25-vitrina-escala-pulso)); }
+}
+
+.v-titular .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; }
+.v-titular .w > span { display: inline-block; }
+.v-asienta { display: inline-block; transform-origin: 0 50%; }
+.v-cifra .v-digito { display: inline-block; }
+.v-sello { display: inline-block; }
+.v-carril { display: flex; width: max-content; }
+.v-pulso { position: relative; }
+.v-pulso::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--t25-naranja-500);
+  opacity: 0;
+}
+.v-brillo-borde { position: relative; isolation: isolate; }
+.v-brillo-borde::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--v-angulo), transparent 0 62%, var(--t25-naranja-500) 80%, var(--t25-naranja-300) 86%, transparent 96%);
+  -webkit-mask: linear-gradient(var(--t25-gris-0) 0 0) content-box, linear-gradient(var(--t25-gris-0) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.v-cristal {
+  background: color-mix(in srgb, var(--t25-gris-0) 86%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(var(--t25-vitrina-blur-cristal));
+  backdrop-filter: saturate(180%) blur(var(--t25-vitrina-blur-cristal));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v-entrada > * {
+    animation: v-entrada var(--t25-vitrina-dur-entrada) var(--t25-ease-salida) both;
+    animation-delay: calc(var(--v-retraso, 0ms) + var(--v-i, 0) * var(--t25-vitrina-escalon));
+  }
+  .v-titular .w > span {
+    animation: v-titular var(--t25-vitrina-dur-entrada) var(--t25-ease-salida) both;
+    animation-delay: calc(var(--v-i, 0) * var(--t25-vitrina-escalon));
+  }
+  .v-titular .v-asienta {
+    animation: v-asienta var(--t25-vitrina-dur-entrada) var(--t25-ease-salida) both;
+    animation-delay: calc(var(--v-i, 0) * var(--t25-vitrina-escalon) + var(--t25-vitrina-dur-digito));
+  }
+
+  @supports (animation-timeline: view()) {
+    .v-revela {
+      animation: v-revela linear both;
+      animation-timing-function: var(--t25-ease-salida);
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    /* En una rejilla, las tarjetas de una misma fila entran con un escalón de scroll, no todas a la vez. */
+    .v-revela:nth-child(3n + 2) { animation-range: entry 6% entry 66%; }
+    .v-revela:nth-child(3n + 3) { animation-range: entry 12% entry 72%; }
+  }
+
+  .v-cifra:not(.v-en-vista) .v-digito { opacity: 0; }
+  .v-cifra.v-en-vista .v-digito {
+    background: linear-gradient(100deg, currentColor 0 40%, var(--t25-naranja-500) 50%, currentColor 60% 100%) 100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation:
+      v-digito var(--t25-vitrina-dur-digito) var(--t25-ease-salida) both,
+      v-brillo-cifra var(--t25-vitrina-dur-revelado) var(--t25-ease-salida) both;
+    animation-delay:
+      calc(var(--v-i, 0) * var(--t25-vitrina-escalon)),
+      calc(var(--t25-vitrina-dur-digito) + var(--v-i, 0) * var(--t25-vitrina-escalon));
+  }
+
+  .v-sello:not(.v-en-vista) { opacity: 0; }
+  .v-sello.v-en-vista { animation: v-sello var(--t25-vitrina-dur-sello) var(--t25-vitrina-ease-resorte) both; }
+
+  .v-destello {
+    background-image: linear-gradient(110deg, transparent 38%, color-mix(in srgb, var(--t25-gris-0) 55%, transparent) 50%, transparent 62%);
+    background-size: 300% 100%;
+    background-repeat: no-repeat;
+    background-position: 160% 0;
+    animation: v-destello calc(var(--t25-vitrina-dur-destello) * 2) var(--t25-ease-salida) var(--v-retraso, var(--t25-vitrina-dur-destello)) var(--t25-vitrina-destello-veces) both;
+  }
+
+  .v-brillo-borde::after { animation: v-gira var(--t25-vitrina-dur-brillo) linear infinite; }
+  .v-carril.v-bucle { animation: v-carril var(--t25-vitrina-dur-carril) linear infinite; }
+  .v-deriva { animation: v-deriva var(--t25-vitrina-dur-deriva) linear infinite; }
+  .v-pulso::after { animation: v-pulso var(--t25-vitrina-dur-respiracion) var(--t25-vitrina-ease-respiracion) infinite; }
+}
+
+/* Fuera de pantalla o con la pausa pulsada, los bucles se detienen donde van y siguen desde ahí. */
+.v-bucle.v-fuera, .v-bucle.v-fuera::before, .v-bucle.v-fuera::after, .v-bucle.v-fuera .v-bucle-hijo,
+[data-v-pausa] .v-bucle, [data-v-pausa] .v-bucle::before, [data-v-pausa] .v-bucle::after, [data-v-pausa] .v-bucle .v-bucle-hijo {
+  animation-play-state: paused;
+}
+
+/* Orden de las piezas de una entrada escalonada sin estilos en línea (hasta seis), y el titular dentro de ella:
+   sus palabras ya entran solas, el bloque no se mueve. */
+.v-entrada > :nth-child(2) { --v-i: 1; }
+.v-entrada > :nth-child(3) { --v-i: 2; }
+.v-entrada > :nth-child(4) { --v-i: 3; }
+.v-entrada > :nth-child(5) { --v-i: 4; }
+.v-entrada > :nth-child(6) { --v-i: 5; }
+.v-entrada > .v-titular { animation: none; }

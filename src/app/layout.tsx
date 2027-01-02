@@ -7,21 +7,23 @@ import './globals.css'
 import '@/shared/capa/marca-laboratorio.css'
 
 /*
- * Tipografía de Turno 25, AUTOALOJADA: los .woff2 viajan en el repo (subconjunto latin, licencia OFL al
- * lado) y no se pide nada a Google ni en build ni en ejecución. Source Sans 3 es variable (400-800 en un
- * solo archivo); IBM Plex Mono va en sus tres pesos, para cifras y código.
+ * Tipografía de Turno 25 v2, AUTOALOJADA: los .woff2 viajan en el repo desde su fuente oficial (origen, licencia
+ * OFL y sha256 en `fuentes/ORIGEN.md`) y no se pide nada a Google ni en build ni en ejecución. Plus Jakarta Sans es
+ * variable (200-800 en un solo archivo); IBM Plex Mono va en cuatro pesos del subconjunto Latin1 de IBM, para
+ * cifras y código.
  */
 const sans = localFont({
-  src: './fuentes/source-sans-3-latin-variable.woff2',
-  weight: '400 800',
+  src: './fuentes/plus-jakarta-sans-variable.woff2',
+  weight: '200 800',
   variable: '--font-sans',
   display: 'swap',
 })
 const mono = localFont({
   src: [
-    { path: './fuentes/ibm-plex-mono-latin-400.woff2', weight: '400' },
-    { path: './fuentes/ibm-plex-mono-latin-500.woff2', weight: '500' },
-    { path: './fuentes/ibm-plex-mono-latin-600.woff2', weight: '600' },
+    { path: './fuentes/ibm-plex-mono-latin1-400.woff2', weight: '400' },
+    { path: './fuentes/ibm-plex-mono-latin1-500.woff2', weight: '500' },
+    { path: './fuentes/ibm-plex-mono-latin1-600.woff2', weight: '600' },
+    { path: './fuentes/ibm-plex-mono-latin1-700.woff2', weight: '700' },
   ],
   variable: '--font-mono',
   display: 'swap',

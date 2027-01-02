@@ -32,6 +32,7 @@ const config: Config = {
         nombre: 'var(--t25-tracking-nombre)',
         tight: 'var(--t25-tracking-tight)',
         display: 'var(--t25-tracking-display)',
+        ceja: 'var(--t25-tracking-ceja)',
       },
       borderRadius: {
         lg: 'var(--radius)',

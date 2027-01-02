@@ -2,10 +2,10 @@
 
 /** La marca Turno 25 para el código TS y para `tailwind.config.ts`. Los colores de tema van por CSS (`marca.generada.css`). */
 export const MARCA = {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "tipografia": {
     "sans": [
-      "Source Sans 3",
+      "Plus Jakarta Sans",
       "ui-sans-serif",
       "system-ui",
       "-apple-system",
@@ -34,13 +34,49 @@ export const MARCA = {
   },
   "movimiento": {
     "curvas": {
-      "salida": "cubic-bezier(.2,.8,.2,1)",
-      "entrada-salida": "cubic-bezier(.65,0,.35,1)"
+      "salida": "cubic-bezier(.23,1,.32,1)",
+      "entrada-salida": "cubic-bezier(.77,0,.175,1)",
+      "color": "ease",
+      "lineal": "linear"
     },
     "duraciones": {
-      "rapida": "120ms",
+      "rapida": "160ms",
       "base": "200ms",
-      "lenta": "320ms"
+      "lenta": "250ms"
+    },
+    "vitrina": {
+      "curvas": {
+        "resorte": "cubic-bezier(.2,1.4,.4,1)",
+        "respiracion": "cubic-bezier(.37,0,.63,1)"
+      },
+      "duraciones": {
+        "digito": "450ms",
+        "revelado": "600ms",
+        "sello": "600ms",
+        "entrada": "700ms",
+        "destello": "1200ms",
+        "respiracion": "2400ms",
+        "brillo": "16s",
+        "carril": "32s",
+        "deriva": "140s"
+      },
+      "escalon": "45ms",
+      "distancias": {
+        "entrada": "8px",
+        "revelado": "24px",
+        "digito": "-40%"
+      },
+      "desenfoque": {
+        "palabra": "6px",
+        "cristal": "20px",
+        "velo": "14px"
+      },
+      "escalas": {
+        "sello": "1.4",
+        "pulso": "1.6"
+      },
+      "destello-veces": 2,
+      "tope-bucles": 3
     }
   },
   "radio": {
@@ -49,35 +85,41 @@ export const MARCA = {
     "md": "8px",
     "lg": "12px",
     "xl": "16px",
+    "2xl": "24px",
+    "3xl": "28px",
     "pill": "999px"
   },
   "paleta": {
     "naranja": {
-      "50": "#FFF5ED",
-      "100": "#FFE7D4",
-      "200": "#FFCBA6",
-      "300": "#FFA66E",
-      "400": "#FF8238",
-      "500": "#F26419",
-      "600": "#D94F0C",
-      "700": "#B33D0B",
-      "800": "#8C3110",
-      "900": "#6E2911"
+      "50": "#FFF7EB",
+      "100": "#FFE6C1",
+      "200": "#FFD596",
+      "300": "#FFB340",
+      "400": "#FFA62A",
+      "500": "#FF9900",
+      "600": "#E68700",
+      "700": "#D97800",
+      "800": "#A65100",
+      "900": "#733F1C"
+    },
+    "pizarra": {
+      "500": "#666666"
     },
     "gris": {
       "0": "#FFFFFF",
-      "25": "#FCFCFB",
-      "50": "#F7F7F5",
-      "100": "#EFEEEB",
-      "200": "#E3E1DD",
-      "300": "#CFCCC6",
-      "400": "#A8A49D",
-      "500": "#7D7972",
-      "600": "#5C5953",
-      "700": "#45423E",
-      "800": "#2E2C29",
-      "900": "#1F1D1B",
-      "950": "#141312"
+      "50": "#F5F5F7",
+      "100": "#ECECF0",
+      "200": "#E4E4E9",
+      "300": "#D2D2D7",
+      "400": "#A6A6B0",
+      "450": "#8E8E96",
+      "500": "#76767F",
+      "600": "#5E5E66",
+      "700": "#484852",
+      "800": "#323238",
+      "850": "#202024",
+      "900": "#1D1D1F",
+      "950": "#161618"
     },
     "exito": {
       "50": "#E8F6EE",
@@ -85,9 +127,9 @@ export const MARCA = {
       "700": "#15703C"
     },
     "aviso": {
-      "50": "#FDF4E1",
-      "500": "#D98E04",
-      "700": "#8F5D00"
+      "50": "#FEF8E1",
+      "500": "#E0B000",
+      "700": "#735800"
     },
     "error": {
       "50": "#FCEBEA",
@@ -99,6 +141,13 @@ export const MARCA = {
       "50": "#EAF1FC",
       "500": "#2F6FDB",
       "700": "#1F4FA3"
+    },
+    "turnito": {
+      "sombra": "#18181B",
+      "cuerpo": "#27272A",
+      "antena": "#3A3D45",
+      "detalle": "#52525B",
+      "pantalla": "#F4F5F8"
     }
   }
 } as const;
