@@ -61,7 +61,7 @@ test('Turno 25: la marca sale de los tokens y trae sus seis reglas, y su texto s
   assert.equal(m.colores.sobreAcento, '#1D1D1F');
   assert.equal(m.reglasDuras.length, 6);
   assert.equal(m.conflictos.length, 0);
-  assert.equal(m.logo, 'sitios/turno25/public/assets/brand/logo-turno-25-oficial.svg', 'el logo oficial, leído de su fuente única: no se inventa');
+  assert.equal(m.logo, 'sitios/turno25/public/assets/brand/logo-turno-25-recorte.svg', 'el lockup oficial recortado a su trazo (tokens.json → logo.recorte), leído de su fuente única: no se inventa');
 });
 
 test('Turno 25: una regla dura sin versión comprobable tumba la carga, no se tira en silencio', () => {
@@ -180,7 +180,7 @@ test('portable: sin dependencias de terceros en tiempo de ejecución', async () 
 
 test('todo dato se escapa: una ranura con marcado sale como texto', async () => {
   const s = await especificacion('turno-25', 'despachos-contables', 'descubre', { 'hero.bajada': '<script>alert(1)</script>' });
-  const html = renderiza(s, { 'fuentes/plus-jakarta-sans-variable.woff2': new Uint8Array(1), 'fuentes/ibm-plex-mono-latin1-500.woff2': new Uint8Array(1) }).get('sitio/index.html') as string;
+  const html = renderiza(s, { 'fuentes/plus-jakarta-sans-variable.woff2': new Uint8Array(1), 'fuentes/ibm-plex-mono-latin1-500.woff2': new Uint8Array(1), 'marca/logo.svg': new Uint8Array(1) }).get('sitio/index.html') as string;
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /&lt;script&gt;/);
 });

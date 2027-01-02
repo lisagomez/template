@@ -5692,3 +5692,79 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **la capa B** la decide el laboratorio.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A 265/265; `verify:gobernanza` 185/185; siembras y contrapruebas de los dos revisores, de `marca:vitrina` y de la prueba del logo; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2027-01-02 — marca Turno 25 v2, seguimiento: el isotipo de la entrega, lo que pidió la revisión de #536 y #535 restaurado — radio: design-system (una decisión de marca), tres revisores que cambian (`revisa:interfaz` suma dos reglas y amplía una; `marca:contraste` mide por alias y suma una siembra; `revisa:voz` pasa de 10 a 23 superficies y su regla de emoji deja de cazar «©»), plantilla y JS de turno25.com, una composición de producto, dos chequeos del Supervisor de `landing-nicho` y su contrato (el logo propio de la marca, con origen «marca») y 19 archivos de Estratega 360 que vuelven a como los dejó #535; sin `gates.json`, modelo, skill, prompt ni `settings.json`
+
+- **Cambio**:
+  1. **#535 restaurado.** El commit de #536 (`eed6d400`) se comprimió con `git reset --soft origin/main` sobre un
+     `origin/main` que ya traía #535, con el árbol de antes, y revirtió sus 19 archivos de Estratega 360 (lo vio
+     CodeRabbit; #536 se fusionó así). Vuelven exactamente a como estaban en `0c90947e`. Es un error del agente: la
+     regla que lo evita va en «Lo aprendido»;
+  2. **el isotipo, decidido por el laboratorio** («basate en la entrega», tras detenerse el goal por su red de
+     seguridad): el Squircle [25] de la entrega (`isotipo-turno-25.svg`), no el infinito rotado 90° que dibuja la
+     ficha. El tamaño mínimo, 96 × 28 px, es la regla de la plantilla de la entrega a 540 px o menos; el área de
+     respeto, 0,375 de la altura, el menor aire que la entrega deja al lockup (15 px sobre 40 en la barra a 1440 px,
+     medido con Playwright). Queda en `tokens.json` → `logo`, en `turno-25.md` y en la enmienda de la spec 034;
+  3. **lo que pidió la revisión de #536**, comprobado uno por uno:
+     - `marca:contraste` mide la vitrina por los alias que escribe el CSS de la landing (`--or-ink`, `--slate`…), no
+       por tokens fijos; `--prueba` suma la siembra «`--or-ink` en naranja 500», que antes pasaba;
+     - `revisa:interfaz` tumba en turno25.com un `duration:` o un `ease:` de GSAP escrito a mano y una fuente pedida a
+       cualquier host, no solo a Google (10 reglas de vitrina). `sitio.js` lee todo de los tokens, con tres duraciones
+       nuevas para la coreografía del hero (`escena` 1,8 s, `latido` 5,5 s, `inercia` 1 s); las partículas pasan a la
+       entrada-salida y los resortes de GSAP al de la vitrina;
+     - el SMIL del fondo de `/cotizador/` seguía corriendo con el hero fuera de pantalla y la medición no lo veía:
+       ahora se pausa, y `marca:vitrina` lee `animationsPaused()` en la pasada de bucles y en la de movimiento reducido;
+     - sin JS, el sello y las cifras se ven (solo arrancan ocultos con `data-v-js`); con movimiento reducido, la
+       pulsación y el hover del botón quedan en `transform: none`;
+     - dos gráficas de la app (Estratega 360 y Cerebro de anuncios) dibujaban su línea en naranja 500 sobre blanco,
+       2,14:1: pasan a `marca-suave-fg` (5,53:1 en claro, 9,10:1 en oscuro);
+     - el muestrario entra en la composición del laboratorio (su intención `muestrario.abre` no se enrutaba);
+       `marca:vitrina` falla en cada pasada con lo que registra y su resumen dice solo lo que corrió; `sirve-landing`
+       responde 400 a una ruta mal codificada y compara la carpeta con su separador;
+     - la spec 034 anota con fecha RF-49 y la v1.1, que la v2 deja atrás; «Un logo: aún no existe» sale de lo prohibido
+       de `docs/goals/landing-nicho-casa.json`;
+     - las landings de nicho declaraban el logo y no lo pintaban, sin avisar. Ahora la cabecera pinta el recorte oficial
+       (`logo-turno-25-recorte.svg`, a 28 px) y el paquete lo lleva como `marca/logo.svg`, con origen «marca» en su
+       procedencia (el contrato suma ese origen). El Supervisor lo acepta solo si es el archivo que declara la referencia
+       aprobada, en el destino fijo del render, y la especificación dice lo mismo: `prueba_con_fuente` sigue tumbando
+       cualquier otro `<img>` de logo, y `imagenes_con_procedencia` tumba una imagen «marca» que no sea el logo de la
+       referencia. Tres siembras nuevas; sin el logo en la referencia no hay excepción. Sin logo, la cabecera escribe
+       el nombre, como antes;
+     - `revisa:voz` no revisaba turno25.com ni el muestrario, y su regla de emoji (`\p{Extended_Pictographic}`) cazaba
+       el «©» del pie. Ahora revisa 23 superficies (suma la plantilla y los mensajes de turno25.com y los seis archivos
+       del muestrario) y solo caza emoji de verdad (`\p{Emoji_Presentation}` o un pictograma con el selector U+FE0F),
+       con dos pruebas nuevas: «❤️» cae y «© ® ™» no;
+     - `marca:vitrina` imprime los errores de consola de cada captura (sección de la landing, sección y patrón del
+       muestrario), no solo los de cada página.
+- **Por qué**: la decisión de marca que la ficha y la plantilla no resolvían, tomada por el laboratorio; y una
+  revisión que encontró defectos reales, tres de ellos contra lo que el goal exigía (bucles en pausa fuera de pantalla,
+  la tabla de contraste, AA en la app) y uno que deshacía trabajo ya fusionado.
+- **Evidencia** (2027-01-02, worktree `marca/turno25-v2-seguimiento`):
+  - comando del §9.1 del spec `docs/goals/marca-turno25-v2.md`: en verde;
+  - `marca:contraste`: 55 pares permitidos en su nivel y 3 prohibidos, declarados; `--prueba` caza sus dos siembras;
+  - `revisa:interfaz`: 764 archivos de `src/` sin nada que suba y 13 de turno25.com con 0 hallazgos; `--prueba` con 11
+    de 11 reglas de `src/` y 10 de 10 de la vitrina, sin falsos positivos. El `sitio.js` anterior da 22 hallazgos con
+    las reglas de GSAP (7 curvas y 15 duraciones);
+  - `marca:vitrina`: cero peticiones fuera de localhost, errores o violaciones de CSP en `/` y `/cotizador/` a 1440 y
+    375 px; como mucho 3 bucles a la vez, ninguno fuera de pantalla (GSAP, CSS y SMIL; la contraprueba da rojo); con
+    movimiento reducido, cero bucles y el SMIL en pausa; 60 cuadros por segundo en la emulación móvil. Con el
+    `fondo-cpq.js` anterior, el SMIL seguía corriendo con el hero fuera de pantalla; con el de ahora, en pausa;
+  - el muestrario a 1440 y 375 px, en claro y oscuro, con sus 11 patrones antes y después, sin errores; banco y acceso
+    en v2 a los dos anchos, del 1,26 % al 4,73 % de naranja;
+  - `revisa:voz`: 23 superficies sin hallazgos; `--prueba` caza sus 9 siembras y no cuenta «© ® ™». Con una frase de
+    relleno sembrada en el hero de turno25.com (`mensajes/generica.json`) da 4 hallazgos y sale con 1;
+  - `landing-nicho` 317/317 (tres siembras nuevas del logo); con la excepción del logo apagada cae el control sin
+    sembrar, y con ella siempre encendida caen las dos siembras de `prueba_con_fuente`; `genera.prueba.mjs` 26/26;
+  - el `validate` completo tras el commit: lo cita el PR.
+- **Lo aprendido** (Auto-Blindaje): comprimir una rama con `git reset --soft origin/main` después de un `fetch` que
+  movió `main` mete en el commit el árbol viejo de todo lo que otros fusionaron entretanto. Antes de subir: `git diff
+  --name-only origin/main HEAD` solo puede listar lo que la rama tocó a propósito; si aparece algo ajeno, se rehace
+  sobre `main` (`git rebase origin/main`, o el árbol reconstruido con esos archivos de `main`).
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **el aviso de privacidad v1.2** sigue declarando Google Fonts: declara de más. Es del laboratorio y su abogado;
+  - **publicar turno25.com** es un gate aparte: `despliega.sh` no se corrió, ni en `--dry-run`;
+  - **la capa B** la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A y `verify:gobernanza` en el `validate`; siembras y contrapruebas de los tres revisores, de `marca:vitrina` y del Supervisor de `landing-nicho`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+---

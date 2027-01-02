@@ -4,6 +4,7 @@
  * mismo nombre, y el paquete sigue siendo determinista.
  */
 import type { Bloque, Especificacion, ImagenCliente } from '../contratos.js';
+import { destinoDeLogo } from './logo.js';
 
 /** `img/<16 hex de la huella>-<ancho>.webp`, relativo al HTML como la hoja y las fuentes. */
 export const archivoDeImagen = (i: Pick<ImagenCliente, 'huella' | 'ancho'>): string => `img/${i.huella.slice(7, 23)}-${i.ancho}.webp`;
@@ -27,7 +28,11 @@ export function procedenciaDeImagenes(spec: Especificacion): Especificacion['ima
     ref, origen: 'cliente' as const, fuente: i.huella,
     licencia: 'del negocio: la subió a Plano una persona de su equipo, con su declaración sobre quien se reconoce en ella',
   }));
-  return [...spec.imagenes, ...propias];
+  const logo = destinoDeLogo(spec.marca);
+  const deLaMarca = logo && spec.marca.logo
+    ? [{ ref: logo, origen: 'marca' as const, fuente: spec.marca.logo, licencia: 'el logo de la propia marca, leído de su fuente única' }]
+    : [];
+  return [...spec.imagenes, ...deLaMarca, ...propias];
 }
 
 const CSS = [

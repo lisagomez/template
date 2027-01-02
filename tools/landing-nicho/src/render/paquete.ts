@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import type { Especificacion } from '../contratos.js';
 import { hojaDeEstilo } from './css.js';
 import { pagina, type OpcionesRender } from './html.js';
+import { destinoDeLogo } from './logo.js';
 import { archivoDeImagen, imagenesDe, procedenciaDeImagenes } from './imagenes.js';
 
 export type Archivos = ReadonlyMap<string, string | Uint8Array>;
@@ -17,9 +18,10 @@ function sitemap(spec: Especificacion): string {
 
 const robots = (spec: Especificacion) => `User-agent: *\nAllow: /\nSitemap: ${spec.seo.sitemap[0]?.replace(/\/$/, '')}/sitemap.xml\n`;
 
-/** Lo que el paquete lleva además del HTML y el CSS: las fuentes de la marca y las imágenes del negocio. */
+/** Lo que el paquete lleva además del HTML y el CSS: las fuentes y el logo de la marca, y las imágenes del negocio. */
 export function destinosDeRecursos(spec: Pick<Especificacion, 'marca' | 'bloques'>): string[] {
-  return [...new Set([...spec.marca.tipografia.archivos.map((f) => f.destino), ...imagenesDe(spec).map((x) => archivoDeImagen(x.imagen))])];
+  const logo = destinoDeLogo(spec.marca);
+  return [...new Set([...spec.marca.tipografia.archivos.map((f) => f.destino), ...(logo ? [logo] : []), ...imagenesDe(spec).map((x) => archivoDeImagen(x.imagen))])];
 }
 
 /** Los textos de `sitio/`: lo que se renderiza sin recursos. */
@@ -43,7 +45,7 @@ export function renderiza(spec: Especificacion, recursos: Readonly<Record<string
   ]);
   for (const d of destinosDeRecursos(spec)) {
     const bytes = recursos[d];
-    if (!bytes) throw new Error(d.startsWith('img/') ? `falta la imagen ${d}` : `falta la fuente ${d}`);
+    if (!bytes) throw new Error(d.startsWith('img/') ? `falta la imagen ${d}` : d.startsWith('marca/') ? `falta el logo ${d}` : `falta la fuente ${d}`);
     a.set(`sitio/${d}`, bytes);
   }
   return a;
@@ -68,7 +70,9 @@ export function escribePaquete(dir: string, archivos: Archivos): void {
   }
 }
 
-/** Lee del disco los archivos de fuente de una marca, relativos a `raiz`. Las imágenes vienen del almacén. */
+/** Lee del disco las fuentes y el logo de una marca, relativos a `raiz`. Las imágenes vienen del almacén. */
 export function leeRecursos(spec: Pick<Especificacion, 'marca'>, raiz: string): Record<string, Uint8Array> {
-  return Object.fromEntries(spec.marca.tipografia.archivos.map((f) => [f.destino, new Uint8Array(readFileSync(join(raiz, f.archivo)))]));
+  const fuentes = spec.marca.tipografia.archivos.map((f): [string, Uint8Array] => [f.destino, new Uint8Array(readFileSync(join(raiz, f.archivo)))]);
+  const logo = destinoDeLogo(spec.marca);
+  return Object.fromEntries(logo && spec.marca.logo ? [...fuentes, [logo, new Uint8Array(readFileSync(join(raiz, spec.marca.logo)))]] : fuentes);
 }

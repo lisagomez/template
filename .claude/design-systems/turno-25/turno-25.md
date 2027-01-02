@@ -146,21 +146,27 @@ Ya hay logo. La fuente única son los archivos de la entrega, y `tokens.json` �
 | Isotipo (Squircle [25]) | `isotipo-turno-25.svg` | Naranja y blanco |
 | Mascota (Turnito) | `mascota-turno-25.svg` | Naranja, blanco y la familia `turnito` |
 
-Los tres viven en `sitios/turno25/public/assets/brand/`. El lockup que la plantilla trae en línea es el mismo: cada
+Los tres viven en `sitios/turno25/public/assets/brand/`. Las landings de nicho (`tools/landing-nicho`) pintan el
+recorte en su cabecera, a 28 px de alto; el paquete lo lleva como `marca/logo.svg`, con origen «marca» en su
+procedencia. El Supervisor solo acepta como logo propio el archivo que declara la referencia aprobada
+(`docs/goals/landing-nicho-casa.json`): cualquier otro `<img>` de logo sigue siendo «logo de cliente sin fuente». El lockup que la plantilla trae en línea es el mismo: cada
 trazo suyo está en el recorte oficial, y `sitios/turno25/genera.prueba.mjs` falla si alguien retoca uno. La versión
 sobre oscuro de la plantilla pinta «Turno» en gris 200 y el trazo del squircle en gris 450, porque el pizarra sobre
 `#161618` daría 2,8:1. No hay SVG oficial sobre oscuro: esa variante es de la plantilla.
 
-- **Tamaño mínimo**: 96 px de ancho el lockup, lo menor que usa la plantilla (la barra a 375 px, 28 px de alto).
-- **Área de respeto**: 0,375 veces la altura del lockup por cada lado, lo que deja libre la barra de la plantilla
-  (40 px de logo en 70 px de barra). Medida en la plantilla, no escrita en la ficha: queda para que el laboratorio
-  la confirme.
+- **Tamaño mínimo**: 96 × 28 px el lockup. Es la regla de la plantilla de la entrega a 540 px o menos
+  (`.logo svg { height: 28px; width: 96px; }`), lo menor que la entrega usa.
+- **Área de respeto**: 0,375 veces la altura del lockup por cada lado. Es el menor aire que la entrega le deja,
+  medido con Playwright: 15 px sobre 40 de alto en la barra a 1440 px (a 375 px, 21 sobre 28, o 0,75; en el pie,
+  16 px sobre 34, o 0,47). La ficha no trae estas cifras; el laboratorio decidió el 2027-01-02 tomarlas de la
+  entrega.
 - **Qué no se hace**: recolorear el naranja o el pizarra, poner blanco sobre el naranja, separar la pestaña del
   squircle, estirarlo, o usar el lockup claro sobre fondos oscuros.
 
-La ilustración de la ficha dibuja un isotipo distinto, un infinito rotado 90°. La entrega llama «Logotipo oficial»
-al Squircle [25] V5.5 y la plantilla en producción usa ese, así que la v2 toma el archivo oficial. La diferencia queda
-en las decisiones abiertas.
+La ilustración de la ficha dibuja un isotipo distinto, un infinito rotado 90°. La entrega llama «Isotipo / icono
+Squircle [25]» a `isotipo-turno-25.svg` y la plantilla en producción usa ese. El laboratorio lo decidió el 2027-01-02
+(«basate en la entrega»): el isotipo es el Squircle [25] de la entrega, y el dibujo de la ficha no es un archivo de
+la marca.
 
 ## El bloque etiquetado
 
@@ -212,7 +218,8 @@ algo que se ve a menudo.
 - **Nunca** `ease-in` en la respuesta de la interfaz, nunca `transition-all`, nunca desde `scale(0)`: desde 0,95 o
   más, con opacidad.
 - **Resortes** para lo que sigue al puntero y se puede interrumpir: la inclinación 3D de las tarjetas de industrias
-  en turno25.com vuelve con `elastic.out(1, 0.55)` de GSAP, solo con puntero fino.
+  en turno25.com vuelve con el resorte de la vitrina (`cubic-bezier(.2,1.4,.4,1)`, por CustomEase), solo con puntero
+  fino.
 - **Rendimiento**: solo `transform` y `opacity`; `filter`, `clip-path` o una propiedad registrada cuando se
   justifica, y nada que anime el layout. Una sombra que crece no se anima: es una capa que aparece por opacidad.
 - **Accesibilidad**: con `prefers-reduced-motion` no hay desplazamientos (`globals.css` deja las transiciones en
@@ -254,13 +261,18 @@ producto.
 Reglas del registro, medidas con `npm run marca:vitrina` el 2027-01-01:
 
 - **Todo vive bajo `prefers-reduced-motion: no-preference`.** Con movimiento reducido, turno25.com da cero
-  animaciones en `document.getAnimations()` y cero bucles de GSAP activos, en `/` y `/cotizador/`, a 1440 y 375 px.
+  animaciones en `document.getAnimations()`, cero bucles de GSAP activos y el SMIL del fondo de `/cotizador/` en
+  pausa, en `/` y `/cotizador/`, a 1440 y 375 px. La pulsación y el hover del botón tampoco desplazan: quedan en
+  `transform: none` (medido forzando `:active`).
+- **Sin JS se ve todo.** Lo que entra una sola vez al verse (el sello, los dígitos de las cifras) solo arranca oculto
+  si `sitio.js` corrió y marcó `data-v-js`; sin JS, la cifra es texto y el sello se ve.
 - **Tope de tres bucles corriendo a la vez por pantalla.** Nadie publica un límite. La guía de animación de Windows
   pide una sola ilustración a la vez y efectos que llaman la atención de 1 a 3 s. WCAG 2.2.2 pide un control de
   pausa para el movimiento automático de más de 5 s. El circuito del hero cuenta como un bucle ambiental. Medido a
   pasos de media pantalla: el máximo es tres (circuito, carril y la antena de Turnito, en el primer pliegue), en las
   dos rutas y los dos anchos.
-- **Fuera de pantalla, en pausa.** Un IntersectionObserver pausa cada bucle (los de GSAP y los de CSS) cuando sale
+- **Fuera de pantalla, en pausa.** Un IntersectionObserver pausa cada bucle (los de GSAP, los de CSS y el SMIL del
+  fondo de `/cotizador/`, que antes seguía corriendo) cuando sale
   de la vista. Medido: ninguno corre fuera de pantalla. La contraprueba (`--contraprueba`, un observador que nunca
   avisa) da rojo.
 - **El botón de pausa para todos**, los de GSAP y los de CSS (`data-v-pausa`). Lo que dura más de 5 s lo necesita.
@@ -270,7 +282,13 @@ Reglas del registro, medidas con `npm run marca:vitrina` el 2027-01-01:
   larga.
 - **Ningún patrón inventa contenido.** El contador y el brillo solo tocan cifras que `genera.mjs` deja publicar.
 
-En turno25.com, GSAP 3.13.0 recibe las mismas curvas que el CSS por CustomEase, vendorizado de la misma versión. Lo
+En turno25.com, GSAP 3.13.0 recibe las mismas curvas que el CSS por CustomEase, vendorizado de la misma versión, y
+lee sus duraciones de los tokens: `revisa:interfaz` tumba un `duration:` o un `ease:` escrito a mano en `sitio.js`
+(solo `ease: 'none'`, lineal, va escrita; el `sitio.js` anterior daba 22 hallazgos). La coreografía del hero suma
+tres duraciones: `escena` (1,8 s, la entrada del chip), `latido` (5,5 s, su respiración) e `inercia` (1 s, el carril
+vuelve a su velocidad tras el scroll). Las partículas pasan de `power2.in` a la entrada-salida, y la inclinación y la
+antena de `elastic.out` al resorte de la vitrina. El SMIL del fondo de `/cotizador/` no puede leer tokens (vive en el
+SVG); se pausa con el botón, con movimiento reducido y fuera de pantalla, y `marca:vitrina` lo mide. Lo
 que se conserva de la plantilla: el titular partido (ahora en CSS, que corre fuera del hilo principal mientras la
 página carga y arma el circuito), el circuito vivo, el carril que sigue al scroll, la barra que se esconde, el
 recorrido fijado, la inclinación 3D de industrias, el texto del cierre que se ilumina y la antena de Turnito. Lo que
@@ -343,8 +361,8 @@ lleva el naranja v2. `npm run verifica:marca-blanca` vigila que los demás conse
 
 | Revisor | Qué caza | Regla de origen |
 |---|---|---|
-| `npm run revisa:interfaz` | En `src/`: movimiento (`transition-all`, `ease-in`, `scale-0`, curvas y duraciones fuera de los tokens de interfaz, animar el layout), móvil (`100vh`, inputs de menos de 16 px, hover sin puntero, destello al tocar, `viewport-fit`), color literal, y la vitrina fuera del muestrario. En turno25.com, sin inventario: curvas y duraciones sueltas, color fuera de la paleta y fuentes pedidas fuera | Skills de Emil Kowalski (`f1090bec`) y esta guía |
-| `npm run revisa:voz` | `no es X, es Y`, palabras de catálogo, restos de chat, emoji, `usted`, exclamación doble, errores crudos y guiones en cadena | Humanizer (`225a6f39`) y la voz de esta guía |
+| `npm run revisa:interfaz` | En `src/`: movimiento (`transition-all`, `ease-in`, `scale-0`, curvas y duraciones fuera de los tokens de interfaz, animar el layout), móvil (`100vh`, inputs de menos de 16 px, hover sin puntero, destello al tocar, `viewport-fit`), color literal, y la vitrina fuera del muestrario. En turno25.com, sin inventario: curvas y duraciones sueltas (también `duration:` y `ease:` de GSAP), color fuera de la paleta y fuentes pedidas a cualquier host | Skills de Emil Kowalski (`f1090bec`) y esta guía |
+| `npm run revisa:voz` | En 23 superficies (este documento, el banco, el acceso, la plantilla y los mensajes de turno25.com y el muestrario): `no es X, es Y`, palabras de catálogo, restos de chat, emoji (no «©», «®» ni «™»), `usted`, exclamación doble, errores crudos y guiones en cadena | Humanizer (`225a6f39`) y la voz de esta guía |
 | `npm run marca:contraste` | Un par texto/fondo permitido que no llega a su nivel | WCAG 2.2, 1.4.3 y 1.4.11 |
 
 Lo que ya existía en `src/` y no cumple está en `inventario-interfaz.json` con su motivo por módulo: es la agenda.
@@ -362,10 +380,6 @@ El estante no cuesta contexto por sesión. Pasar un skill del estante a `.claude
 
 ## Decisiones abiertas del laboratorio
 
-- **El isotipo de la ficha.** La ficha dibuja un infinito rotado 90°; la entrega y la plantilla usan el Squircle
-  [25] V5.5. La v2 toma el archivo oficial. Si la ficha es la buena, cambian los SVG de la entrega, no los tokens.
-- **Área de respeto y tamaño mínimo** del logo: medidos en la plantilla (0,375 de la altura, 96 px). Falta que el
-  laboratorio los confirme.
 - **El aviso de privacidad** de turno25.com (v1.2, revisado por un abogado) sigue diciendo que el sitio manda la IP
   de quien visita a Google Fonts. Tras la v2 ya no es así: el aviso declara de más, no de menos. Quitar esa línea es
   del laboratorio y su abogado.

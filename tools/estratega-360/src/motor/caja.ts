@@ -6,7 +6,7 @@ import type { EstadoLibro, Mundo } from './mundo.js'
 import { fijaPct, pago, politicaT } from './mundo.js'
 import type { MesLibro } from './resultados.js'
 import type { Bufer } from './contable.js'
-import { mesNum } from './util.js'
+import { mesNum, miles } from './util.js'
 
 export interface CajaMes {
   cxp: number; dCxp: number; inventario: number; dInv: number; isrPagado: number; ptuPagada: number; bonoPagado: number
@@ -45,7 +45,7 @@ export function aportaciones(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes):
   if (L.principal) M.aportSocios += k.aportacionesSocios
   if (L.principal && M.ronda && M.ronda.mes === x.mes) {
     k.aportaciones += M.ronda.monto; M.dilucion = 1 - M.ronda.pct; fijaPct(M)
-    M.eventos.push({ mes: x.mes, tipo: 'ronda', ref: 'INV', valor: M.ronda.monto, texto: `Ronda semilla: ${Math.round(M.ronda.monto).toLocaleString('es-MX')} por ${(M.ronda.pct * 100).toFixed(0)}% de la holding (valor post ${Math.round(M.ronda.monto / M.ronda.pct).toLocaleString('es-MX')}); socios y bolsa se diluyen en la misma proporcion` })
+    M.eventos.push({ mes: x.mes, tipo: 'ronda', ref: 'INV', valor: M.ronda.monto, texto: `Ronda semilla: ${miles(Math.round(M.ronda.monto))} por ${(M.ronda.pct * 100).toFixed(0)}% de la holding (valor post ${miles(Math.round(M.ronda.monto / M.ronda.pct))}); socios y bolsa se diluyen en la misma proporcion` })
   }
   L.capitalSocial += k.aportaciones
 }
@@ -69,12 +69,12 @@ export function dividendos(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes): v
   const libres = Math.min(L.resultados - L.minoritario - L.reserva, cierre) - L.cajaRestringida
   const cajaMin = P.cajaMinMeses * x.gastoFijo
   if (un > 0 && !M.compat010 && (L.resultadosCierre ?? 0) <= 0) {
-    M.eventos.push({ mes: x.mes, tipo: 'dividendo_frenado', ref: x.libro, valor: Math.round(P.payout * un * 100) / 100, texto: `Dividendo frenado por LGSM art. 19: el ejercicio que aprueba la asamblea cierra con pérdidas acumuladas sin absorber (${Math.round(L.resultadosCierre ?? 0).toLocaleString('es-MX')})` })
+    M.eventos.push({ mes: x.mes, tipo: 'dividendo_frenado', ref: x.libro, valor: Math.round(P.payout * un * 100) / 100, texto: `Dividendo frenado por LGSM art. 19: el ejercicio que aprueba la asamblea cierra con pérdidas acumuladas sin absorber (${miles(Math.round(L.resultadosCierre ?? 0))})` })
   } else if (un > 0 && libres > 0) {
     const propuesto = P.payout * Math.max(0, un - k.reservaSep)
     k.dividendo = Math.max(0, Math.min(propuesto, libres, L.caja - L.deuda - cajaMin))
     if (k.dividendo > 0) repartir(M, L, x, k.dividendo, k.reservaSep)
-    else if (propuesto > 0) M.eventos.push({ mes: x.mes, tipo: 'dividendo_frenado', ref: x.libro === M.orden.find((id) => M.libros.get(id)!.principal) ? 'holding' : x.libro, valor: Math.round(propuesto * 100) / 100, texto: `Dividendo de ${Math.round(propuesto).toLocaleString('es-MX')} frenado: la caja quedaria debajo de ${P.cajaMinMeses} meses de gasto fijo o con deuda` })
+    else if (propuesto > 0) M.eventos.push({ mes: x.mes, tipo: 'dividendo_frenado', ref: x.libro === M.orden.find((id) => M.libros.get(id)!.principal) ? 'holding' : x.libro, valor: Math.round(propuesto * 100) / 100, texto: `Dividendo de ${miles(Math.round(propuesto))} frenado: la caja quedaria debajo de ${P.cajaMinMeses} meses de gasto fijo o con deuda` })
   }
   for (const vv of M.S.segmentos.filter((s) => s.libro === x.libro)) {
     const pend = L.minorPorPagar[vv.id] || 0
@@ -90,11 +90,17 @@ function repartir(M: Mundo, L: EstadoLibro, x: MesLibro, d: number, reservaSep: 
   if (L.principal) {
     M.cap.filas.forEach((f) => pago(M, x.mes, x.libro, f.id, 'dividendo', d * (M.pctSocio[f.id] ?? 0)))
     if (M.dilucion < 1) pago(M, x.mes, x.libro, 'INV', 'dividendo', d * (1 - M.dilucion))
-    M.eventos.push({ mes: x.mes, tipo: 'dividendo', ref: 'holding', valor: Math.round(d * 100) / 100, texto: `Dividendo decretado ${x.mes}: ${Math.round(d).toLocaleString('es-MX')} (reserva legal separada ${Math.round(reservaSep).toLocaleString('es-MX')}; ISR adicional 10% retenido a cada socio)` })
+    M.eventos.push({ mes: x.mes, tipo: 'dividendo', ref: 'holding', valor: Math.round(d * 100) / 100, texto: `Dividendo decretado ${x.mes}: ${miles(Math.round(d))} (reserva legal separada ${miles(Math.round(reservaSep))}; ISR adicional 10% retenido a cada socio)` })
   } else {
     libroCaso.accionistas.forEach((a) => pago(M, x.mes, x.libro, a.parte, 'dividendo', d * a.pct))
-    M.eventos.push({ mes: x.mes, tipo: 'dividendo', ref: x.libro, valor: Math.round(d * 100) / 100, texto: `Distribución de ${libroCaso.nombre} ${x.mes}: ${Math.round(d).toLocaleString('es-MX')} a sus dueños` })
+    M.eventos.push({ mes: x.mes, tipo: 'dividendo', ref: x.libro, valor: Math.round(d * 100) / 100, texto: `Distribución de ${libroCaso.nombre} ${x.mes}: ${miles(Math.round(d))} a sus dueños` })
   }
+}
+
+/** La última fila de finanzas de un libro, buscada desde el final: la del mes anterior está entre las últimas. */
+function filaPrevia(M: Mundo, libro: string): Mundo['finanzas'][number] | undefined {
+  for (let i = M.finanzas.length - 1; i >= 0; i--) if (M.finanzas[i]!.libro === libro) return M.finanzas[i]
+  return undefined
 }
 
 /** La línea revolvente: se dispone si la caja baja del mínimo operativo; se amortiza con lo que sobra del colchón. */
@@ -119,7 +125,7 @@ export function revolvente(M: Mundo, L: EstadoLibro, x: MesLibro, b: Bufer, ent:
     L.deuda -= amortizacion
     L.cajaCent += b.sale({ categoria: 'amortizacion_deuda', actividad: 'financiamiento', contraparte: 'banco', contraparteTipo: 'banco', entidad: ent }, amortizacion); L.caja = L.cajaCent / 100
   }
-  const prev = M.finanzas.filter((f) => f.libro === x.libro).at(-1)
-  if (disposicion > 0 && (!prev || prev.deuda === 0)) M.eventos.push({ mes: x.mes, tipo: 'deuda', ref: 'linea', valor: Math.round(disposicion * 100) / 100, texto: `Se dispone de la linea revolvente: la caja bajo de ${cajaMin.toLocaleString('es-MX')}` })
+  // solo con disposición se mira la fila previa: el primer mes con deuda avisa
+  if (disposicion > 0) { const prev = filaPrevia(M, x.libro); if (!prev || prev.deuda === 0) M.eventos.push({ mes: x.mes, tipo: 'deuda', ref: 'linea', valor: Math.round(disposicion * 100) / 100, texto: `Se dispone de la linea revolvente: la caja bajo de ${miles(cajaMin)}` }) }
   return { disposicion, amortizacion }
 }

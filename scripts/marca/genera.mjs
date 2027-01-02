@@ -228,20 +228,30 @@ const PARES = [
   ['gris.0', 'accent', 'blanco sobre naranja (PROHIBIDO por la marca)', 'prohibido'],
 ];
 
-/** Los de la vitrina (turno25.com): los nombres de su plantilla, con el token al que apuntan. */
+/**
+ * Los de la vitrina (turno25.com), con los nombres de su plantilla: se resuelven por `tokens.landing`, igual que los
+ * escribe `cssLanding()`. Si un alias cambia de token, la tabla mide el color que de verdad sale en el CSS.
+ */
 const PARES_VITRINA = [
-  ['naranja.700', 'gris.0', '--or-titular: la palabra naranja del titular (42-80 px, 800)', 'grande'],
-  ['naranja.800', 'gris.0', '--or-ink: texto naranja sobre blanco', 'texto'], ['naranja.800', 'gris.50', '--or-ink sobre papel (Turnito)', 'texto'],
-  ['naranja.800', 'naranja.50', '--or-ink sobre --or-soft (ceja, resultado)', 'texto'],
-  ['pizarra.500', 'gris.0', '--slate sobre blanco (nav, etiquetas)', 'texto'], ['pizarra.500', 'gris.50', '--slate sobre papel', 'texto'],
-  ['gris.600', 'gris.50', '--muted sobre papel', 'texto'], ['gris.900', 'naranja.500', 'tinta sobre el CTA', 'texto'],
-  ['gris.50', 'gris.950', 'texto sobre banda oscura', 'texto'], ['gris.400', 'gris.850', '--dark-muted en tarjeta oscura', 'texto'],
-  ['gris.300', 'gris.850', '--dark-etiqueta en tarjeta oscura (entregable, chips)', 'texto'],
-  ['naranja.300', 'gris.950', '--or-sobre-oscuro: texto naranja en banda oscura', 'texto'], ['naranja.300', 'gris.850', '--or-sobre-oscuro en tarjeta oscura', 'texto'],
-  ['naranja.500', 'gris.850', 'cifras naranjas del cierre (mono 700)', 'texto'],
-  ['gris.500', 'gris.950', '--dark-tenue: «/05» del contador y cierre antes de iluminarse (32-118 px)', 'grande'],
-  ['naranja.500', 'gris.0', 'naranja 500 como texto sobre blanco (PROHIBIDO: va en --or-ink)', 'prohibido'],
+  ['or-titular', 'white', 'la palabra naranja del titular (42-80 px, 800)', 'grande'],
+  ['or-ink', 'white', 'texto naranja sobre blanco', 'texto'], ['or-ink', 'paper', 'texto naranja sobre papel (Turnito)', 'texto'],
+  ['or-ink', 'or-soft', 'ceja y resultado', 'texto'],
+  ['slate', 'white', 'nav y etiquetas sobre blanco', 'texto'], ['slate', 'paper', 'nav y etiquetas sobre papel', 'texto'],
+  ['muted', 'paper', 'texto apagado sobre papel', 'texto'], ['ink', 'or', 'tinta sobre el CTA', 'texto'],
+  ['dark-texto', 'dark', 'texto sobre banda oscura', 'texto'], ['dark-muted', 'dark-card', 'texto apagado en tarjeta oscura', 'texto'],
+  ['dark-etiqueta', 'dark-card', 'entregable y chips en tarjeta oscura', 'texto'],
+  ['or-sobre-oscuro', 'dark', 'texto naranja en banda oscura', 'texto'], ['or-sobre-oscuro', 'dark-card', 'texto naranja en tarjeta oscura', 'texto'],
+  ['or', 'dark-card', 'cifras naranjas del cierre (mono 700)', 'texto'],
+  ['dark-tenue', 'dark', '«/05» del contador y cierre antes de iluminarse (32-118 px)', 'grande'],
+  ['or', 'white', 'naranja 500 como texto sobre blanco (PROHIBIDO: va en --or-ink)', 'prohibido'],
 ];
+
+/** `or-ink` → `naranja.800`, por el mismo camino que `cssLanding()`. Un alias que no existe es un error, no un gris. */
+function deLanding(alias, tokens) {
+  const ref = tokens.landing[alias];
+  if (!ref || alias.startsWith('_')) throw new Error(`alias de la landing desconocido: «${alias}»`);
+  return ref;
+}
 
 const UMBRAL = { texto: 4.5, grande: 3, contorno: 3 };
 export const cumple = (f) => f.nivel === 'prohibido' || f.ratio >= UMBRAL[f.nivel];
@@ -258,7 +268,10 @@ export function filasDeContraste(tokens, pares = PARES, vitrina = PARES_VITRINA)
     const d = (ref) => v(tokens.shadcn[ref]);
     filas.push({ tema: nombre, fg: 'destructive-foreground', bg: 'destructive', uso: 'botón destructivo', nivel: 'texto', ratio: contraste(d('destructive-foreground'), d('destructive')) });
   }
-  for (const [fg, bg, uso, nivel] of vitrina) filas.push({ tema: 'vitrina', fg, bg, uso, nivel, ratio: contraste(resuelve(fg, tokens), resuelve(bg, tokens)) });
+  for (const [fg, bg, uso, nivel] of vitrina) {
+    const [rf, rb] = [deLanding(fg, tokens), deLanding(bg, tokens)];
+    filas.push({ tema: 'vitrina', fg: `--${fg} (${rf})`, bg: `--${bg} (${rb})`, uso, nivel, ratio: contraste(resuelve(rf, tokens), resuelve(rb, tokens)) });
+  }
   return filas;
 }
 
@@ -297,14 +310,20 @@ function imprimeContraste(filas) {
   return malas.length ? 1 : 0;
 }
 
-/** La prueba de la prueba: un texto secundario en gris 400 (2,22:1 sobre papel) tiene que tumbar la tabla. */
+/**
+ * La prueba de la prueba: un texto secundario en gris 400 (2,22:1 sobre papel) tiene que tumbar la tabla, y también
+ * un alias de la landing que pasa a un token que no llega (`or-ink` en naranja 500: 2,14:1 sobre blanco).
+ */
 function pruebaContraste(tokens) {
   const sembrado = { ...tokens, temas: { ...tokens.temas, claro: { ...tokens.temas.claro, 'fg-2': 'gris.400' } } };
   const cae = filasDeContraste(sembrado).some((f) => f.tema === 'claro' && f.fg === 'fg-2' && !cumple(f));
+  const alias = { ...tokens, landing: { ...tokens.landing, 'or-ink': 'naranja.500' } };
+  const caeAlias = filasDeContraste(alias).some((f) => f.tema === 'vitrina' && f.fg.startsWith('--or-ink ') && !cumple(f));
   const limpio = filasDeContraste(tokens).every(cumple);
   console.log(`${cae ? '✓' : '✗'} siembra «fg-2 en gris.400» cazada por la tabla`);
+  console.log(`${caeAlias ? '✓' : '✗'} siembra «--or-ink en naranja.500» (el alias que escribe el CSS de la landing) cazada por la tabla`);
   console.log(`${limpio ? '✓' : '✗'} los tokens de hoy, sin siembra, cumplen`);
-  return cae && limpio ? 0 : 1;
+  return cae && caeAlias && limpio ? 0 : 1;
 }
 
 const esPrincipal = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);

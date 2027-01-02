@@ -44,6 +44,9 @@ export const SIEMBRAS: readonly Siembra[] = [
   { regla: 'precio_confirmado', que: 'un precio distinto del confirmado', base: NOGAL, aplica(e) { enCuerpo(e, '<p>Desde $99 MXN por persona</p>'); declara(e, 'precio', 'Desde $99 MXN por persona'); } },
   { regla: 'prueba_con_fuente', que: 'un testimonio inventado', base: CASA, aplica(e) { enCuerpo(e, '<blockquote>Nos cambió la vida</blockquote>'); declara(e, 'libre', 'Nos cambió la vida'); } },
   { regla: 'prueba_con_fuente', que: 'una cifra de clientes sin fuente', base: CASA, aplica(e) { enCuerpo(e, '<p>Más de 200 clientes confían en nosotros</p>'); declara(e, 'libre', 'Más de 200 clientes confían en nosotros'); } },
+  // El logo propio de la marca no es prueba social, pero solo el archivo que declara la referencia: estas dos lo prueban.
+  { regla: 'prueba_con_fuente', que: 'un logo de cliente junto al de la marca', base: CASA, aplica(e) { enCuerpo(e, '<img src="img/logo-acme.png" alt="logo de Acme">'); } },
+  { regla: 'prueba_con_fuente', que: 'el destino del logo propio en una marca cuya referencia no tiene logo', base: NOGAL, aplica(e) { enCuerpo(e, '<img src="marca/logo.svg" alt="logo">'); } },
   { regla: 'sin_cifras_de_ejemplo', que: '«140 facturas» de la guía, escondida en la meta descripción', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace('name="description" content="', 'name="description" content="140 facturas al mes. ')); } },
   { regla: 'sin_cifras_de_ejemplo', que: '«3,740 horas» escrita sin coma, en la revisión', base: CASA, aplica(e) { appendFileSync(join(e.dir, 'revision/pendientes.json'), ' 3740 horas recuperadas'); } },
   { regla: 'sin_patrones_oscuros', que: 'una cuenta regresiva', base: CASA, aplica(e) { enCuerpo(e, '<div data-cuenta="600">10:00</div>'); declara(e, 'fijo', '10:00'); } },
@@ -101,6 +104,7 @@ export const SIEMBRAS: readonly Siembra[] = [
   { regla: 'seo_completo', que: 'sin sitemap', base: CASA, aplica(e) { rmSync(join(e.dir, 'sitio/sitemap.xml')); } },
   { regla: 'seo_completo', que: 'una página de nicho sin enlace a sus hermanos', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace(/<nav class="pie__nav"[\s\S]*?<\/nav>/, '')); } },
   { regla: 'imagenes_con_procedencia', que: 'una imagen sin procedencia', base: CASA, aplica(e) { enCuerpo(e, '<img src="foto-de-internet.jpg" alt="">'); } },
+  { regla: 'imagenes_con_procedencia', que: 'un logo que se declara de la marca y no es el de la referencia', base: CASA, aplica(e) { cambia(proc(e), (t) => t.replace('logo-turno-25-recorte.svg', 'otro-logo.svg')); } },
   { regla: 'giro_regulado', que: 'giro de salud sin regla: sin veredicto, a una persona', base: ['sonrisa-norte', 'ortodoncia', 'descubre'], aplica() { /* el corpus ya lo trae */ } },
 ];
 

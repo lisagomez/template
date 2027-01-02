@@ -10,7 +10,7 @@
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdtempSync } from 'node:fs';
-import { join, resolve, dirname, extname, normalize } from 'node:path';
+import { join, resolve, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -45,9 +45,10 @@ export function armaVista() {
 export function sirve({ dir = join(SITIO, 'public'), puerto = 4325 } = {}) {
   const extra = cabeceras(readFileSync(join(SITIO, 'public/_headers'), 'utf8'));
   const servidor = createServer((req, res) => {
-    const ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let ruta;
+    try { ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end('ruta mal codificada'); return; }
     let archivo = normalize(join(dir, ruta));
-    if (!archivo.startsWith(dir)) { res.writeHead(403).end(); return; }
+    if (archivo !== dir && !archivo.startsWith(dir + sep)) { res.writeHead(403).end(); return; }
     if (existsSync(archivo) && statSync(archivo).isDirectory()) archivo = join(archivo, 'index.html');
     if (!existsSync(archivo)) { res.writeHead(404, extra).end('no existe'); return; }
     res.writeHead(200, { ...extra, 'Content-Type': TIPOS[extname(archivo)] ?? 'application/octet-stream' });

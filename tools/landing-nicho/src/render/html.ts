@@ -8,6 +8,7 @@ import { FIJOS, ROTULO_VIDEO } from '../generador.js';
 import { CAMPO_CASILLA, CAMPO_TRAMPA, VALOR_CASILLA } from '../contactos/campos.js';
 import { abreOscuro } from './disenos.js';
 import { archivoDeImagen } from './imagenes.js';
+import { destinoDeLogo } from './logo.js';
 import { figura, iconoReproducir } from './svg.js';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -198,7 +199,9 @@ function cabeza(spec: Especificacion): string {
 function cabecera(spec: Especificacion): string {
   const ruta = (r: string) => esc(relativa(spec.url.ruta, r));
   const migas = spec.pagina === 'nicho' && spec.etapa !== 'decide' ? `<nav class="migas" aria-label="${esc(spec.seo.migas[0]?.nombre ?? '')}"><ol>${spec.seo.migas.map((m) => `<li><a href="${ruta(m.ruta)}">${esc(m.nombre)}</a></li>`).join('')}</ol></nav>` : '';
-  return `<header class="marco cabecera"><a class="marca" href="${ruta('/')}">${esc(spec.marca.nombre)}</a>${migas}</header>`;
+  const logo = destinoDeLogo(spec.marca);
+  const marca = logo ? `<img src="${esc(logo)}" alt="${esc(spec.marca.nombre)}" height="28">` : esc(spec.marca.nombre);
+  return `<header class="marco cabecera"><a class="marca" href="${ruta('/')}">${marca}</a>${migas}</header>`;
 }
 
 function pie(spec: Especificacion): string {

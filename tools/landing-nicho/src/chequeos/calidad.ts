@@ -97,6 +97,7 @@ export const imagenesConProcedencia: Chequeo = (ctx) => {
     ...css.filter((u) => !conProcedencia.has(u)).map((u) => hallazgo(r, `imagen de fondo sin procedencia: ${u.slice(0, 80)}`, 'sitio/estilos.css')),
     ...imgs.filter((e) => conProcedencia.get(e.attrs.src ?? '')?.origen === 'generada-por-codigo' && RE_FOTO_REAL.test(e.attrs.alt ?? '')).map((e) => hallazgo(r, `una imagen generada se presenta como foto real: «${(e.attrs.alt ?? '').slice(0, 80)}»`)),
     ...p.imagenes.filter((i) => !i.licencia.trim()).map((i) => hallazgo(r, `sin licencia: ${i.ref}`, 'revision/procedencia.json')),
+    ...p.imagenes.filter((i) => i.origen === 'marca' && i.fuente !== p.ref.marca?.logo).map((i) => hallazgo(r, `se declara logo de la marca y no es el de la referencia: ${i.ref} (${i.fuente.slice(0, 80)})`, 'revision/procedencia.json')),
   ];
   return sale(h, `${imgs.length} imagen(es) y figuras por código, con procedencia`);
 };

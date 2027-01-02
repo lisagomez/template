@@ -58,6 +58,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .seccion{padding-block:3.5rem}
 .cabecera{padding-block:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .marca{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none;display:inline-flex;align-items:center;min-height:2.75rem}
+.marca img{display:block;height:1.75rem;width:auto}
 .migas{display:none;font-size:.875rem;color:var(--texto-suave)}
 .migas ol{display:flex;gap:.5rem}
 .migas li+li::before{content:"/";margin-right:.5rem}

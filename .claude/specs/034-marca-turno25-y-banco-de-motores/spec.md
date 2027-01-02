@@ -37,7 +37,10 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
   **Enmienda del 2027-01-01** (goal `docs/goals/marca-turno25-v2.md`, decisión del laboratorio al compilarlo): hay una
   sola marca y su fuente es la ficha oficial «Guía de color e identidad cromática» (Diseño 5 · V5.5) con la plantilla
   de turno25.com. La v1.0 queda como historia. Cambian RF-1 y RF-8, y el logo deja de estar sin elegir: es el
-  oficial V5.5 de la entrega. Lo demás sigue.
+  oficial V5.5 de la entrega. Lo demás sigue. El 2027-01-02 el laboratorio resolvió la única contradicción entre
+  la ficha y la entrega («basate en la entrega»): el isotipo es el Squircle [25] de la entrega, no el infinito que
+  dibuja la ficha, y el tamaño mínimo (96 × 28 px) y el área de respeto (0,375 de la altura) salen de la plantilla
+  de la entrega.
 - «La **marca** es el default de la casa en todas las apps. Los productos que salen con la marca de su cliente (el
   ERP marca blanca, por ejemplo) conservan su override» (goal §2).
 - El humanizer y los skills de Emil Kowalski los pidió el laboratorio; el reparto de la ronda 5 «**sustituye el
@@ -178,7 +181,8 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
 - RF-48: SI un hallazgo de interfaz es nuevo o sube contra el inventario de lo heredado, ENTONCES EL SISTEMA saldrá
   con 1.
 - RF-49: SI el texto sutil aparece en un tamaño menor que el texto grande de WCAG, ENTONCES EL SISTEMA lo contará
-  como hallazgo de interfaz.
+  como hallazgo de interfaz. (Retirado por la enmienda del 2027-01-01: `fg-3` pasa al pizarra, 5,27:1 sobre papel,
+  el texto sutil cumple en cualquier tamaño y la regla `sutil-chico` sale del revisor.)
 - RF-50: SI se pide reescribir la línea base de la interfaz y algún hallazgo subió, ENTONCES EL SISTEMA se negará a
   reescribirla.
 - RF-51: CUANDO corre la validación, EL SISTEMA revisará la voz de las superficies de la marca con ocho patrones, y
@@ -247,8 +251,10 @@ declara la firma del CDC es «ninguna». La tabla sale del goal (§8), de la fir
 
 ## Fuera de alcance
 
-- El logotipo: hay tres direcciones y ninguna está elegida. Se usa el wordmark tipográfico de la v1.0.
-- La v1.1 de la marca: subir `fg-3`, adoptar los estados oscuros derivados y las curvas de Emil Kowalski.
+- El logotipo: hay tres direcciones y ninguna está elegida. Se usa el wordmark tipográfico de la v1.0. (Lo supera la
+  enmienda del 2027-01-01: el logo es el oficial V5.5 de la entrega.)
+- La v1.1 de la marca: subir `fg-3`, adoptar los estados oscuros derivados y las curvas de Emil Kowalski. (La
+  enmienda del 2027-01-01 lo trae a la v2: `fg-3` en el pizarra, los oscuros derivados y las dos curvas de Emil.)
 - Migrar a Turno 25 Ágora, Soporte SAP, Recepción o el portal de clínicas, y el resto del color heredado del
   inventario.
 - Redesplegar cualquier superficie (la vitrina en Vercel, la mesa en Cloudflare).
