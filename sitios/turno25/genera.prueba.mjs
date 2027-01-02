@@ -123,7 +123,7 @@ test('el titular sin parte *destacada* no pasa el esquema', () => {
 
 test('las marcas del titular se vuelven <em> y .sl, y el resto del texto queda libre', () => {
   const html = genera(sitioDePrueba()).find((p) => p.ruta === '/cotizador/').html;
-  assert.ok(html.includes('<h1 class="split">Recupera la <em>hora 25</em>: cotiza en <span class="sl">minutos</span>, no en días</h1>'));
+  assert.ok(html.includes('<h1 class="split v-titular">Recupera la <em>hora 25</em>: cotiza en <span class="sl">minutos</span>, no en días</h1>'));
 });
 
 test('la sección de proceso solo aparece donde el mensaje la trae', () => {
@@ -191,4 +191,26 @@ test('ningún id se repite dentro de una página', () => {
     const repetidos = ids.filter((id, i) => ids.indexOf(id) !== i);
     assert.deepEqual(repetidos, [], `${p.ruta}: ${repetidos.join(', ')}`);
   }
+});
+
+/** Los trazos (`d`) de un símbolo de la plantilla o de un SVG entero. */
+const trazos = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+const simbolo = (html, id) => {
+  const i = html.indexOf(`<symbol id="${id}"`);
+  return i === -1 ? '' : html.slice(i, html.indexOf('</symbol>', i));
+};
+/** Lo que el lockup de la plantilla trae y el recorte oficial no: tiene que estar vacío. */
+export const trazosAjenos = (plantilla, oficial) => {
+  const del = new Set(trazos(oficial));
+  const suyos = trazos(simbolo(plantilla, 'logo-turno25-light'));
+  return suyos.length ? suyos.filter((d) => !del.has(d)) : ['la plantilla no trae el símbolo logo-turno25-light'];
+};
+
+test('el logo de la plantilla es el oficial: cada trazo del lockup está en el recorte de la entrega (una sola fuente)', () => {
+  const plantilla = readFileSync(join(AQUI, 'plantilla/index.html'), 'utf8');
+  const oficial = readFileSync(join(AQUI, 'public/assets/brand/logo-turno-25-recorte.svg'), 'utf8');
+  assert.deepEqual(trazosAjenos(plantilla, oficial), []);
+  // Contraprueba: un trazo retocado a mano en la plantilla se caza.
+  const retocada = plantilla.replace('M 597.30 72.25 H 687.33', 'M 597.30 72.25 H 690.00');
+  assert.equal(trazosAjenos(retocada, oficial).length, 1);
 });

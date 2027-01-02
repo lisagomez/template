@@ -5624,3 +5624,71 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **la capa B** la decide el laboratorio.
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (`verify:gobernanza` con siembras y contrapruebas; sin skill no hay capa A que tocar; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
+
+### 2027-01-01 — marca Turno 25 v2: una sola marca desde la ficha oficial y la plantilla de turno25.com, el marco de Emil como doctrina de movimiento y un registro de vitrina medido — radio: design-system y plantilla (re-auditoría), dos revisores que cambian (`revisa:interfaz` y `marca:contraste`) y el manifiesto de gates (`generados` suma una ruta y `revisa:interfaz` reescribe su guarda: CDC completo); sin modelo, skill, prompt, `settings.json` ni gates nuevos o apagados
+
+- **Cambio**:
+  1. `tokens.json` pasa a `2.0.0`, desde la ficha oficial (`#FF9900`, `#666666`, blanco) y el `:root` de la plantilla:
+     naranja 50-900 con sus anclas, grises fríos, pizarra, los colores de Turnito y el aviso movido al amarillo
+     (`#E0B000`); `fg-3` es el pizarra (5,27:1 sobre papel); Plus Jakarta Sans e IBM Plex Mono; movimiento en dos
+     registros (interfaz: la curva de salida de Emil, entrada-salida de Emil, 160/200/250 ms; vitrina: sus duraciones,
+     distancias, escalón, resorte, desenfoques, tope de 3 bucles); una sección `landing` con los nombres de la plantilla
+     y otra `logo` con sus archivos;
+  2. el generador (`scripts/marca/genera.mjs`) suma una salida, el CSS de turno25.com (`@font-face` locales y el `:root`
+     de la plantilla con tripletes RGB para las transparencias), copia las fuentes a la landing y su `--comprueba` las
+     compara byte a byte. `--contraste` pasa a tabla por nivel (texto, grande, contorno, prohibido), falla si un par
+     permitido no llega, y trae `--prueba`;
+  3. fuentes vendorizadas en `src/app/fuentes/` con `ORIGEN.md` (fuente oficial, commit o versión, integridad npm y
+     sha256), OFL al lado; sale Source Sans 3;
+  4. turno25.com: sin Google Fonts (CSP `font-src 'self'`, sin `fonts.googleapis.com` en `style-src`); el CSS de la
+     plantilla sin colores, familias ni valores de movimiento escritos a mano; `vitrina.css` con los patrones de
+     vitrina; `sitio.js` lee las curvas con CustomEase (vendorizado de `gsap@3.13.0`, integridad comprobada), pausa los
+     bucles fuera de pantalla y con el botón, y las cifras caen por dígito; el fondo CPQ y las páginas legales pasan a
+     la paleta; correcciones de Emil (sin `transition: all`, respuesta al presionar, progreso en `scaleX`, campos de
+     16 px) y el carril del recorrido recortado a su columna;
+  5. `revisa:interfaz`: alcance de turno25.com sin inventario (curvas y duraciones sueltas, color fuera de la paleta,
+     fuente externa y las de movimiento), la regla `vitrina-en-interfaz` en `src/` salvo el muestrario, sale
+     `sutil-chico` (su motivo, el 4,04:1 de `fg-3`, ya no existe). Cada regla nueva con su siembra;
+  6. `.claude/gates.json`: el artefacto `marca-turno25` de `generados` suma `sitios/turno25/public/assets/css/marca.generada.css`
+     y `src/app/fuentes/*` en sus fuentes; la guarda de `revisa:interfaz` describe su alcance nuevo. Ningún gate entra,
+     sale, se apaga ni cambia de comando;
+  7. la app en v2: `layout.tsx` carga las familias nuevas, el `Button` compartido responde al presionar, la capa del
+     laboratorio y su composición llevan el naranja nuevo, y el muestrario vivo entra en `/laboratorio-marca`, con su
+     enchufe (una sola intención, `muestrario.abre`, de solo lectura) y su asiento en el inventario (`TPL-marca-turno25`
+     lo cubre);
+  8. consumidores: `tools/landing-nicho` (la galería saca su `:root` de los tokens; el logo oficial en lugar de
+     `null`; la regla dura «neutros cálidos» pasa a «neutros fríos de la ficha oficial», también en
+     `docs/goals/landing-nicho-casa.json`, cuya aprobación del 2026-11-05 cubre promesas y nichos, no la marca) y sus
+     pruebas;
+  9. `turno-25.md` reescrito a v2 con capturas nuevas; el README de design systems lo refleja;
+  10. scripts nuevos: `marca:vitrina` (bucles, CSP, red, movimiento reducido, cuadros y el muestrario, con
+      `--contraprueba`) y `marca:sirve-landing`; `marca:capturas` acepta `--vista`.
+- **Por qué**:
+  - el spec `docs/goals/marca-turno25-v2.md`, compilado con el laboratorio el 2027-01-01: marca única (no hay dos
+    naranjas en la casa) y la landing en la misma rama. Publicarla sigue siendo un gate aparte;
+  - la app usaba la guía v1.0 y turno25.com la ficha oficial: dos naranjas, dos familias y dos juegos de neutros.
+- **Evidencia** (2027-01-01, worktree `marca/turno25-v2`):
+  - `marca:contraste`: 55 pares permitidos en su nivel y 3 prohibidos, declarados. `--prueba` caza la siembra;
+  - `revisa:interfaz`: 764 archivos de `src/` sin nada que suba y 13 de turno25.com con 0 hallazgos; `--prueba` con 11
+    de 11 reglas de `src/` y 8 de 8 de la vitrina cazadas, sin falsos positivos;
+  - `marca:vitrina`: cero peticiones fuera de localhost, cero errores de consola y cero violaciones de CSP en `/` y
+    `/cotizador/` a 1440 y 375 px; como mucho 3 bucles a la vez y ninguno fuera de pantalla (la contraprueba da rojo);
+    con movimiento reducido, cero animaciones; 60 cuadros por segundo en la emulación móvil, sin tareas largas;
+  - naranja por captura: interfaz 0,31-4,73 %, vitrina 0,32-7,74 %;
+  - `genera.prueba.mjs` 26/26 (una nueva: el lockup de la plantilla es el del recorte oficial, con contraprueba);
+    `landing-nicho` 314/314; `verifica-generados` 81 comprobaciones y 8 siembras; `verify:gobernanza` 185/185;
+    regresión de capa A 265/265;
+  - el `validate` completo tras el commit: lo cita el PR.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - **el isotipo de la ficha**: la ficha dibuja un infinito rotado 90°; la entrega y la plantilla usan el Squircle
+    [25] V5.5, que es el que toma la v2;
+  - **área de respeto (0,375 de la altura) y tamaño mínimo (96 px)** del logo, medidos en la plantilla y no escritos
+    en la ficha;
+  - **el aviso de privacidad v1.2** sigue declarando Google Fonts; tras la v2 declara de más. Quitar la línea es del
+    laboratorio y su abogado;
+  - **publicar turno25.com** es un gate aparte: `despliega.sh` no se corrió, ni en `--dry-run`. Nada salió del repo;
+  - **la rama `plataforma/marca-turno25`**, sin fusionar ni PR, copia las fuentes v1.0 y suma otra salida al generador:
+    chocará si algún día se fusiona;
+  - **la capa B** la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A 265/265; `verify:gobernanza` 185/185; siembras y contrapruebas de los dos revisores, de `marca:vitrina` y de la prueba del logo; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR

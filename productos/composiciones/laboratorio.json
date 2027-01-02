@@ -4,7 +4,7 @@
   "marca": {
     "nombre": "Laboratorio de la fábrica",
     "asistente": "Brújula",
-    "acento": "#F26419",
+    "acento": "#FF9900",
     "saludo": "Te llevo a lo que necesites de la fábrica: dime qué quieres hacer."
   },
   "funciones": [

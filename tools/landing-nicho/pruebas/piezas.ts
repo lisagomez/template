@@ -57,11 +57,11 @@ test('marca: los tres estados', () => {
 
 test('Turno 25: la marca sale de los tokens y trae sus seis reglas, y su texto sobre naranja es tinta', () => {
   const m = inquilinos.get('turno-25')!.marca as MarcaResuelta;
-  assert.equal(m.colores.acento, '#F26419');
-  assert.equal(m.colores.sobreAcento, '#141312');
+  assert.equal(m.colores.acento, '#FF9900');
+  assert.equal(m.colores.sobreAcento, '#1D1D1F');
   assert.equal(m.reglasDuras.length, 6);
   assert.equal(m.conflictos.length, 0);
-  assert.equal(m.logo, null, 'aún no hay logo y no se inventa');
+  assert.equal(m.logo, 'sitios/turno25/public/assets/brand/logo-turno-25-oficial.svg', 'el logo oficial, leído de su fuente única: no se inventa');
 });
 
 test('Turno 25: una regla dura sin versión comprobable tumba la carga, no se tira en silencio', () => {
@@ -123,7 +123,7 @@ test('cada promesa tiene dueño: todo claim del paquete con su procedencia', asy
   assert.ok(s.imagenes.every((i) => i.licencia && i.fuente));
 });
 
-test('lo que falta queda POR CONFIRMAR: Turno 25 sin dominio, logo ni precio; su acción es el formulario firmado', async () => {
+test('lo que falta queda POR CONFIRMAR: Turno 25 sin dominio ni precio (el logo ya es el oficial); su acción es el formulario firmado', async () => {
   const s = await especificacion('turno-25', 'despachos-contables', 'compara');
   assert.ok(s.pendientes.includes('El dominio'));
   // AISIA del 2026-11-10: Turno 25 capta con formulario (nombre, correo, empresa y teléfono opcional), ya no con una liga de agenda.
@@ -131,7 +131,7 @@ test('lo que falta queda POR CONFIRMAR: Turno 25 sin dominio, logo ni precio; su
   const f = s.bloques.find((b) => b.tipo === 'cierre')?.formulario;
   assert.deepEqual(f?.campos.map((c) => [c.nombre, c.requerido]), [['nombre', true], ['correo', true], ['empresa', true], ['telefono', false]]);
   assert.equal(f?.action, '/formulario');
-  assert.ok(s.pendientes.some((p) => p.startsWith('El logo')));
+  assert.ok(!s.pendientes.some((p) => p.startsWith('El logo')), 'el logo oficial existe: ya no queda por confirmar');
   assert.ok(s.pendientes.includes('El precio orientativo'));
   assert.ok(s.url.canonica.includes('.invalid'), 'ningún dominio inventado');
   assert.ok(!JSON.stringify(s.bloques).includes('Liga de agenda'), 'ya no queda una liga de agenda por confirmar en la página');
@@ -180,7 +180,7 @@ test('portable: sin dependencias de terceros en tiempo de ejecución', async () 
 
 test('todo dato se escapa: una ranura con marcado sale como texto', async () => {
   const s = await especificacion('turno-25', 'despachos-contables', 'descubre', { 'hero.bajada': '<script>alert(1)</script>' });
-  const html = renderiza(s, { 'fuentes/source-sans-3-latin-variable.woff2': new Uint8Array(1), 'fuentes/ibm-plex-mono-latin-500.woff2': new Uint8Array(1) }).get('sitio/index.html') as string;
+  const html = renderiza(s, { 'fuentes/plus-jakarta-sans-variable.woff2': new Uint8Array(1), 'fuentes/ibm-plex-mono-latin1-500.woff2': new Uint8Array(1) }).get('sitio/index.html') as string;
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /&lt;script&gt;/);
 });

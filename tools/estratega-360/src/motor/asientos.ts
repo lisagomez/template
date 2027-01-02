@@ -16,21 +16,13 @@ const TIPO_COBRO: Record<string, { categoria: string; tipo: ContraparteTipo }> =
   aseguradora: { categoria: 'cobro_aseguradora', tipo: 'aseguradora' }, paciente: { categoria: 'cobro_paciente', tipo: 'paciente' },
 }
 
-/** Los pagadores que pagan por cápita en alguna línea: se calcula una vez por corrida, no una vez por cobro. */
-const CAPITA = new WeakMap<Caso, Set<string>>()
-function pagaPorCapita(c: Caso): Set<string> {
-  let s = CAPITA.get(c)
-  if (!s) { s = new Set(c.lineas.flatMap((l) => l.monetizacion.filter((m) => m.modalidad === 'capita').map((m) => m.pagador))); CAPITA.set(c, s) }
-  return s
-}
-
 export const entidadDe = (c: Caso, libro: string): string => c.libros.find((l) => l.id === libro)!.entidad
 
 export function asientaCobros(M: Mundo, x: MesLibro, cob: Cobranza, b: Bufer, anticipos: number): void {
   const ent = entidadDe(M.S, x.libro)
   for (const k of cob.cobros) {
     const pg = M.S.pagadores.find((p) => p.id === k.pagador)!
-    const capita = pagaPorCapita(M.S).has(pg.id)
+    const capita = M.S.lineas.some((l) => l.monetizacion.some((m) => m.pagador === pg.id && m.modalidad === 'capita'))
     const t = TIPO_COBRO[pg.tipo] ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const }
     b.entra({ categoria: capita ? 'cobro_capita' : t.categoria, actividad: 'operacion', contraparte: pg.id, contraparteTipo: t.tipo, entidad: ent, mesServicio: k.mesServicio }, k.monto)
   }
@@ -49,11 +41,8 @@ export function asientaProveedores(M: Mundo, L: EstadoLibro, x: MesLibro, k: Caj
   // lo comprado por categoría: lo devengado, más la reposición de inventario en la categoría que se inventaría
   const dev: Record<string, number> = { ...x.T.costoPorCat, adquisicion: x.T.adquisicion, comisiones: x.comisiones }
   dev[inventariable] = (dev[inventariable] ?? 0) + k.dInv
-  // las categorías de lo devengado y, detrás, las que traían CxP del mes anterior: el mismo orden que un Set de las dos
-  const cats = Object.keys(dev)
-  let base = 0
-  for (const c of cats) base += dev[c]!
-  for (const c of Object.keys(L.cxpPrevPorCat)) if (!Object.hasOwn(dev, c)) cats.push(c)
+  const base = Object.values(dev).reduce((a, v) => a + v, 0)
+  const cats = [...new Set([...Object.keys(dev), ...Object.keys(L.cxpPrevPorCat)])]
   const nuevo: Record<string, number> = {}
   for (const c of cats) nuevo[c] = base > 0 ? k.cxp * (dev[c] ?? 0) / base : 0
   if (x.registrado) {
@@ -68,9 +57,7 @@ export function asientaProveedores(M: Mundo, L: EstadoLibro, x: MesLibro, k: Caj
     const tipo: ContraparteTipo = c === 'comisiones' ? 'parte' : 'proveedor'
     b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: tipo, entidad: ent }, pagado)
   }
-  const sigue: Record<string, number> = {}
-  for (const c of Object.keys(nuevo)) if (Math.abs(nuevo[c]!) > 1e-9) sigue[c] = nuevo[c]!
-  L.cxpPrevPorCat = sigue
+  L.cxpPrevPorCat = Object.fromEntries(Object.entries(nuevo).filter(([, v]) => Math.abs(v) > 1e-9))
 }
 
 /** Nómina, transversales, honorarios, gastos fijos, bono, impuestos y retenciones. */

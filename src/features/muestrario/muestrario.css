@@ -1,0 +1,55 @@
+/*
+ * Demos del registro de INTERFAZ en el muestrario: lo que Tailwind 3.4 no escribe solo (@starting-style, el origen
+ * de un popover, clip-path con su transición). Solo variables de los tokens: revisa:interfaz vigila este archivo.
+ */
+.mu-popover {
+  transform-origin: top left;
+  transition: opacity var(--t25-dur-base) var(--t25-ease-salida), transform var(--t25-dur-base) var(--t25-ease-salida);
+}
+.mu-popover[data-abierto='false'] {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+.mu-tooltip {
+  transition: opacity var(--t25-dur-rapida) var(--t25-ease-salida), transform var(--t25-dur-rapida) var(--t25-ease-salida);
+  transform-origin: bottom center;
+}
+.mu-tooltip[data-visible='false'] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.mu-tooltip[data-instantaneo='true'] {
+  transition-duration: 0ms;
+}
+
+.mu-entra {
+  transition: opacity var(--t25-dur-base) var(--t25-ease-salida), transform var(--t25-dur-base) var(--t25-ease-salida);
+}
+@starting-style {
+  .mu-entra {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Asimetría: abre en `lenta`, cierra en `rapida`. La transición vive en cada estado. */
+.mu-panel {
+  transition: opacity var(--t25-dur-rapida) var(--t25-ease-salida), transform var(--t25-dur-rapida) var(--t25-ease-salida);
+}
+.mu-panel[data-abierto='true'] {
+  transition-duration: var(--t25-dur-lenta);
+}
+.mu-panel[data-abierto='false'] {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.mu-recorte {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--t25-dur-lenta) var(--t25-ease-entrada-salida);
+}
+.mu-recorte[data-visible='true'] {
+  clip-path: inset(0 0 0 0);
+}

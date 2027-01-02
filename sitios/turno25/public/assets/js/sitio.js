@@ -1,7 +1,42 @@
 {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, CustomEase);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  // Colores, curvas y duraciones salen de los tokens (/assets/css/marca.generada.css, generado): aquí no hay ninguno
+  // suelto. GSAP recibe las mismas curvas que el CSS por CustomEase, de la misma versión (3.13.0).
+  const raizCss = getComputedStyle(document.documentElement);
+  const tok = n => raizCss.getPropertyValue(n).trim();
+  const seg = n => parseFloat(tok(n)) / (tok(n).endsWith('ms') ? 1000 : 1);
+  const curva = (nombre, variable) => CustomEase.create(nombre, tok(variable).replace(/^cubic-bezier\(|\)$/g, ''));
+  const SALIDA = curva('t25Salida', '--t25-ease-salida');
+  const RESPIRA = curva('t25Respiracion', '--t25-vitrina-ease-respiracion');
+  const C = {
+    or: tok('--or'), orSoft: tok('--or-soft'), slate: tok('--slate'), line: tok('--line'), lineStrong: tok('--line-strong'),
+    white: tok('--white'), trazo: tok('--dark-trazo'), pin: tok('--dark-muted'),
+  };
+
+  // Bucles (movimiento que se repite solo): cada uno se registra con su elemento. Fuera de pantalla se pausa, y el
+  // botón de pausa los para todos (WCAG 2.2.2). `data-bucle-activo` dice si corre: lo lee la medición del tope.
+  const bucles = new Map();
+  const pausaGlobal = () => document.documentElement.hasAttribute('data-v-pausa');
+  const aplica = el => {
+    const b = bucles.get(el);
+    const activo = b.visible && !pausaGlobal();
+    b.tweens.forEach(t => (activo ? t.resume() : t.pause()));
+    el.classList.toggle('v-fuera', !b.visible);
+    el.dataset.bucleActivo = String(activo);
+  };
+  const vista = new IntersectionObserver(es => es.forEach(e => {
+    const b = bucles.get(e.target);
+    if (b) { b.visible = e.isIntersecting; aplica(e.target); }
+  }));
+  const registra = (el, tweens = []) => {
+    if (!el) return;
+    bucles.set(el, { tweens, visible: true });
+    aplica(el);
+    vista.observe(el);
+  };
 
   // Procesador central en el Hero construido con la geometría exacta Squircle G² y vectores V5.5
   const NS = 'http://www.w3.org/2000/svg';
@@ -33,22 +68,22 @@
       }
       x += px*l3; y += py*l3; pts.push([x,y]);
       const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L');
-      mk('path', {d, fill:'none', stroke:'#DFDFE6', 'stroke-width':2.1, 'stroke-linejoin':'round'}, base);
+      mk('path', {d, fill:'none', stroke:C.line, 'stroke-width':2.1, 'stroke-linejoin':'round'}, base);
       const mid = pts[2];
       traces.push({d, mid});
-      mk('circle', {cx:mid[0], cy:mid[1], r:4.5, fill:'#FFFFFF', stroke:'#C4C4CE', 'stroke-width':2, class:'via'}, vias);
+      mk('circle', {cx:mid[0], cy:mid[1], r:4.5, fill:C.white, stroke:C.lineStrong, 'stroke-width':2, class:'via'}, vias);
     }
   });
 
-  // Nodos satélite estilo tarjeta elevada Opción 5 con pestaña viva #FF9900
+  // Nodos satélite estilo tarjeta elevada con la pestaña naranja de la marca
   for (let k = 0; k < 7; k++) {
     const a = R(0, Math.PI*2), r = R(290, 590), x = CX + Math.cos(a)*r, y = CY + Math.sin(a)*r*0.74, w = R(46, 82), h = R(34, 54);
     const g = mk('g', {class:'mini'}, chips);
-    mk('rect', {x:x-w/2, y:y-h/2, width:w, height:h, rx:10, fill:'#FFFFFF', stroke:'#9A9AA4', 'stroke-width':1.6}, g);
-    mk('path', {d:`M${x-w/2},${y-h/2+10} a10,10 0 0 1 10,-10 h${w*0.32} v${h*0.26} a5,5 0 0 1 -5,5 h${-w*0.32-5} z`, fill:'#FF9900'}, g);
+    mk('rect', {x:x-w/2, y:y-h/2, width:w, height:h, rx:10, fill:C.white, stroke:C.pin, 'stroke-width':1.6}, g);
+    mk('path', {d:`M${x-w/2},${y-h/2+10} a10,10 0 0 1 10,-10 h${w*0.32} v${h*0.26} a5,5 0 0 1 -5,5 h${-w*0.32-5} z`, fill:C.or}, g);
     for (let j = 0; j < 4; j++) {
-      mk('rect', {x:x-w/2+9+j*(w-18)/3-2, y:y+h/2+1, width:4, height:6, rx:1, fill:'#B4B4BE'}, g);
-      mk('rect', {x:x-w/2+9+j*(w-18)/3-2, y:y-h/2-7, width:4, height:6, rx:1, fill:'#B4B4BE'}, g);
+      mk('rect', {x:x-w/2+9+j*(w-18)/3-2, y:y+h/2+1, width:4, height:6, rx:1, fill:C.pin}, g);
+      mk('rect', {x:x-w/2+9+j*(w-18)/3-2, y:y-h/2-7, width:4, height:6, rx:1, fill:C.pin}, g);
     }
   }
 
@@ -57,60 +92,72 @@
   for (let i = 0; i < 7; i++) {
     const o = -S/2 + 30 + i*(S-60)/6;
     [[o,-S/2-12,6,11],[o,S/2+1,6,11],[-S/2-12,o,11,6],[S/2+1,o,11,6]].forEach(([a,b,w,h]) =>
-      mk('rect', {x:CX+a-(w===6?3:0), y:CY+b-(h===6?3:0), width:w, height:h, rx:2, fill:'#8E8E96'}, mainG)
+      mk('rect', {x:CX+a-(w===6?3:0), y:CY+b-(h===6?3:0), width:w, height:h, rx:2, fill:C.trazo}, mainG)
     );
   }
-  mk('rect', {x:CX-S/2-3, y:CY-S/2-3, width:S+6, height:S+6, rx:52, fill:'none', stroke:'#FF9900', 'stroke-width':2.2, opacity:0.45, class:'edge', filter:'url(#cglow)'}, mainG);
+  mk('rect', {x:CX-S/2-3, y:CY-S/2-3, width:S+6, height:S+6, rx:52, fill:'none', stroke:C.or, 'stroke-width':2.2, opacity:0.45, class:'edge', filter:'url(#cglow)'}, mainG);
   const chipWrap = mk('g', {filter:'url(#chipShadow)'}, mainG);
   mk('use', {href:'#isotipo-v55', x:CX-S/2, y:CY-S/2, width:S, height:S}, chipWrap);
 
   // Partículas de datos
   for (let k = 0; k < 64; k++) {
-    mk('circle', {cx:CX, cy:CY, r:R(1.2, 2.8), fill:k%3 ? '#FF9900' : '#666666', opacity:0, class:'pt'}, parts);
+    mk('circle', {cx:CX, cy:CY, r:R(1.2, 2.8), fill:k%3 ? C.or : C.slate, opacity:0, class:'pt'}, parts);
   }
 
   // Animación tipográfica del título por palabra preservando <em> y <span>
   const h1 = $('.hero h1');
   h1.querySelectorAll('em, .sl').forEach(e => {
-    const cls = e.className ? ` class="${e.className}"` : '';
+    const cls = ` class="${e.className || 'v-asienta'}"`;
     const tag = e.tagName.toLowerCase();
     e.outerHTML = e.textContent.split(' ').map(w => `<${tag}${cls}>${w}</${tag}>`).join(' ');
   });
   h1.innerHTML = h1.innerHTML.split(/ (?![^<]*>)/).map(w => '<span class="w"><span>' + w + '</span></span>').join(' ');
+  // La entrada del titular es CSS (vitrina.css: v-titular y v-asienta): corre fuera del hilo principal mientras la
+  // página carga y arma el circuito. Aquí solo se numera cada palabra para su escalón.
+  h1.querySelectorAll('.w').forEach((w, i) => {
+    w.firstElementChild.style.setProperty('--v-i', i);
+    const asienta = w.querySelector('.v-asienta');
+    if (asienta) asienta.style.setProperty('--v-i', i);
+  });
 
   const mm = gsap.matchMedia();
   mm.add({ok: '(prefers-reduced-motion: no-preference)'}, () => {
-    gsap.timeline()
-      .from('.hero .w > span', {yPercent:112, duration:0.75, stagger:0.045, ease:'power4.out'})
-      .from('.hero .eb, .hero .lead, .hero .cta, .hero .trust-pills', {opacity:0, y:16, duration:0.55, stagger:0.07, ease:'power3.out'}, 0.15)
-      .fromTo('.cz1', {scale:2.0, opacity:0, svgOrigin:CX+' '+CY}, {scale:1, opacity:1, svgOrigin:CX+' '+CY, duration:1.8, ease:'power3.out'}, 0);
+    gsap.fromTo('.cz1', {scale:2.0, opacity:0, svgOrigin:CX+' '+CY}, {scale:1, opacity:1, svgOrigin:CX+' '+CY, duration:1.8, ease:SALIDA});
 
+    // El circuito vivo del hero es UN bucle ambiental (cuenta uno para el tope): sus piezas se pausan juntas.
+    const circuito = [];
     gsap.set(['.cz2','.cz3','.halo'], {svgOrigin:CX+' '+CY});
-    gsap.to('.cz3', {scale:1.05, duration:5.5, yoyo:true, repeat:-1, ease:'sine.inOut'});
+    circuito.push(gsap.to('.cz3', {scale:1.05, duration:5.5, yoyo:true, repeat:-1, ease:RESPIRA}));
     gsap.to('.cz2', {scale:1.75, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
 
     traces.forEach(tr => {
-      const p = mk('path', {d:tr.d, fill:'none', stroke:'#FF9900', 'stroke-width':2.8, 'stroke-linecap':'round'}, glowG);
+      const p = mk('path', {d:tr.d, fill:'none', stroke:C.or, 'stroke-width':2.8, 'stroke-linecap':'round'}, glowG);
       const L = p.getTotalLength(), len = R(50,115), out = Math.random() < 0.72;
       p.setAttribute('stroke-dasharray', len + ' ' + (L + len));
-      gsap.fromTo(p, {strokeDashoffset: out ? len : -L}, {strokeDashoffset: out ? -L : len, duration: L/R(270,430), ease:'none', repeat:-1, repeatDelay:R(0.4,3.4), delay:R(0,3.6)});
+      circuito.push(gsap.fromTo(p, {strokeDashoffset: out ? len : -L}, {strokeDashoffset: out ? -L : len, duration: L/R(270,430), ease:'none', repeat:-1, repeatDelay:R(0.4,3.4), delay:R(0,3.6)}));
     });
 
-    gsap.to('.via', {stroke:'#FF9900', fill:'#FFF7EB', duration:0.28, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true, repeatDelay:3.8}});
-    gsap.fromTo('.edge', {opacity:0.2}, {opacity:0.85, duration:1.6, yoyo:true, repeat:-1, ease:'sine.inOut'});
-    gsap.fromTo('.halo', {opacity:0.55, scale:0.9}, {opacity:1, scale:1.12, duration:2.8, yoyo:true, repeat:-1, ease:'sine.inOut'});
-    gsap.to('.mini', {y:-4, duration:1.9, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true}, ease:'sine.inOut'});
+    circuito.push(
+      gsap.to('.via', {stroke:C.or, fill:C.orSoft, duration:0.28, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true, repeatDelay:3.8}}),
+      gsap.fromTo('.edge', {opacity:0.2}, {opacity:0.85, duration:1.6, yoyo:true, repeat:-1, ease:RESPIRA}),
+      gsap.fromTo('.halo', {opacity:0.55, scale:0.9}, {opacity:1, scale:1.12, duration:seg('--t25-vitrina-dur-respiracion'), yoyo:true, repeat:-1, ease:RESPIRA}),
+      gsap.to('.mini', {y:-4, duration:1.9, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true}, ease:RESPIRA}),
+    );
 
     $$('.pt').forEach(c => {
       const a = R(0, Math.PI*2), r1 = R(650, 1050), dur = R(3.2, 6.8);
-      gsap.timeline({repeat:-1, delay:R(0, 5.5)})
+      // Las partículas aceleran al alejarse (power2.in): es movimiento ambiental, no la respuesta a una acción, que es
+      // donde Emil prohíbe empezar lento.
+      circuito.push(gsap.timeline({repeat:-1, delay:R(0, 5.5)})
         .fromTo(c, {attr:{cx:CX+Math.cos(a)*S*0.58, cy:CY+Math.sin(a)*S*0.58}, opacity:0}, {attr:{cx:CX+Math.cos(a)*r1, cy:CY+Math.sin(a)*r1}, duration:dur, ease:'power2.in'})
         .to(c, {opacity:R(0.35, 0.75), duration:dur*0.3, ease:'power1.out'}, 0)
-        .to(c, {opacity:0, duration:dur*0.3}, dur*0.7);
+        .to(c, {opacity:0, duration:dur*0.3}, dur*0.7));
     });
+    registra($('.hero'), circuito);
 
     // Cinta reactiva a la velocidad del scroll
-    const mq = gsap.to('.track', {xPercent:-50, duration:32, ease:'none', repeat:-1});
+    const mq = gsap.to('.track', {xPercent:-50, duration:seg('--t25-vitrina-dur-carril'), ease:'none', repeat:-1});
+    registra($('.marq'), [mq]);
     ScrollTrigger.create({
       onUpdate: self => {
         const v = gsap.utils.clamp(-5, 5, self.getVelocity()/320);
@@ -122,31 +169,11 @@
     // Barra inteligente al hacer scroll
     ScrollTrigger.create({
       start: 90,
-      onUpdate: s => gsap.to('.bar', {yPercent: s.direction > 0 ? -100 : 0, duration:0.3, overwrite:true})
+      onUpdate: s => gsap.to('.bar', {yPercent: s.direction > 0 ? -100 : 0, duration:seg('--t25-dur-lenta'), ease:SALIDA, overwrite:true})
     });
 
-    // Contadores de impacto: el lector de pantalla lee el valor final; lo animado queda oculto para él
-    $$('[data-to]').forEach(n => {
-      const num = n.parentElement;
-      if (!num.querySelector('.sr-only')) {
-        const sr = document.createElement('span');
-        sr.className = 'sr-only';
-        sr.textContent = [n.dataset.to, ...[...num.children].filter(c => c !== n).map(c => c.textContent)].join(' ');
-        [...num.children].forEach(c => c.setAttribute('aria-hidden', 'true'));
-        num.append(sr);
-      }
-      n.textContent = '0';
-      const o = {v:0};
-      gsap.to(o, {
-        v: +n.dataset.to,
-        duration: 1.5,
-        ease: 'power2.out',
-        onUpdate: () => n.textContent = Math.round(o.v),
-        scrollTrigger: {trigger:n, start:'top 86%', toggleActions:'play none none reset'}
-      });
-    });
-    gsap.from('.stat', {y:28, opacity:0, stagger:0.1, duration:0.65, scrollTrigger:{trigger:'.stats', start:'top 86%'}});
-    gsap.from('.sol-card', {y:32, opacity:0, stagger:0.1, duration:0.65, scrollTrigger:{trigger:'.sol-grid', start:'top 85%'}});
+    // Brillo de borde de la tarjeta del cierre: bucle de CSS (vitrina.css), que también se pausa fuera de pantalla.
+    registra($('.diag-card.v-bucle'));
 
     // Recorrido horizontal fijado con ScrollTrigger
     const rail = $('.rail'), ci = $('.ci'), pi = $('.prog i');
@@ -164,37 +191,62 @@
         onUpdate: s => {
           const k = Math.min(4, Math.floor(s.progress * 5));
           ci.textContent = '0' + (k + 1);
-          gsap.set(pi, {width: (20 + s.progress * 80) + '%'});
+          gsap.set(pi, {scaleX: 0.2 + s.progress * 0.8});
         }
       }
     });
     gsap.from('.step', {opacity:0.3, scale:0.95, stagger:0.1, scrollTrigger:{trigger:'.jr', start:'top 72%', end:'top top', scrub:true}});
 
-    // Tarjetas 3D de industrias con expansión de pestaña naranja
-    $$('.ind').forEach(c => {
+    // Tarjetas 3D de industrias con expansión de pestaña naranja. Sigue al puntero, así que solo con puntero fino, y
+    // vuelve con un resorte (elastic.out) que se puede interrumpir: es el caso de Emil para los resortes.
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.ind').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5;
         gsap.to(c, {rotationY:x*9, rotationX:-y*9, transformPerspective:750, duration:0.4, '--s':1.45});
-        gsap.to(c.querySelector('svg'), {x:x*9, y:y*9, color:'#FF9900', duration:0.4});
+        gsap.to(c.querySelector('svg'), {x:x*9, y:y*9, color:C.or, duration:0.4});
       });
       c.addEventListener('pointerleave', () => {
         gsap.to(c, {rotationY:0, rotationX:0, '--s':1, duration:0.6, ease:'elastic.out(1,0.55)'});
-        gsap.to(c.querySelector('svg'), {x:0, y:0, color:'#666666', duration:0.6});
+        gsap.to(c.querySelector('svg'), {x:0, y:0, color:C.slate, duration:0.6});
       });
     });
-    gsap.from('.ind', {y:34, opacity:0, stagger:0.1, duration:0.65, scrollTrigger:{trigger:'.inds', start:'top 85%'}});
-    gsap.from('.guar', {y:28, opacity:0, stagger:0.1, duration:0.6, scrollTrigger:{trigger:'.guar-grid', start:'top 86%'}});
 
     // Cierre con palabras que se iluminan con el scroll
     const rv = $('.reveal');
     rv.innerHTML = rv.textContent.split(' ').map(w => '<span class="cw">' + w + '</span>').join(' ');
-    gsap.to('.cw', {color:'#FFFFFF', stagger:0.08, ease:'none', scrollTrigger:{trigger:rv, start:'top 82%', end:'bottom 48%', scrub:true}});
+    gsap.to('.cw', {color:C.white, stagger:0.08, ease:'none', scrollTrigger:{trigger:rv, start:'top 82%', end:'bottom 48%', scrub:true}});
   });
 
   mm.add({rm: '(prefers-reduced-motion: reduce)'}, () => {
-    $$('.cw').forEach(w => w.style.color = '#FFFFFF');
-    $$('[data-to]').forEach(n => n.textContent = n.dataset.to);
+    $$('.cw').forEach(w => w.style.color = C.white);
   });
+
+  // Cifras: cada dígito cae y se asienta, y un brillo las recorre una vez (vitrina.css: v-cifra). Solo tocan cifras
+  // que genera.mjs deja publicar. El lector de pantalla lee el valor final, no los dígitos sueltos.
+  $$('[data-to]').forEach(n => {
+    const num = n.parentElement;
+    if (!num.querySelector('.sr-only')) {
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = [n.dataset.to, ...[...num.children].filter(c => c !== n).map(c => c.textContent)].join(' ');
+      [...num.children].forEach(c => c.setAttribute('aria-hidden', 'true'));
+      num.append(sr);
+    }
+    n.replaceChildren(...[...n.dataset.to].map((d, i) => {
+      const s = document.createElement('span');
+      s.className = 'v-digito';
+      s.style.setProperty('--v-i', i);
+      s.textContent = d;
+      return s;
+    }));
+  });
+  // Lo que se anima una sola vez al entrar en pantalla (cifras y sello) recibe `v-en-vista` y se deja de observar.
+  const unaVez = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('v-en-vista');
+    unaVez.unobserve(e.target);
+  }), { rootMargin: '0px 0px -14% 0px' });
+  $$('.v-cifra, .v-sello').forEach(el => unaVez.observe(el));
 
   // Selector interactivo de Casos B2B
   const CASES = [
@@ -233,14 +285,14 @@
     $('#panel-casos').setAttribute('aria-labelledby', tabsEl[i].id);
     const c = CASES[i], d = reduce ? 0 : 1;
     gsap.timeline()
-      .to('.case > *', {opacity:0, y:-12, duration:0.18*d, stagger:0.04})
+      .to('.case > *', {opacity:0, y:-12, duration:seg('--t25-dur-rapida')*d, stagger:seg('--t25-vitrina-escalon'), ease:SALIDA})
       .add(() => {
         $('.ck').textContent = c.kicker;
         $('.ct').textContent = c.title;
         $('.cd').textContent = c.desc;
         $('.cs-tags').innerHTML = c.tags.map(t => `<span>${t}</span>`).join('');
       })
-      .to('.case > *', {opacity:1, y:0, duration:0.32*d, stagger:0.05});
+      .to('.case > *', {opacity:1, y:0, duration:seg('--t25-dur-lenta')*d, stagger:seg('--t25-vitrina-escalon'), ease:SALIDA});
   };
   tabsEl.forEach((t, i) => {
     t.onclick = () => showCase(i);
@@ -291,9 +343,8 @@
   pausaBtn.addEventListener('click', () => {
     const pausar = pausaBtn.getAttribute('aria-pressed') !== 'true';
     pausaBtn.setAttribute('aria-pressed', String(pausar));
-    gsap.globalTimeline.getChildren(true, true, true)
-      .filter(a => a.repeat() === -1 || (a.vars && a.vars.stagger && a.vars.stagger.repeat === -1))
-      .forEach(a => (pausar ? a.pause() : a.resume()));
+    document.documentElement.toggleAttribute('data-v-pausa', pausar);
+    bucles.forEach((_, el) => aplica(el));
   });
 
   // Turnito: asistente guiado de primer contacto. Sin IA y sin guardar nada:
@@ -365,11 +416,12 @@
   // La antenita saluda cada pocos segundos. Se apaga con «reducir movimiento» y con el botón de pausa (repeat: -1).
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     gsap.set('.tn-antena', { svgOrigin: '512 242' });
-    gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 1.2 })
+    const antena = gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 1.2 })
       .to('.tn-antena', { rotation: 16, duration: 0.16, ease: 'sine.out' })
       .to('.tn-antena', { rotation: -12, duration: 0.2, ease: 'sine.inOut' })
       .to('.tn-antena', { rotation: 7, duration: 0.18, ease: 'sine.inOut' })
       .to('.tn-antena', { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+    registra($('.turnito'), [antena]);
   });
 
   addEventListener('load', () => ScrollTrigger.refresh());

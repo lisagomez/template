@@ -816,11 +816,11 @@
   },
   {
    "id": "TPL-marca-turno25",
-   "nombre": "Marca Turno 25: design system, tokens como fuente unica y su generador (CSS de shadcn y TS de Tailwind), fuentes autoalojadas, bloque etiquetado y capturas medidas",
+   "nombre": "Marca Turno 25 v2: design system desde la ficha oficial, tokens como fuente unica y su generador (CSS de shadcn, TS de Tailwind y el CSS de turno25.com), fuentes autoalojadas, movimiento en dos registros, muestrario vivo (/laboratorio-marca), bloque etiquetado y mediciones de vitrina",
    "tipo": "software", "clase": "FABRICA", "estado": "beta",
    "ubicacion": "scripts/marca", "responsable": "dep-sw",
-   "origen": ["docs/goals/gradio-marca-turno25.md", ".claude/design-systems/turno-25/turno-25.md"],
-   "cubre": ["scripts/marca", "src/shared/marca"]
+   "origen": ["docs/goals/gradio-marca-turno25.md", ".claude/design-systems/turno-25/turno-25.md", "docs/goals/marca-turno25-v2.md"],
+   "cubre": ["scripts/marca", "src/shared/marca", "src/features/muestrario"]
   },
   {
    "id": "TPL-landing-turno25",

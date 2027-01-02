@@ -58,7 +58,7 @@ export const SIEMBRAS: readonly Siembra[] = [
   { regla: 'reglas_duras_de_marca', que: 'el nombre sin espacio', base: CASA, aplica(e) { enCuerpo(e, '<p>Turno25</p>'); declara(e, 'marca', 'Turno25'); } },
   { regla: 'reglas_duras_de_marca', que: 'un emoji', base: CASA, aplica(e) { enCuerpo(e, '<p>Hola 🚀</p>'); declara(e, 'libre', 'Hola 🚀'); } },
   { regla: 'reglas_duras_de_marca', que: 'una fuente pedida a Google', base: CASA, aplica(e) { appendFileSync(css(e), '@import url(https://fonts.googleapis.com/css2?family=Inter);'); } },
-  { regla: 'reglas_duras_de_marca', que: 'texto blanco sobre naranja', base: CASA, aplica(e) { cambia(css(e), (t) => t.replace('--sobre-acento:#141312', '--sobre-acento:#ffffff')); } },
+  { regla: 'reglas_duras_de_marca', que: 'texto blanco sobre naranja', base: CASA, aplica(e) { cambia(css(e), (t) => t.replace('--sobre-acento:#1D1D1F', '--sobre-acento:#ffffff')); } },
   { regla: 'contraste_aa', que: 'un texto bajo AA', base: CASA, aplica: (e) => conMedicion(e, (m) => ({ escritorio: { ...m.escritorio, bajoContraste: [{ texto: 'gris sobre gris', razon: 2.1, minimo: 4.5 }] } })) },
   { regla: 'sin_huellas_ajenas', que: 'Turno 25 en los metadatos de una marca blanca', base: FARO, aplica(e) { enCabeza(e, '<meta name="author" content="Turno 25">'); } },
   { regla: 'sin_huellas_ajenas', que: 'Hermes en un comentario', base: CASA, aplica(e) { enCuerpo(e, '<!-- generado por Hermes -->'); } },

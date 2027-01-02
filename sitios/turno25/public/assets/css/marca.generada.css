@@ -1,0 +1,180 @@
+/* ALTO: ARTEFACTO AUTOGENERADO por scripts/marca/genera.mjs desde .claude/design-systems/turno-25/tokens.json. No lo edites: cambia los tokens y corre `npm run marca:genera`. */
+/* La marca de turno25.com: sus fuentes, servidas por el propio sitio, y el :root con los nombres que usa el CSS de
+   plantilla/index.html (--or, --ink…). Cada nombre apunta a un token: la landing y la app salen de la misma paleta. */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/assets/fuentes/plus-jakarta-sans-variable.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/assets/fuentes/ibm-plex-mono-latin1-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/assets/fuentes/ibm-plex-mono-latin1-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/assets/fuentes/ibm-plex-mono-latin1-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+:root {
+  --or: #FF9900;
+  --or-rgb: 255 153 0;
+  --or-hover: #E68700;
+  --or-hover-rgb: 230 135 0;
+  --or-ink: #A65100;
+  --or-ink-rgb: 166 81 0;
+  --or-soft: #FFF7EB;
+  --or-soft-rgb: 255 247 235;
+  --or-border: #FFD596;
+  --or-border-rgb: 255 213 150;
+  --or-titular: #D97800;
+  --or-titular-rgb: 217 120 0;
+  --or-sobre-oscuro: #FFB340;
+  --or-sobre-oscuro-rgb: 255 179 64;
+  --slate: #666666;
+  --slate-rgb: 102 102 102;
+  --ink: #1D1D1F;
+  --ink-rgb: 29 29 31;
+  --muted: #5E5E66;
+  --muted-rgb: 94 94 102;
+  --paper: #F5F5F7;
+  --paper-rgb: 245 245 247;
+  --white: #FFFFFF;
+  --white-rgb: 255 255 255;
+  --line: #E4E4E9;
+  --line-rgb: 228 228 233;
+  --line-strong: #D2D2D7;
+  --line-strong-rgb: 210 210 215;
+  --dark: #161618;
+  --dark-rgb: 22 22 24;
+  --dark-card: #202024;
+  --dark-card-rgb: 32 32 36;
+  --dark-line: #323238;
+  --dark-line-rgb: 50 50 56;
+  --dark-muted: #A6A6B0;
+  --dark-muted-rgb: 166 166 176;
+  --dark-texto: #F5F5F7;
+  --dark-texto-rgb: 245 245 247;
+  --dark-etiqueta: #D2D2D7;
+  --dark-etiqueta-rgb: 210 210 215;
+  --dark-tenue: #76767F;
+  --dark-tenue-rgb: 118 118 127;
+  --dark-trazo: #8E8E96;
+  --dark-trazo-rgb: 142 142 150;
+  --t25-font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t25-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --t25-naranja-50: #FFF7EB;
+  --t25-naranja-100: #FFE6C1;
+  --t25-naranja-200: #FFD596;
+  --t25-naranja-300: #FFB340;
+  --t25-naranja-400: #FFA62A;
+  --t25-naranja-500: #FF9900;
+  --t25-naranja-600: #E68700;
+  --t25-naranja-700: #D97800;
+  --t25-naranja-800: #A65100;
+  --t25-naranja-900: #733F1C;
+  --t25-pizarra-500: #666666;
+  --t25-gris-0: #FFFFFF;
+  --t25-gris-50: #F5F5F7;
+  --t25-gris-100: #ECECF0;
+  --t25-gris-200: #E4E4E9;
+  --t25-gris-300: #D2D2D7;
+  --t25-gris-400: #A6A6B0;
+  --t25-gris-450: #8E8E96;
+  --t25-gris-500: #76767F;
+  --t25-gris-600: #5E5E66;
+  --t25-gris-700: #484852;
+  --t25-gris-800: #323238;
+  --t25-gris-850: #202024;
+  --t25-gris-900: #1D1D1F;
+  --t25-gris-950: #161618;
+  --t25-exito-50: #E8F6EE;
+  --t25-exito-500: #1F9D55;
+  --t25-exito-700: #15703C;
+  --t25-aviso-50: #FEF8E1;
+  --t25-aviso-500: #E0B000;
+  --t25-aviso-700: #735800;
+  --t25-error-50: #FCEBEA;
+  --t25-error-500: #D63A2F;
+  --t25-error-600: #C8332A;
+  --t25-error-700: #9E241D;
+  --t25-info-50: #EAF1FC;
+  --t25-info-500: #2F6FDB;
+  --t25-info-700: #1F4FA3;
+  --t25-turnito-sombra: #18181B;
+  --t25-turnito-cuerpo: #27272A;
+  --t25-turnito-antena: #3A3D45;
+  --t25-turnito-detalle: #52525B;
+  --t25-turnito-pantalla: #F4F5F8;
+  --t25-ease-salida: cubic-bezier(.23,1,.32,1);
+  --t25-ease-entrada-salida: cubic-bezier(.77,0,.175,1);
+  --t25-ease-color: ease;
+  --t25-ease-lineal: linear;
+  --t25-dur-rapida: 160ms;
+  --t25-dur-base: 200ms;
+  --t25-dur-lenta: 250ms;
+  --t25-sombra-xs: 0 1px 2px rgba(29,29,31,.06);
+  --t25-sombra-sm: 0 4px 14px rgba(29,29,31,.04);
+  --t25-sombra-md: 0 14px 36px rgba(29,29,31,.06);
+  --t25-sombra-lg: 0 24px 54px rgba(29,29,31,.09);
+  --t25-tracking-tight: -0.02em;
+  --t25-tracking-display: -0.035em;
+  --t25-tracking-label: 0.06em;
+  --t25-tracking-nombre: -0.03em;
+  --t25-tracking-ceja: 0.08em;
+  --t25-radio-xs: 4px;
+  --t25-radio-sm: 6px;
+  --t25-radio-md: 8px;
+  --t25-radio-lg: 12px;
+  --t25-radio-xl: 16px;
+  --t25-radio-2xl: 24px;
+  --t25-radio-3xl: 28px;
+  --t25-radio-pill: 999px;
+  --t25-vitrina-ease-resorte: cubic-bezier(.2,1.4,.4,1);
+  --t25-vitrina-ease-respiracion: cubic-bezier(.37,0,.63,1);
+  --t25-vitrina-dur-digito: 450ms;
+  --t25-vitrina-dur-revelado: 600ms;
+  --t25-vitrina-dur-sello: 600ms;
+  --t25-vitrina-dur-entrada: 700ms;
+  --t25-vitrina-dur-destello: 1200ms;
+  --t25-vitrina-dur-respiracion: 2400ms;
+  --t25-vitrina-dur-brillo: 16s;
+  --t25-vitrina-dur-carril: 32s;
+  --t25-vitrina-dur-deriva: 140s;
+  --t25-vitrina-escalon: 45ms;
+  --t25-vitrina-dist-entrada: 8px;
+  --t25-vitrina-dist-revelado: 24px;
+  --t25-vitrina-dist-digito: -40%;
+  --t25-vitrina-blur-palabra: 6px;
+  --t25-vitrina-blur-cristal: 20px;
+  --t25-vitrina-blur-velo: 14px;
+  --t25-vitrina-escala-sello: 1.4;
+  --t25-vitrina-escala-pulso: 1.6;
+  --t25-vitrina-destello-veces: 2;
+  --t25-vitrina-texto-cuerpo: 17px;
+  --t25-vitrina-texto-bajada: clamp(18px, 1.55vw, 21px);
+  --t25-vitrina-texto-seccion: clamp(32px, 4.3vw, 52px);
+  --t25-vitrina-texto-titular: clamp(42px, 6.2vw, 80px);
+  --t25-vitrina-texto-cifra: clamp(46px, 5.4vw, 72px);
+}

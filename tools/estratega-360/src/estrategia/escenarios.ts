@@ -30,7 +30,7 @@ export const distanciaBanda = (c: Caso, x: number): number => { const { min, max
 
 /** Una opción en un escenario, sin la pérdida de caja (que necesita a las demás opciones). */
 export function enEscenario(c: Caso, ajustes: Ajustes, escenario: string): EnEscenario {
-  const sim = simula(c, { escenario, ajustes, movimientos: false })
+  const sim = simula(c, { escenario, ajustes })
   const L = lecturaPartes(sim)
   const eq: Record<string, number> = {}, vpRecibe: Record<string, number> = {}
   const fuera: string[] = []

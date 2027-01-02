@@ -53,7 +53,6 @@ import { determina, reglasDeConocimiento } from '@tu-scope/estratega-360/estrate
 
 const { caso } = validaCaso(json)               // o { ok: false, problemas }
 const sim = simula(caso, { escenario: 'base' })  // finanzas por libro y mes, movimientos de caja, pagos, eventos
-const rapida = simula(caso, { movimientos: false }) // lo mismo sin el libro de movimientos: para correrlo cientos de veces
 const estrategia = determina(caso, reglasDeConocimiento(conocimiento), catalogoDeRangos)
 ```
 

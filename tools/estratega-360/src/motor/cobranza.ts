@@ -25,9 +25,7 @@ const saldoDe = (c: Caso, mesServicio: string, t: number, ic: number, pagador: s
 export const cxcDe = (L: EstadoLibro, _c: Caso, t: number): number => {
   let total = 0
   for (const b of L.cxcBuckets) {
-    // lo cobrado hasta t: la suma de la curva en orden, sin copiarla
-    let cobrado = 0
-    for (let i = 0, n = Math.min(b.curva.length, t - b.t + 1); i < n; i++) cobrado += b.curva[i]!
+    const cobrado = b.curva.slice(0, Math.max(0, t - b.t + 1)).reduce((a, p) => a + p, 0)
     total += b.ic * (1 - b.castigo) * (1 - cobrado)
   }
   return total

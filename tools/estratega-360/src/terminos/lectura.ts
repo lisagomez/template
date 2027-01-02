@@ -96,16 +96,8 @@ export function consolidado(sim: Simulacion) {
 
 const deudaMaxima = (serie: ReturnType<typeof consolidado>): number => r2(Math.max(...serie.map((f) => f.deuda)))
 
-/**
- * Solo la deuda puente máxima: lo único de los indicadores que la búsqueda de palancas pide en cada corrida (sin la TIR).
- * Suma la deuda de los libros mes por mes en el orden de las filas, como `consolidado`, pero sin recorrer los movimientos
- * para el FCO, que aquí no se usa: es la misma cifra con una fracción del trabajo.
- */
-export const maxDeuda = (sim: Simulacion): number => {
-  const porMes = new Map<string, number>()
-  for (const f of sim.finanzas) porMes.set(f.mes, (porMes.get(f.mes) ?? 0) + f.deuda)
-  return r2(Math.max(...porMes.values()))
-}
+/** Solo la deuda puente máxima: lo único de los indicadores que la búsqueda de palancas pide en cada corrida (sin la TIR). */
+export const maxDeuda = (sim: Simulacion): number => deudaMaxima(consolidado(sim))
 
 export function indicadores(sim: Simulacion) {
   const serie = consolidado(sim)

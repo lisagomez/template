@@ -1,0 +1,15 @@
+/goal Construye el spec: /home/gsore/code/template/docs/goals/marca-turno25-v2.md. Léelo ENTERO y reafirma el objetivo antes de cada edición grande.
+Outcome: Turno 25 v2, una sola marca: tokens.json 2.0.0 desde la ficha oficial y la plantilla de turno25.com (#FF9900, #666666, Plus Jakarta Sans, logo), el marco de Emil como doctrina de movimiento, registro de vitrina con el dinamismo de narmia.ai, muestrario vivo, app y landing en v2.
+Libertad técnica total dentro de RESTRICCIONES; investiga 2-3 referencias antes.
+VALIDA con el comando del §9.1 tras cada cambio grande y pega su salida.
+HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
+- §9.1 y taskset -c <bloque libre> npm run validate en verde en el worktree, tras el commit
+- tabla marca:contraste: todo AA salvo lo prohibido, declarado
+- capturas Playwright 1440 y 375 px, consola limpia: muestrario claro y oscuro, cada patrón de vitrina antes/después, banco y acceso en v2, landing / y /cotizador/
+- movimiento reducido: estado final y getAnimations sin loops; loops en pausa fuera de pantalla, tope medido
+- cero peticiones a fonts.googleapis/gstatic; CSP nueva pegada
+- naranja por captura; revisa:interfaz y revisa:voz limpios; lo nuevo con contraprueba en rojo
+- re-auditoría en BITACORA-CDC, rama subida y PR abierto sin fusionar
+- reporte: decisiones con su cifra, qué se tomó de narmia y qué no, qué podría estar mal
+RESTRICCIONES: worktree ~/code/template-marca-v2, rama marca/turno25-v2, sin tocar la carpeta principal; emil-design-eng/SKILL.md sin editar; fuentes vendorizadas con OFL y sha256; de narmia solo el dinamismo; lo generado no se edita a mano; marca blanca intacta; sin cifras ni testimonios nuevos en la landing; despliega.sh solo --dry-run; gates.json solo por CDC; el agente no fusiona ni firma.
+RED DE SEGURIDAD: riesgo de publicar o fusionar, 3 rojos seguidos por la misma causa, 40 turnos sin lazo nuevo en verde, o una decisión de marca que la ficha y la plantilla no resuelven: detente y reporta.

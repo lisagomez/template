@@ -30,6 +30,8 @@
     "marca:comprueba": "node scripts/marca/genera.mjs --comprueba",
     "marca:contraste": "node scripts/marca/genera.mjs --contraste",
     "marca:capturas": "node scripts/marca/capturas.mjs",
+    "marca:vitrina": "node scripts/marca/vitrina.mjs",
+    "marca:sirve-landing": "node scripts/marca/sirve-landing.mjs",
     "prueba:tools": "node scripts/prueba-tools.mjs",
     "prueba:instancias": "node infra/cerebro-personal/prueba.mjs",
     "prueba:a2a": "node --test --test-skip-pattern=^SERVICIO: scripts/prueba-a2a.ts",

@@ -30,12 +30,12 @@ html .capa-tema[data-capa-ventana='laboratorio'] {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Texto sobre el naranja: SIEMPRE tinta (guía v1.0). Blanco sobre el naranja 500 da 3.18:1 y no pasa AA. */
+/* Texto sobre el naranja: SIEMPRE tinta (marca v2). Blanco sobre el naranja 500 da 2,14:1 y no pasa AA. */
 html .capa-tema[data-capa-ventana='laboratorio'] .capa-boton-primario {
   color: hsl(var(--marca-fg));
 }
 
-/* Títulos en Source Sans 3 Bold con tracking negativo, no en serif (guía: tipografía). */
+/* Títulos en Plus Jakarta Sans Bold con tracking negativo, no en serif (marca v2: tipografía). */
 html .capa-tema[data-capa-ventana='laboratorio'] .capa-dialogo h2 {
   font-weight: 700;
   letter-spacing: var(--t25-tracking-tight);

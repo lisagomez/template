@@ -1,0 +1,26 @@
+{
+  "enchufe": 1,
+  "modulo": "muestrario",
+  "activo": "TPL-marca-turno25",
+  "nombre": "Muestrario de la marca",
+  "pantallas": ["/laboratorio-marca"],
+  "ranuras": ["lienzo", "intencion"],
+  "intenciones": [
+    {
+      "id": "muestrario.abre",
+      "queHace": "Abrir el muestrario de la marca Turno 25: tokens, tipografía, logo y los patrones de movimiento de interfaz y de vitrina.",
+      "ejemplos": [
+        "abre el muestrario de la marca",
+        "enséñame los colores de Turno 25",
+        "quiero ver los patrones de movimiento de la vitrina"
+      ],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-marca"
+    }
+  ],
+  "freno": [],
+  "memoria": { "lee": [], "escribe": [] },
+  "sinCapa": "el muestrario solo lee los tokens generados y los archivos oficiales de la marca; no llama a ninguna API ni guarda nada",
+  "sale": []
+}

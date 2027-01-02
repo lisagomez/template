@@ -10,7 +10,7 @@ import type { ClienteA2A } from '../../trio/dist/a2a/index.js';
 import { clienteMedios } from '../../plano-video/dist/index.js';
 import { esc } from '../dist/index.js';
 import { llaveDeGaleria } from '../dist/sesion/index.js';
-import { DATOS, rutas } from './comun.ts';
+import { DATOS, REPO, rutas } from './comun.ts';
 import { creaPanel, nombreCaptura, type OpcionesPanel, type Panel } from './panel.ts';
 
 export interface FilaGaleria {
@@ -33,10 +33,13 @@ const PREGUNTAS = ['¿Pondrías esta página en tu sitio?', '¿Suena al nicho o 
 const lee = <T>(a: string) => JSON.parse(readFileSync(join(r.salida, a), 'utf8')) as T;
 const carpeta = (f: FilaGaleria) => f.lote ?? (f.sinContexto ? `${f.inquilino}-sin-contexto` : f.inquilino);
 
-const ESTILO = `:root{--fondo:#F7F7F5;--superficie:#fff;--sutil:#EFEEEB;--texto:#141312;--suave:#5C5953;--borde:#E3E1DD;--acento:#F26419}
-@font-face{font-family:"Source Sans 3";src:url(/fuentes/source-sans-3-latin-variable.woff2) format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(/fuentes/ibm-plex-mono-latin-500.woff2) format("woff2");font-weight:500;font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:400 1rem/1.5 "Source Sans 3",system-ui,sans-serif}
+/** La galería habla Turno 25: su :root sale de los tokens de la marca (una sola fuente), no de literales. */
+const TOKENS = JSON.parse(readFileSync(join(REPO, '.claude/design-systems/turno-25/tokens.json'), 'utf8')) as { paleta: Record<string, Record<string, string>>; temas: { claro: Record<string, string> } };
+const tono = (alias: string) => { const [f, t] = (TOKENS.temas.claro[alias] ?? alias).split('.'); return TOKENS.paleta[f ?? '']?.[t ?? ''] ?? alias; };
+const ESTILO = `:root{--fondo:${tono('bg-page')};--superficie:${tono('bg-surface')};--sutil:${tono('bg-subtle')};--texto:${tono('fg-1')};--suave:${tono('fg-2')};--borde:${tono('border-default')};--acento:${tono('accent')}}
+@font-face{font-family:"Plus Jakarta Sans";src:url(/fuentes/plus-jakarta-sans-variable.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fuentes/ibm-plex-mono-latin1-500.woff2) format("woff2");font-weight:500;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:400 1rem/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
 .marco{width:min(76rem,calc(100% - 2.5rem));margin-inline:auto}header.g{padding:1.5rem 0 .5rem}.logo{font-weight:700;letter-spacing:-.03em;font-size:1.25rem;text-decoration:none;color:inherit}
 h1{font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.025em;margin:.75rem 0}h2{font-weight:800;font-size:1.5rem;letter-spacing:-.02em;margin:2.5rem 0 .25rem}
 .mono{font:500 .75rem/1.4 "IBM Plex Mono",monospace;color:var(--suave)}.suave{color:var(--suave)}a{color:inherit}
@@ -45,7 +48,7 @@ h1{font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacin
 .carta{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
 .carta img,.sin-captura{display:block;width:100%;height:15rem;object-fit:cover;object-position:top;background:var(--sutil)}.sin-captura{display:grid;place-items:center;color:var(--suave)}.carta div{padding:.75rem}.carta h3{margin:0;font-size:1rem;line-height:1.25}
 .visor{display:grid;gap:1rem;grid-template-columns:minmax(0,23.5rem) minmax(0,1fr);align-items:start}@media(max-width:60rem){.visor{grid-template-columns:1fr}}
-iframe{border:1px solid var(--borde);border-radius:12px;background:#fff;width:100%}.movil{height:40rem;max-width:22.5rem}.escritorio{height:40rem}
+iframe{border:1px solid var(--borde);border-radius:12px;background:var(--superficie);width:100%}.movil{height:40rem;max-width:22.5rem}.escritorio{height:40rem}
 .panel{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:1rem;margin-top:1rem;overflow-wrap:anywhere}.panel ul{margin:.25rem 0;padding-left:1.25rem}
 button{font:inherit;font-weight:700;min-height:3rem;padding:.75rem 1.5rem;border:0;border-radius:12px;background:var(--acento);color:var(--texto);cursor:pointer}
 .chat{display:grid;gap:.5rem;margin-top:1rem;max-width:40rem}.chat p{margin:0;border-radius:12px;padding:.75rem 1rem}.chat .orquestador{background:var(--superficie);border:1px solid var(--borde)}.chat .pide{background:var(--sutil);justify-self:end}`;

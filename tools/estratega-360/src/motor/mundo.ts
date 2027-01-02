@@ -53,8 +53,6 @@ export interface Mundo {
   escenario: string; ruido: boolean; rng: () => number; corte: number
   /** reproduce las reglas del motor 0.1.0 donde el método las corrigió (solo para medir la paridad y su delta) */
   compat010: boolean
-  /** si la corrida guarda el libro de movimientos (`Opciones.movimientos`) */
-  conMovimientos: boolean
   cap: CapTable; pctBase: Record<string, number>; pctSocio: Record<string, number>; dilucion: number; aportSocios: number
   ronda: Caso['ronda']; libros: Map<string, EstadoLibro>; orden: string[]
   segs: Map<string, EstadoSegmento>; lineas: Map<string, EstadoLinea>
@@ -98,7 +96,7 @@ const constantesLinea = (n: Linea, ventana: number) => ({
   ticketNeto: netoDe(n, 'mensual'), unicoNeto: netoDe(n, 'unica'), supervivencia: Array.from({ length: Math.max(0, ventana) }, (_, k) => Math.pow(1 - n.churn, k)),
 })
 
-export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; ajustes?: Ajustes; ronda?: Caso['ronda']; compat010?: boolean; movimientos?: boolean }): Mundo {
+export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; ajustes?: Ajustes; ronda?: Caso['ronda']; compat010?: boolean }): Mundo {
   const S0 = conAjustes(caso, undefined)
   const S = conAjustes(caso, o.ajustes)
   const escenario = o.escenario ?? 'base'
@@ -106,7 +104,7 @@ export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; 
   const cap = capTable(S, o.ajustes?.multiplicadores)
   const pctBase: Record<string, number> = {}; cap.filas.forEach((f) => { pctBase[f.id] = f.pct })
   const M: Mundo = {
-    S0, S, esc, tramos: tramosDe(S, esc.choques), aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte), compat010: o.compat010 ?? false, conMovimientos: o.movimientos ?? true,
+    S0, S, esc, tramos: tramosDe(S, esc.choques), aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte), compat010: o.compat010 ?? false,
     cap, pctBase, pctSocio: { ...pctBase }, dilucion: 1, aportSocios: 0, ronda: o.ronda === undefined ? S.ronda : o.ronda,
     libros: new Map(S.libros.map((l) => [l.id, estadoLibro(l)])), orden: ordenLibros(S),
     segs: new Map(S.segmentos.map((s) => [s.id, { id: s.id, nombre: s.nombre, aliado: s.aliado, sobreUmbral: 0, convertido: false, tramoPct: 0, jvPct: 0, mesConversion: null }])),

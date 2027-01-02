@@ -7,15 +7,23 @@
  *                                     en claro (`:root`) y en oscuro (`.dark`)
  *   src/shared/marca/tokens.generado.ts  lo que Tailwind y el código TS leen (familias, curvas,
  *                                     duraciones, radios, paleta)
+ *   sitios/turno25/public/assets/css/marca.generada.css  la landing de turno25.com: las fuentes propias
+ *                                     (@font-face) y el :root con los nombres de su plantilla (--or, --ink…)
+ *   sitios/turno25/public/assets/fuentes/  copia byte a byte de las familias de src/app/fuentes/ que usa
+ *                                     la landing, con sus licencias (un woff2 no lleva banner: lo vigila
+ *                                     `--comprueba`, que compara los bytes)
  *
  * Es el patrón de `GEMINI.md` y del diccionario GS1: una fuente, una función que la proyecta y un
  * `--comprueba` que regenera en memoria y compara. Lo generado no se edita: se regenera.
  *
  * Uso:  node scripts/marca/genera.mjs               escribe las salidas
  *       node scripts/marca/genera.mjs --comprueba   exit 1 si alguna salida no coincide con la fuente
- *       node scripts/marca/genera.mjs --contraste   tabla WCAG de los pares texto/fondo, claro y oscuro
+ *       node scripts/marca/genera.mjs --contraste   tabla WCAG de los pares texto/fondo, claro, oscuro y
+ *                                                   vitrina; exit 1 si un par permitido no llega a su nivel
+ *       node scripts/marca/genera.mjs --contraste --prueba  la prueba de la prueba: un par sembrado que
+ *                                                   no llega tiene que tumbar la tabla
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +31,16 @@ const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const FUENTE = '.claude/design-systems/turno-25/tokens.json';
 const SALIDA_CSS = 'src/app/marca.generada.css';
 const SALIDA_TS = 'src/shared/marca/tokens.generado.ts';
+const SALIDA_LANDING = 'sitios/turno25/public/assets/css/marca.generada.css';
+const FUENTES_APP = 'src/app/fuentes';
+const FUENTES_LANDING = 'sitios/turno25/public/assets/fuentes';
+/** Lo que la landing usa de src/app/fuentes/: la variable de Plus Jakarta Sans, Plex Mono 500-700 y las licencias. */
+const LATIN1 = 'U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02';
+const FUENTES = [
+  { archivo: 'plus-jakarta-sans-variable.woff2', familia: 'Plus Jakarta Sans', peso: '200 800' },
+  ...[500, 600, 700].map((p) => ({ archivo: `ibm-plex-mono-latin1-${p}.woff2`, familia: 'IBM Plex Mono', peso: String(p), rango: LATIN1 })),
+];
+const LICENCIAS = ['OFL-plus-jakarta-sans.txt', 'OFL-ibm-plex-mono.txt'];
 const MARCA = 'ALTO: ARTEFACTO AUTOGENERADO';
 const AVISO = `por scripts/marca/genera.mjs desde ${FUENTE}. No lo edites: cambia los tokens y corre \`npm run marca:genera\`.`;
 
@@ -39,7 +57,7 @@ export function resuelve(ref, tokens) {
     return hexDe(a.map((v, i) => Math.round(v * t + b[i] * (1 - t))));
   }
   const [familia, tono] = ref.split('.');
-  const hex = tokens.paleta[familia]?.[tono];
+  const hex = familia.startsWith('_') ? undefined : tokens.paleta[familia]?.[tono];
   if (!hex) throw new Error(`token desconocido: «${ref}»`);
   return hex.toUpperCase();
 }
@@ -95,16 +113,35 @@ export function variablesDeTema(tokens, nombre) {
   return vars;
 }
 
+/** La paleta sin las notas: `{familia: {tono: hex}}`. */
+export const paleta = (tokens) => Object.fromEntries(Object.entries(tokens.paleta).filter(([k]) => !k.startsWith('_')));
+
+/** Los valores de la vitrina (solo marketing) como variables `--t25-vitrina-*`. */
+function vitrina(tokens) {
+  const v = tokens.movimiento.vitrina;
+  const vars = [];
+  for (const [k, x] of Object.entries(v.curvas)) vars.push([`t25-vitrina-ease-${k}`, x]);
+  for (const [k, x] of Object.entries(v.duraciones)) vars.push([`t25-vitrina-dur-${k}`, x]);
+  vars.push(['t25-vitrina-escalon', v.escalon]);
+  for (const [k, x] of Object.entries(v.distancias)) vars.push([`t25-vitrina-dist-${k}`, x]);
+  for (const [k, x] of Object.entries(v.desenfoque)) vars.push([`t25-vitrina-blur-${k}`, x]);
+  for (const [k, x] of Object.entries(v.escalas)) vars.push([`t25-vitrina-escala-${k}`, x]);
+  vars.push(['t25-vitrina-destello-veces', String(v['destello-veces'])]);
+  for (const [k, x] of Object.entries(tokens.tipografia.vitrina)) vars.push([`t25-vitrina-texto-${k}`, x]);
+  return vars;
+}
+
 function constantes(tokens) {
   const vars = [['radius', `${parseInt(tokens.radio.md, 10) / 16}rem`]];
-  for (const [familia, tonos] of Object.entries(tokens.paleta)) {
+  for (const [familia, tonos] of Object.entries(paleta(tokens))) {
     for (const [tono, hex] of Object.entries(tonos)) vars.push([`t25-${familia}-${tono}`, hex.toUpperCase()]);
   }
   for (const [k, v] of Object.entries(tokens.movimiento.curvas)) vars.push([`t25-ease-${k}`, v]);
   for (const [k, v] of Object.entries(tokens.movimiento.duraciones)) vars.push([`t25-dur-${k}`, v]);
   for (const [k, v] of Object.entries(tokens.sombra)) vars.push([`t25-sombra-${k}`, v]);
   for (const [k, v] of Object.entries(tokens.tipografia.tracking)) vars.push([`t25-tracking-${k}`, v]);
-  return vars;
+  for (const [k, v] of Object.entries(tokens.radio)) vars.push([`t25-radio-${k}`, v]);
+  return [...vars, ...vitrina(tokens)];
 }
 
 // ---------------------------------------------------------------- salidas
@@ -123,9 +160,9 @@ export function ts(tokens) {
   const datos = {
     version: tokens.version,
     tipografia: { sans: tokens.tipografia.sans, mono: tokens.tipografia.mono, tamanos: tokens.tipografia.tamanos },
-    movimiento: tokens.movimiento.curvas && { curvas: tokens.movimiento.curvas, duraciones: tokens.movimiento.duraciones },
+    movimiento: { curvas: tokens.movimiento.curvas, duraciones: tokens.movimiento.duraciones, vitrina: tokens.movimiento.vitrina },
     radio: tokens.radio,
-    paleta: tokens.paleta,
+    paleta: paleta(tokens),
   };
   return [
     `// ${MARCA} ${AVISO}`,
@@ -133,6 +170,31 @@ export function ts(tokens) {
     '/** La marca Turno 25 para el código TS y para `tailwind.config.ts`. Los colores de tema van por CSS (`marca.generada.css`). */',
     `export const MARCA = ${JSON.stringify(datos, null, 2)} as const;`,
     '',
+  ].join('\n');
+}
+
+/** `#FF9900` → `255 153 0`, para `rgb(var(--or-rgb) / .12)`: la transparencia también sale del token. */
+const tripleta = (hex) => rgbDe(hex).join(' ');
+const pila = (familias) => familias.map((f) => (/\s/.test(f) && !f.includes('-') ? `'${f}'` : f)).join(', ');
+
+export function cssLanding(tokens) {
+  const caras = FUENTES.map((f) => [
+    '@font-face {', `  font-family: '${f.familia}';`, `  src: url('/assets/fuentes/${f.archivo}') format('woff2');`,
+    `  font-weight: ${f.peso};`, '  font-style: normal;', '  font-display: swap;', ...(f.rango ? [`  unicode-range: ${f.rango};`] : []), '}',
+  ].join('\n'));
+  const alias = Object.entries(tokens.landing).filter(([k]) => !k.startsWith('_'));
+  const vars = [
+    ...alias.flatMap(([k, ref]) => { const hex = resuelve(ref, tokens); return [[k, hex], [`${k}-rgb`, tripleta(hex)]]; }),
+    ['t25-font-sans', pila(tokens.tipografia.sans)], ['t25-font-mono', pila(tokens.tipografia.mono)],
+    ...constantes(tokens).filter(([k]) => k !== 'radius'),
+  ];
+  return [
+    `/* ${MARCA} ${AVISO} */`,
+    '/* La marca de turno25.com: sus fuentes, servidas por el propio sitio, y el :root con los nombres que usa el CSS de',
+    '   plantilla/index.html (--or, --ink…). Cada nombre apunta a un token: la landing y la app salen de la misma paleta. */',
+    '',
+    ...caras.map((c) => `${c}\n`),
+    `:root {\n${vars.map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n}\n`,
   ].join('\n');
 }
 
@@ -146,33 +208,65 @@ export const contraste = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-/** Pares texto/fondo que emiten los tokens, con dónde se usan. `prohibido` = referencia de la regla. */
+/**
+ * Pares texto/fondo que emiten los tokens, con dónde se usan y el NIVEL que tienen que dar:
+ *   texto      4,5:1 (AA para texto normal)
+ *   grande     3:1, y solo se usa en texto grande de WCAG (24 px, o 19 px en negrita)
+ *   contorno   3:1 (WCAG 1.4.11: un borde o un anillo de foco contra lo que tiene al lado)
+ *   prohibido  la referencia de una regla: no se usa nunca, y la tabla lo declara
+ * Un nombre de tema (`fg-1`) se resuelve en su tema; una referencia de paleta (`naranja.700`), tal cual.
+ */
 const PARES = [
-  ['fg-1', 'bg-page', 'texto principal sobre papel'], ['fg-1', 'bg-surface', 'texto en tarjeta'],
-  ['fg-2', 'bg-page', 'texto secundario'], ['fg-2', 'bg-surface', 'texto secundario en tarjeta'],
-  ['fg-3', 'bg-page', 'texto sutil (solo texto grande: 24 px, o 19 px en negrita)'], ['fg-1', 'bg-subtle', 'texto sobre fondo apagado'],
-  ['accent-fg', 'accent', 'botón primario (tinta sobre naranja)'], ['accent-fg', 'accent-hover', 'botón primario en hover'],
-  ['accent-subtle-fg', 'accent-subtle', 'bloque de resultado'], ['gris.0', 'accent', 'blanco sobre naranja (PROHIBIDO por la guía)'],
+  ['fg-1', 'bg-page', 'texto principal sobre papel', 'texto'], ['fg-1', 'bg-surface', 'texto en tarjeta', 'texto'],
+  ['fg-2', 'bg-page', 'texto secundario', 'texto'], ['fg-2', 'bg-surface', 'texto secundario en tarjeta', 'texto'],
+  ['fg-3', 'bg-page', 'texto sutil (etiquetas, nav, metadatos)', 'texto'], ['fg-3', 'bg-surface', 'texto sutil en tarjeta', 'texto'],
+  ['fg-1', 'bg-subtle', 'texto sobre fondo apagado', 'texto'], ['fg-2', 'bg-subtle', 'texto secundario sobre fondo apagado', 'texto'],
+  ['accent-fg', 'accent', 'botón primario (tinta sobre naranja)', 'texto'], ['accent-fg', 'accent-hover', 'botón primario en hover', 'texto'],
+  ['accent-fg', 'accent-press', 'botón primario al presionar', 'texto'],
+  ['accent-subtle-fg', 'accent-subtle', 'bloque de resultado', 'texto'], ['accent-subtle-fg', 'bg-surface', 'texto naranja sobre superficie', 'texto'],
+  ['focus-ring', 'bg-page', 'anillo de foco sobre papel', 'contorno'], ['focus-ring', 'bg-surface', 'anillo de foco sobre tarjeta', 'contorno'],
+  ['gris.0', 'accent', 'blanco sobre naranja (PROHIBIDO por la marca)', 'prohibido'],
 ];
 
-export function filasDeContraste(tokens) {
+/** Los de la vitrina (turno25.com): los nombres de su plantilla, con el token al que apuntan. */
+const PARES_VITRINA = [
+  ['naranja.700', 'gris.0', '--or-titular: la palabra naranja del titular (42-80 px, 800)', 'grande'],
+  ['naranja.800', 'gris.0', '--or-ink: texto naranja sobre blanco', 'texto'], ['naranja.800', 'gris.50', '--or-ink sobre papel (Turnito)', 'texto'],
+  ['naranja.800', 'naranja.50', '--or-ink sobre --or-soft (ceja, resultado)', 'texto'],
+  ['pizarra.500', 'gris.0', '--slate sobre blanco (nav, etiquetas)', 'texto'], ['pizarra.500', 'gris.50', '--slate sobre papel', 'texto'],
+  ['gris.600', 'gris.50', '--muted sobre papel', 'texto'], ['gris.900', 'naranja.500', 'tinta sobre el CTA', 'texto'],
+  ['gris.50', 'gris.950', 'texto sobre banda oscura', 'texto'], ['gris.400', 'gris.850', '--dark-muted en tarjeta oscura', 'texto'],
+  ['gris.300', 'gris.850', '--dark-etiqueta en tarjeta oscura (entregable, chips)', 'texto'],
+  ['naranja.300', 'gris.950', '--or-sobre-oscuro: texto naranja en banda oscura', 'texto'], ['naranja.300', 'gris.850', '--or-sobre-oscuro en tarjeta oscura', 'texto'],
+  ['naranja.500', 'gris.850', 'cifras naranjas del cierre (mono 700)', 'texto'],
+  ['gris.500', 'gris.950', '--dark-tenue: «/05» del contador y cierre antes de iluminarse (32-118 px)', 'grande'],
+  ['naranja.500', 'gris.0', 'naranja 500 como texto sobre blanco (PROHIBIDO: va en --or-ink)', 'prohibido'],
+];
+
+const UMBRAL = { texto: 4.5, grande: 3, contorno: 3 };
+export const cumple = (f) => f.nivel === 'prohibido' || f.ratio >= UMBRAL[f.nivel];
+
+export function filasDeContraste(tokens, pares = PARES, vitrina = PARES_VITRINA) {
   const filas = [];
   for (const nombre of ['claro', 'oscuro']) {
     const t = tema(tokens, nombre);
     const v = (ref) => t[ref] ?? resuelve(ref, tokens);
-    for (const [fg, bg, uso] of PARES) filas.push({ tema: nombre, fg, bg, uso, ratio: contraste(v(fg), v(bg)) });
+    for (const [fg, bg, uso, nivel] of pares) filas.push({ tema: nombre, fg, bg, uso, nivel, ratio: contraste(v(fg), v(bg)) });
     for (const [estado, p] of Object.entries(estados(tokens, nombre))) {
-      filas.push({ tema: nombre, fg: `${estado}-texto`, bg: `${estado}-suave`, uso: `estado «${estado}»`, ratio: contraste(p.texto, p.suave) });
+      filas.push({ tema: nombre, fg: `${estado}-texto`, bg: `${estado}-suave`, uso: `estado «${estado}»`, nivel: 'texto', ratio: contraste(p.texto, p.suave) });
     }
     const d = (ref) => v(tokens.shadcn[ref]);
-    filas.push({ tema: nombre, fg: 'destructive-foreground', bg: 'destructive', uso: 'botón destructivo', ratio: contraste(d('destructive-foreground'), d('destructive')) });
+    filas.push({ tema: nombre, fg: 'destructive-foreground', bg: 'destructive', uso: 'botón destructivo', nivel: 'texto', ratio: contraste(d('destructive-foreground'), d('destructive')) });
   }
+  for (const [fg, bg, uso, nivel] of vitrina) filas.push({ tema: 'vitrina', fg, bg, uso, nivel, ratio: contraste(resuelve(fg, tokens), resuelve(bg, tokens)) });
   return filas;
 }
 
 // ---------------------------------------------------------------- main
 const cargaTokens = () => JSON.parse(readFileSync(join(raiz, FUENTE), 'utf8'));
-const salidas = (tokens) => [[SALIDA_CSS, css(tokens)], [SALIDA_TS, ts(tokens)]];
+const salidas = (tokens) => [[SALIDA_CSS, css(tokens)], [SALIDA_TS, ts(tokens)], [SALIDA_LANDING, cssLanding(tokens)]];
+/** Las fuentes que copia a la landing: [origen, destino]. */
+const copias = () => [...FUENTES.map((f) => f.archivo), ...LICENCIAS].map((n) => [join(FUENTES_APP, n), join(FUENTES_LANDING, n)]);
 
 function comprueba(tokens) {
   let mal = 0;
@@ -182,26 +276,48 @@ function comprueba(tokens) {
     if (!ok) mal++;
     console.log(`${ok ? '✓' : '✗'} ${ruta} ${ok ? 'coincide con su fuente' : 'NO coincide con la fuente: no se edita a mano, se regenera con `npm run marca:genera`'}`);
   }
+  for (const [origen, destino] of copias()) {
+    const ok = existsSync(join(raiz, destino)) && readFileSync(join(raiz, origen)).equals(readFileSync(join(raiz, destino)));
+    if (!ok) mal++;
+    console.log(`${ok ? '✓' : '✗'} ${destino} ${ok ? `idéntico a ${origen}` : `NO es la copia de ${origen}: se regenera con \`npm run marca:genera\``}`);
+  }
   return mal === 0 ? 0 : 1;
 }
 
-function imprimeContraste(tokens) {
-  console.log('| tema | texto / fondo | uso | contraste | AA texto (4.5) | AA grande (3.0) |');
+function imprimeContraste(filas) {
+  console.log('| tema | texto / fondo | uso | contraste | nivel | ¿cumple? |');
   console.log('|---|---|---|---|---|---|');
-  for (const f of filasDeContraste(tokens)) {
-    const r = f.ratio.toFixed(2);
-    console.log(`| ${f.tema} | ${f.fg} / ${f.bg} | ${f.uso} | ${r}:1 | ${f.ratio >= 4.5 ? 'sí' : 'NO'} | ${f.ratio >= 3 ? 'sí' : 'NO'} |`);
+  for (const f of filas) {
+    const veredicto = f.nivel === 'prohibido' ? 'prohibido, declarado' : cumple(f) ? 'sí' : 'NO';
+    console.log(`| ${f.tema} | ${f.fg} / ${f.bg} | ${f.uso} | ${f.ratio.toFixed(2).replace('.', ',')}:1 | ${f.nivel} | ${veredicto} |`);
   }
+  const malas = filas.filter((f) => !cumple(f));
+  const prohibidas = filas.filter((f) => f.nivel === 'prohibido').length;
+  console.log(malas.length ? `✗ ${malas.length} par(es) permitidos no llegan a su nivel` : `✓ ${filas.length - prohibidas} pares permitidos en su nivel; ${prohibidas} prohibidos, declarados`);
+  return malas.length ? 1 : 0;
+}
+
+/** La prueba de la prueba: un texto secundario en gris 400 (2,22:1 sobre papel) tiene que tumbar la tabla. */
+function pruebaContraste(tokens) {
+  const sembrado = { ...tokens, temas: { ...tokens.temas, claro: { ...tokens.temas.claro, 'fg-2': 'gris.400' } } };
+  const cae = filasDeContraste(sembrado).some((f) => f.tema === 'claro' && f.fg === 'fg-2' && !cumple(f));
+  const limpio = filasDeContraste(tokens).every(cumple);
+  console.log(`${cae ? '✓' : '✗'} siembra «fg-2 en gris.400» cazada por la tabla`);
+  console.log(`${limpio ? '✓' : '✗'} los tokens de hoy, sin siembra, cumplen`);
+  return cae && limpio ? 0 : 1;
 }
 
 const esPrincipal = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (esPrincipal) {
   const tokens = cargaTokens();
   if (process.argv.includes('--comprueba')) process.exit(comprueba(tokens));
-  if (process.argv.includes('--contraste')) { imprimeContraste(tokens); process.exit(0); }
+  if (process.argv.includes('--contraste')) process.exit(process.argv.includes('--prueba') ? pruebaContraste(tokens) : imprimeContraste(filasDeContraste(tokens)));
   for (const [ruta, texto] of salidas(tokens)) {
     mkdirSync(dirname(join(raiz, ruta)), { recursive: true });
     writeFileSync(join(raiz, ruta), texto);
     console.log(`✓ escrito ${ruta}`);
   }
+  mkdirSync(join(raiz, FUENTES_LANDING), { recursive: true });
+  for (const [origen, destino] of copias()) copyFileSync(join(raiz, origen), join(raiz, destino));
+  console.log(`✓ copiadas ${copias().length} fuentes y licencias a ${FUENTES_LANDING}/`);
 }
