@@ -130,7 +130,7 @@ export function pisoYTecho(c: Caso, ajustes: Ajustes, e: Eslabon, escenarios: re
   const pl = e.palanca, p = c.partes.find((x) => x.id === e.id)!, paga = PAGA.includes(pl.tipo)
   /** si el valor `a` de la palanca le deja más margen que `b` */
   const masMargen = (a: number, b: number) => (paga ? a < b - 1e-12 : a > b + 1e-12)
-  const corre = (v: number, esc: string) => simula(c, { escenario: esc, ajustes: conPalanca(c, ajustes, pl, v) })
+  const corre = (v: number, esc: string) => simula(c, { escenario: esc, ajustes: conPalanca(c, ajustes, pl, v), movimientos: false })
   const cuentan = escenarios.filter((esc) => !seVaEn(c, e.id, esc))
   // techo: el margen más alto con el que la deuda puente no crece más de un 25 %; manda el escenario más estricto
   let techo: Limite | null = null
