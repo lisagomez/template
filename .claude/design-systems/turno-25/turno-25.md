@@ -362,7 +362,7 @@ lleva el naranja v2. `npm run verifica:marca-blanca` vigila que los demás conse
 | Revisor | Qué caza | Regla de origen |
 |---|---|---|
 | `npm run revisa:interfaz` | En `src/`: movimiento (`transition-all`, `ease-in`, `scale-0`, curvas y duraciones fuera de los tokens de interfaz, animar el layout), móvil (`100vh`, inputs de menos de 16 px, hover sin puntero, destello al tocar, `viewport-fit`), color literal, y la vitrina fuera del muestrario. En turno25.com, sin inventario: curvas y duraciones sueltas (también `duration:` y `ease:` de GSAP), color fuera de la paleta y fuentes pedidas a cualquier host | Skills de Emil Kowalski (`f1090bec`) y esta guía |
-| `npm run revisa:voz` | `no es X, es Y`, palabras de catálogo, restos de chat, emoji, `usted`, exclamación doble, errores crudos y guiones en cadena | Humanizer (`225a6f39`) y la voz de esta guía |
+| `npm run revisa:voz` | En 23 superficies (este documento, el banco, el acceso, la plantilla y los mensajes de turno25.com y el muestrario): `no es X, es Y`, palabras de catálogo, restos de chat, emoji (no «©», «®» ni «™»), `usted`, exclamación doble, errores crudos y guiones en cadena | Humanizer (`225a6f39`) y la voz de esta guía |
 | `npm run marca:contraste` | Un par texto/fondo permitido que no llega a su nivel | WCAG 2.2, 1.4.3 y 1.4.11 |
 
 Lo que ya existía en `src/` y no cumple está en `inventario-interfaz.json` con su motivo por módulo: es la agenda.

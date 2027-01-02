@@ -28,6 +28,21 @@ export const ALCANCE = [
   'src/features/auth/components/formulario-cuenta.tsx',
   'src/app/(auth)/login/page.tsx',
   'src/app/(auth)/signup/page.tsx',
+  // turno25.com: la plantilla y los mensajes de sus páginas (public/ se genera de aquí).
+  'sitios/turno25/plantilla/index.html',
+  'sitios/turno25/plantilla/impacto.html',
+  'sitios/turno25/plantilla/oferta.html',
+  'sitios/turno25/plantilla/proceso.html',
+  'sitios/turno25/mensajes/aprobado.json',
+  'sitios/turno25/mensajes/cotizador.json',
+  'sitios/turno25/mensajes/generica.json',
+  // El muestrario vivo (/laboratorio-marca).
+  'src/app/(main)/laboratorio-marca/page.tsx',
+  'src/features/muestrario/datos.ts',
+  'src/features/muestrario/components/muestrario.tsx',
+  'src/features/muestrario/components/identidad.tsx',
+  'src/features/muestrario/components/interfaz.tsx',
+  'src/features/muestrario/components/vitrina.tsx',
 ];
 
 const CATALOGO = ['de clase mundial', 'disruptiv', 'sinergia', 'potenciar', 'potencia tu', 'vanguardia', 'revolucionari', 'sin precedentes', 'holístic', 'en el panorama actual', 'apalancar', 'next level', 'game changer', '360°', 'soluciones integrales', 'llevar al siguiente nivel'];
@@ -36,7 +51,9 @@ export const REGLAS = [
   { id: 'contraste-escenificado', patron: /\bno (?:es|son) (?:solo |sólo )?[^.,;\n]{1,60}, (?:es|son|sino)\b|\bno (?:solo|sólo) [^.\n]{1,80}\bsino (?:también )?/gi, origen: `${HUM} §1 «Not X but Y»` },
   { id: 'palabra-de-catalogo', patron: new RegExp(`(?:${CATALOGO.join('|')})`, 'gi'), origen: `${HUM} §12 y §16 (palabras de IA y de ventas) + columna «No» de la voz Turno 25` },
   { id: 'resto-de-chat', patron: /¡claro!|espero que (?:esto|te) (?:te )?ayude|como modelo de lenguaje|no dudes en|¡excelente pregunta/gi, origen: `${HUM} §22 restos de chat` },
-  { id: 'emoji', patron: /\p{Extended_Pictographic}/gu, origen: 'voz Turno 25 §06: sin emoji' },
+  // Emoji de verdad: lo que se pinta como emoji por defecto, o un pictograma con el selector U+FE0F. «©», «®» y «™» son
+  // pictogramas de texto y no cuentan (el pie de turno25.com lleva «©»).
+  { id: 'emoji', patron: /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu, origen: 'voz Turno 25 §06: sin emoji' },
   { id: 'usted', patron: /\busted(?:es)?\b/gi, origen: 'voz Turno 25 §06: de tú' },
   { id: 'exclamacion-doble', patron: /¡¡|!!/g, origen: 'voz Turno 25 §06, columna «No»: «¡¡Contáctanos YA!!»' },
   { id: 'error-crudo', patron: /\bError \d{3}\b/g, origen: 'voz Turno 25 §06: «Necesitamos acceso de solo lectura…», no «Error 403»' },
@@ -76,6 +93,12 @@ function prueba() {
   const falsos = hallazgosDe(limpio);
   if (falsos.length) mal++;
   console.log(`${falsos.length ? '✗' : '✓'} la columna «Sí» de la guía no da falsos positivos`);
+  const conSelector = hallazgosDe('Te queremos \u2764\uFE0F').some((h) => h.regla === 'emoji');
+  if (!conSelector) mal++;
+  console.log(`${conSelector ? '✓' : '✗'} siembra «emoji» con selector U+FE0F: Te queremos \u2764\uFE0F`);
+  const simbolos = hallazgosDe('© 2026 Turno 25 · Turno 25® · Turno 25™');
+  if (simbolos.length) mal++;
+  console.log(`${simbolos.length ? '✗' : '✓'} «©», «®» y «™» no cuentan como emoji`);
   return mal;
 }
 

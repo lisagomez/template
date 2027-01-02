@@ -5693,7 +5693,7 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A 265/265; `verify:gobernanza` 185/185; siembras y contrapruebas de los dos revisores, de `marca:vitrina` y de la prueba del logo; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
 
-### 2027-01-02 — marca Turno 25 v2, seguimiento: el isotipo de la entrega, lo que pidió la revisión de #536 y #535 restaurado — radio: design-system (una decisión de marca), dos revisores que cambian (`revisa:interfaz` suma dos reglas y amplía una; `marca:contraste` mide por alias y suma una siembra), plantilla y JS de turno25.com, una composición de producto, dos chequeos del Supervisor de `landing-nicho` y su contrato (el logo propio de la marca, con origen «marca») y 19 archivos de Estratega 360 que vuelven a como los dejó #535; sin `gates.json`, modelo, skill, prompt ni `settings.json`
+### 2027-01-02 — marca Turno 25 v2, seguimiento: el isotipo de la entrega, lo que pidió la revisión de #536 y #535 restaurado — radio: design-system (una decisión de marca), tres revisores que cambian (`revisa:interfaz` suma dos reglas y amplía una; `marca:contraste` mide por alias y suma una siembra; `revisa:voz` pasa de 10 a 23 superficies y su regla de emoji deja de cazar «©»), plantilla y JS de turno25.com, una composición de producto, dos chequeos del Supervisor de `landing-nicho` y su contrato (el logo propio de la marca, con origen «marca») y 19 archivos de Estratega 360 que vuelven a como los dejó #535; sin `gates.json`, modelo, skill, prompt ni `settings.json`
 
 - **Cambio**:
   1. **#535 restaurado.** El commit de #536 (`eed6d400`) se comprimió con `git reset --soft origin/main` sobre un
@@ -5729,7 +5729,13 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
        aprobada, en el destino fijo del render, y la especificación dice lo mismo: `prueba_con_fuente` sigue tumbando
        cualquier otro `<img>` de logo, y `imagenes_con_procedencia` tumba una imagen «marca» que no sea el logo de la
        referencia. Tres siembras nuevas; sin el logo en la referencia no hay excepción. Sin logo, la cabecera escribe
-       el nombre, como antes.
+       el nombre, como antes;
+     - `revisa:voz` no revisaba turno25.com ni el muestrario, y su regla de emoji (`\p{Extended_Pictographic}`) cazaba
+       el «©» del pie. Ahora revisa 23 superficies (suma la plantilla y los mensajes de turno25.com y los seis archivos
+       del muestrario) y solo caza emoji de verdad (`\p{Emoji_Presentation}` o un pictograma con el selector U+FE0F),
+       con dos pruebas nuevas: «❤️» cae y «© ® ™» no;
+     - `marca:vitrina` imprime los errores de consola de cada captura (sección de la landing, sección y patrón del
+       muestrario), no solo los de cada página.
 - **Por qué**: la decisión de marca que la ficha y la plantilla no resolvían, tomada por el laboratorio; y una
   revisión que encontró defectos reales, tres de ellos contra lo que el goal exigía (bucles en pausa fuera de pantalla,
   la tabla de contraste, AA en la app) y uno que deshacía trabajo ya fusionado.
@@ -5745,6 +5751,8 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     `fondo-cpq.js` anterior, el SMIL seguía corriendo con el hero fuera de pantalla; con el de ahora, en pausa;
   - el muestrario a 1440 y 375 px, en claro y oscuro, con sus 11 patrones antes y después, sin errores; banco y acceso
     en v2 a los dos anchos, del 1,26 % al 4,73 % de naranja;
+  - `revisa:voz`: 23 superficies sin hallazgos; `--prueba` caza sus 9 siembras y no cuenta «© ® ™». Con una frase de
+    relleno sembrada en el hero de turno25.com (`mensajes/generica.json`) da 4 hallazgos y sale con 1;
   - `landing-nicho` 317/317 (tres siembras nuevas del logo); con la excepción del logo apagada cae el control sin
     sembrar, y con ella siempre encendida caen las dos siembras de `prueba_con_fuente`; `genera.prueba.mjs` 26/26;
   - el `validate` completo tras el commit: lo cita el PR.
@@ -5756,7 +5764,7 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - **el aviso de privacidad v1.2** sigue declarando Google Fonts: declara de más. Es del laboratorio y su abogado;
   - **publicar turno25.com** es un gate aparte: `despliega.sh` no se corrió, ni en `--dry-run`;
   - **la capa B** la decide el laboratorio.
-- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A y `verify:gobernanza` en el `validate`; siembras y contrapruebas de los dos revisores y de `marca:vitrina`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A y `verify:gobernanza` en el `validate`; siembras y contrapruebas de los tres revisores, de `marca:vitrina` y del Supervisor de `landing-nicho`; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
 
 ---

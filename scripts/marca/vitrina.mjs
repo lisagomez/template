@@ -94,15 +94,15 @@ async function landing(navegador, base) {
         const png = await p.screenshot();
         const archivo = `landing${ruta === '/' ? '' : '-cotizador'}-${nombre}-${ancho}.png`;
         writeFileSync(join(SALIDA, archivo), png);
-        filas.push({ ruta, ancho, nombre, naranja: await proporcionColor(p, png), archivo });
+        filas.push({ ruta, ancho, nombre, naranja: await proporcionColor(p, png), archivo, errores: registro.errores.length, externas: registro.externas.length, csp: registro.csp.length });
       }
       revisaIncidentes(`${ruta} @${ancho}`, registro);
       filas.push({ ruta, ancho, registro });
       await contexto.close();
     }
   }
-  console.log('\n## Landing: capturas y % de naranja\n\n| ruta | ancho | sección | % naranja | archivo |\n|---|---|---|---|---|');
-  for (const f of filas.filter((x) => x.nombre)) console.log(`| ${f.ruta} | ${f.ancho} | ${f.nombre} | ${(f.naranja * 100).toFixed(2)} % | ${f.archivo} |`);
+  console.log('\n## Landing: capturas, % de naranja y consola al capturar\n\n| ruta | ancho | sección | % naranja | errores de consola | peticiones externas | violaciones de CSP | archivo |\n|---|---|---|---|---|---|---|---|');
+  for (const f of filas.filter((x) => x.nombre)) console.log(`| ${f.ruta} | ${f.ancho} | ${f.nombre} | ${(f.naranja * 100).toFixed(2)} % | ${f.errores} | ${f.externas} | ${f.csp} | ${f.archivo} |`);
   console.log('\n| ruta | ancho | peticiones fuera de localhost | errores de consola | violaciones de CSP |\n|---|---|---|---|---|');
   for (const f of filas.filter((x) => x.registro)) console.log(`| ${f.ruta} | ${f.ancho} | ${f.registro.externas.length} | ${f.registro.errores.length} | ${f.registro.csp.length} |`);
   hechos.push('capturas y % de naranja de / y /cotizador/ a 1440 y 375 px, sin peticiones fuera de localhost, errores de consola ni violaciones de CSP');
@@ -195,7 +195,7 @@ async function muestrario(navegador, app) {
         const png = await p.screenshot();
         const archivo = `muestrario-${seccion.slice(3)}-${tema}-${ancho}.png`;
         writeFileSync(join(SALIDA, archivo), png);
-        console.log(`- ${archivo}: ${(await proporcionColor(p, png) * 100).toFixed(2)} % de naranja`);
+        console.log(`- ${archivo}: ${(await proporcionColor(p, png) * 100).toFixed(2)} % de naranja · errores de consola: ${registro.errores.length}`);
       }
       if (tema === 'oscuro') await p.getByRole('button', { name: 'Ver en claro' }).click();
     }
@@ -214,6 +214,7 @@ async function muestrario(navegador, app) {
         await caja.evaluate((c) => { c.scrollTop = 140; });
         await p.waitForTimeout(600);
         await foto('despues');
+        console.log(`- muestrario-${id}-${ancho}-antes.png y -despues.png · errores de consola: ${registro.errores.length}`);
         continue;
       }
       if (await boton.count()) await boton.click();
@@ -232,6 +233,7 @@ async function muestrario(navegador, app) {
       await foto('antes');
       await fija('despues');
       await foto('despues');
+      console.log(`- muestrario-${id}-${ancho}-antes.png y -despues.png · errores de consola: ${registro.errores.length}`);
       if (['carril', 'deriva', 'brillo-borde', 'pulso'].includes(id)) await boton.click();
     }
     console.log(`- ${ancho} px: ${ids.length} patrones × 2 fotogramas · errores de consola: ${registro.errores.length} · peticiones fuera de localhost: ${registro.externas.length} · violaciones de CSP: ${registro.csp.length}`);
