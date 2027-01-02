@@ -1,10 +1,11 @@
-# El CI de GitHub informa, no bloquea
+# El CI de GitHub bloquea: sin `veredicto` en verde no se fusiona
 
-**Al día al:** 2026-12-27
+**Al día al:** 2027-01-01
 
-> El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
+> Desde el 27/12 la regla de `main` está activa: PR obligatorio y `veredicto` en verde. Un rojo bloquea la fusión aunque
+> no venga del PR
 >
-> Su línea del índice decía: plan Free: la regla de rama de main queda «Not enforced» (24/10); mirar `gh pr checks` antes de proponer un merge; `--watch` puede salir con `pending` (03/11)
+> Su línea del índice decía: informa, no bloquea: `gh pr checks` sin `--json` (gh 2.46); PR apilado: base `main`.
 
 24/10: el laboratorio guardó una regla de rama para `main` (check `validate` obligatorio), y GitHub la marca **Not
 enforced**. Es un repo privado de cuenta personal en plan Free, y ahí GitHub no hace cumplir las reglas de rama;
@@ -16,7 +17,8 @@ el check en rojo o sin terminar.
 **How to apply:** antes de proponer un merge, mirar `gh pr checks <n>` y decir el estado del check `veredicto` (hasta
 el 26/11 era `validate`). Con el
 check en rojo no se propone el merge: saltárselo es C5. Desde el 27/12 el repo es público por decisión firmada (C5, #501,
-[herramientas-empaquetadas](../project/herramientas-empaquetadas.md)); hasta que se aplique la regla de `main`, el CI informa y no bloquea.
+[herramientas-empaquetadas](../project/herramientas-empaquetadas.md)). Desde el 27/12 la regla de `main` se aplica y el CI
+bloquea (ver el 01/01/2027, al final).
 
 **31/10 (#292), rojo intermitente de `tools/dictado` en el CI:** 1 de 169 falló en GitHub, con un PR que no tocaba
 dictado; en local, 169/169 tres veces; `gh run rerun <id> --failed` salió en verde. `prueba:tools` solo imprime el
@@ -122,3 +124,12 @@ distinto al del 24/11, pero es el mismo cobro. El laboratorio fusionó los dos; 
 - **La regla de rama** ya no da 403. Está versionada en `.github/reglas/main.json`: PR obligatorio, `veredicto` en verde, y
   ni force-push ni borrado. Se aplica tras el CDC de la firma por fusión (#498).
 - **Al aplicarla,** el CI sí bloquea y esta nota cambia de título. Hasta entonces, «informa, no bloquea» sigue siendo cierto.
+
+**01/01/2027, la regla se aplica:** la API lo confirma. El ruleset «main: solo por PR y con veredicto en verde» está
+activo, y exige PR y el check `veredicto`, sin force-push ni borrado. Ese día el #530 quedó `BLOCKED` con `veredicto` en
+rojo por una prueba de rendimiento que no venía del PR (RNF-7 de `tools/estratega-360`, arreglada en el #533), y pasó a
+`CLEAN` cuando el CI volvió a verde.
+- **How to apply:** un rojo ajeno al PR también frena la fusión. Se relanza el trabajo (`gh run rerun <id> --failed`) o
+  se arregla en su propio PR.
+- **El nombre del archivo se queda** (`ci-github-no-bloquea.md`) aunque ya no diga la verdad: lo enlaza la skill
+  `turno25-mode`, y cambiarla es CDC.
