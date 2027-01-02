@@ -102,7 +102,8 @@ export function valorDe(p: Palanca, aj: Ajustes): number {
 }
 
 export function evalua(c: Caso, aj: Ajustes, deudaBase: number | null, escenario?: string): Evaluacion {
-  const sim = simula(c, escenario === undefined ? { ajustes: aj } : { ajustes: aj, escenario })
+  // la búsqueda solo lee partes y deuda: corre sin guardar el libro de movimientos
+  const sim = simula(c, escenario === undefined ? { ajustes: aj, movimientos: false } : { ajustes: aj, escenario, movimientos: false })
   const L = lecturaPartes(sim)
   const { min, max } = c.politica.banda
   const eq: Record<string, number> = {}
@@ -226,7 +227,7 @@ export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas =
     return varios ? evaluaEscenarios(c, aj, escenarios, o.pesos ?? null, deudas) : evalua(c, aj, deuda)
   }
   const inicial = evalBase({}, null, null)
-  const deudas = varios ? Object.fromEntries(escenarios.map((s) => [s, maxDeudaDe(simula(c, { escenario: s }))])) : null
+  const deudas = varios ? Object.fromEntries(escenarios.map((s) => [s, maxDeudaDe(simula(c, { escenario: s, movimientos: false }))])) : null
   if (varios) corridas += escenarios.length
   const ctx: Ctx = { c, ev: (aj) => evalBase(aj, deudas, inicial.maxDeuda), queda }
   let actual = { ...inicial, score: evalBase({}, deudas, inicial.maxDeuda).score }
