@@ -1015,6 +1015,11 @@ html { scroll-padding-bottom: 104px; }
 @media (max-width: 540px) { .turnito { right: 14px; bottom: 14px; } .tn-boton { width: 62px; height: 62px; } }
 @media print { .turnito { display: none; } }
 @media (max-width: 359px) { .bar .cta-extra { display: none; } }
+/* Al final de la hoja: con la misma especificidad, gana sobre las reglas de pulsación de arriba. */
+/* Con movimiento reducido nada se desplaza: ni la pulsación (scale) ni el hover que levanta el botón. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .btn.p:hover, .btn.p:hover:active, .tab:active, .chip:active, .tn-boton:active { transform: none; }
+}
 </style>
 </head>
 <body>

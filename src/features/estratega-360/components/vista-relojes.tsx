@@ -27,7 +27,7 @@ function Lineas({ datos }: { datos: { mes: string; ic: number; caja: number }[] 
   const ruta = (k: 'ic' | 'caja') => datos.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[k]).toFixed(1)}`).join(' ');
   return (
     <svg viewBox="0 0 600 150" className="h-36 w-full" role="img" aria-label="Ingreso contratado frente a lo cobrado, por mes">
-      <path d={ruta('ic')} fill="none" stroke="currentColor" strokeWidth="2" className="text-primary" />
+      <path d={ruta('ic')} fill="none" stroke="currentColor" strokeWidth="2" className="text-marca-suave-fg" />
       <path d={ruta('caja')} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 4" className="text-exito" />
     </svg>
   );

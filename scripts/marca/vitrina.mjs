@@ -37,14 +37,28 @@ const SECCIONES = { hero: '.hero', cifras: '.stats', recorrido: '.jr', cierre: '
 const LOCAL = /^(https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/|data:|blob:|about:)/;
 const fallas = [];
 
-/** Corre en la página: los bucles que corren ahora y si se ven. CSS: getAnimations; GSAP: data-bucle-activo. */
+/**
+ * Corre en la página: los bucles que corren ahora y si se ven. CSS: getAnimations; GSAP: data-bucle-activo; SMIL (el
+ * fondo del hero de /cotizador/), que getAnimations no ve: cada <svg> con animaciones dice si está en pausa.
+ */
+const SMIL = 'animate, animateTransform, animateMotion';
 const estadoDeBucles = () => [...document.querySelectorAll('[data-bucle]')].map((el) => {
   const r = el.getBoundingClientRect();
   const visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden';
   const css = el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity);
-  const corre = css.length ? css.some((a) => a.playState === 'running') : el.dataset.bucleActivo === 'true';
+  const smil = [...el.querySelectorAll('svg')].filter((s) => s.querySelector('animate, animateTransform, animateMotion') && !s.animationsPaused());
+  const corre = css.some((a) => a.playState === 'running') || el.dataset.bucleActivo === 'true' || smil.length > 0;
   return { bucle: el.dataset.bucle, visible, corre };
 });
+
+/** Lo que se comprobó en esta corrida: el resumen en verde solo dice eso. */
+const hechos = [];
+
+/** Cada pasada falla con lo que registró: peticiones fuera de localhost, errores de consola o violaciones de CSP. */
+function revisaIncidentes(donde, registro) {
+  const n = registro.externas.length + registro.errores.length + registro.csp.length;
+  if (n) fallas.push(`${donde}: externas ${registro.externas.join(', ') || '0'} · errores ${registro.errores.join(' | ') || '0'} · CSP ${registro.csp.join(', ') || '0'}`);
+}
 
 async function pagina(navegador, vista, opciones = {}) {
   const contexto = await navegador.newContext({ ...vista, ...opciones });
@@ -82,8 +96,7 @@ async function landing(navegador, base) {
         writeFileSync(join(SALIDA, archivo), png);
         filas.push({ ruta, ancho, nombre, naranja: await proporcionColor(p, png), archivo });
       }
-      const sinMarca = registro.externas.length + registro.errores.length + registro.csp.length;
-      if (sinMarca) fallas.push(`${ruta} @${ancho}: externas ${registro.externas.join(', ')} · errores ${registro.errores.join(' | ')} · CSP ${registro.csp.join(', ')}`);
+      revisaIncidentes(`${ruta} @${ancho}`, registro);
       filas.push({ ruta, ancho, registro });
       await contexto.close();
     }
@@ -92,13 +105,14 @@ async function landing(navegador, base) {
   for (const f of filas.filter((x) => x.nombre)) console.log(`| ${f.ruta} | ${f.ancho} | ${f.nombre} | ${(f.naranja * 100).toFixed(2)} % | ${f.archivo} |`);
   console.log('\n| ruta | ancho | peticiones fuera de localhost | errores de consola | violaciones de CSP |\n|---|---|---|---|---|');
   for (const f of filas.filter((x) => x.registro)) console.log(`| ${f.ruta} | ${f.ancho} | ${f.registro.externas.length} | ${f.registro.errores.length} | ${f.registro.csp.length} |`);
+  hechos.push('capturas y % de naranja de / y /cotizador/ a 1440 y 375 px, sin peticiones fuera de localhost, errores de consola ni violaciones de CSP');
 }
 
 async function bucles(navegador, base) {
   console.log(`\n## Bucles a la vez por pantalla (tope ${TOPE}) y fuera de pantalla\n\n| ruta | ancho | pasos | máximo a la vez | dónde | corriendo fuera de pantalla |\n|---|---|---|---|---|---|`);
   for (const ruta of ['/', '/cotizador/']) {
     for (const [ancho, vista] of Object.entries(VISTAS)) {
-      const { p, contexto } = await pagina(navegador, { viewport: vista });
+      const { p, contexto, registro } = await pagina(navegador, { viewport: vista });
       await p.goto(base + ruta, { waitUntil: 'networkidle' });
       await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
       await p.waitForTimeout(2500);
@@ -114,35 +128,40 @@ async function bucles(navegador, base) {
       }
       if (maximo.n > TOPE || fuera.size) fallas.push(`${ruta} @${ancho}: ${maximo.n} bucles a la vez (tope ${TOPE}); fuera de pantalla: ${[...fuera].join(', ')}`);
       console.log(`| ${ruta} | ${ancho} | ${pasos} | ${maximo.n} | y=${Math.round(maximo.y)}: ${maximo.cuales} | ${fuera.size ? [...fuera].join(', ') : 'ninguno'} |`);
+      revisaIncidentes(`bucles ${ruta} @${ancho}`, registro);
       await contexto.close();
     }
   }
+  hechos.push(`como mucho ${TOPE} bucles a la vez y ninguno corriendo fuera de pantalla (GSAP, CSS y SMIL)`);
 }
 
 async function reducido(navegador, base) {
-  console.log('\n## Movimiento reducido\n\n| ruta | ancho | animaciones | en bucle | corriendo | bucles GSAP activos | captura |\n|---|---|---|---|---|---|---|');
+  console.log('\n## Movimiento reducido\n\n| ruta | ancho | animaciones | en bucle | corriendo | bucles GSAP activos | SVG con SMIL corriendo | captura |\n|---|---|---|---|---|---|---|---|');
   for (const ruta of ['/', '/cotizador/']) {
     for (const [ancho, vista] of Object.entries(VISTAS)) {
-      const { p, contexto } = await pagina(navegador, { viewport: vista, reducedMotion: 'reduce' });
+      const { p, contexto, registro } = await pagina(navegador, { viewport: vista, reducedMotion: 'reduce' });
       await p.goto(base + ruta, { waitUntil: 'networkidle' });
       await p.waitForTimeout(1500);
       const archivo = `reducido${ruta === '/' ? '' : '-cotizador'}-hero-${ancho}.png`;
       writeFileSync(join(SALIDA, archivo), await p.screenshot());
       await irA(p, '.stats');
       writeFileSync(join(SALIDA, archivo.replace('hero', 'cifras')), await p.screenshot());
-      const a = await p.evaluate(() => {
+      const a = await p.evaluate((sel) => {
         const todas = document.getAnimations();
-        return { total: todas.length, bucle: todas.filter((x) => x.effect?.getTiming().iterations === Infinity).length, corriendo: todas.filter((x) => x.playState === 'running').length, gsap: document.querySelectorAll('[data-bucle-activo="true"]').length };
-      });
-      if (a.bucle || a.gsap) fallas.push(`${ruta} @${ancho} reducido: ${a.bucle} bucles CSS, ${a.gsap} GSAP`);
-      console.log(`| ${ruta} | ${ancho} | ${a.total} | ${a.bucle} | ${a.corriendo} | ${a.gsap} | ${archivo} (+ cifras) |`);
+        const smil = [...document.querySelectorAll('svg')].filter((s) => s.querySelector(sel) && !s.animationsPaused()).length;
+        return { total: todas.length, bucle: todas.filter((x) => x.effect?.getTiming().iterations === Infinity).length, corriendo: todas.filter((x) => x.playState === 'running').length, gsap: document.querySelectorAll('[data-bucle-activo="true"]').length, smil };
+      }, SMIL);
+      if (a.bucle || a.gsap || a.smil) fallas.push(`${ruta} @${ancho} reducido: ${a.bucle} bucles CSS, ${a.gsap} GSAP, ${a.smil} SVG con SMIL`);
+      console.log(`| ${ruta} | ${ancho} | ${a.total} | ${a.bucle} | ${a.corriendo} | ${a.gsap} | ${a.smil} | ${archivo} (+ cifras) |`);
+      revisaIncidentes(`reducido ${ruta} @${ancho}`, registro);
       await contexto.close();
     }
   }
+  hechos.push('con movimiento reducido, cero bucles CSS o GSAP y el SMIL en pausa');
 }
 
 async function cuadros(navegador, base) {
-  const { p, contexto } = await pagina(navegador, { ...devices['Pixel 7'], viewport: VISTAS[375] });
+  const { p, contexto, registro } = await pagina(navegador, { ...devices['Pixel 7'], viewport: VISTAS[375] });
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   await p.waitForTimeout(2500);
   const m = await p.evaluate(() => new Promise((ok) => {
@@ -156,6 +175,8 @@ async function cuadros(navegador, base) {
   const fps = (intervalos.length / ((m.marcas.at(-1) - m.marcas[0]) / 1000)).toFixed(1);
   const lentos = intervalos.filter((x) => x > 1000 / 50).length;
   console.log(`\n## Cuadros en emulación móvil (Pixel 7, 375 px, hero con sus bucles, 3 s)\n\n- ${fps} cuadros por segundo; ${lentos} de ${intervalos.length} cuadros por encima de 20 ms; tareas largas: ${m.largas.length ? m.largas.join(', ') + ' ms' : 'ninguna'}`);
+  revisaIncidentes('cuadros / @375', registro);
+  hechos.push(`${fps} cuadros por segundo en la emulación móvil`);
   await contexto.close();
 }
 
@@ -213,10 +234,11 @@ async function muestrario(navegador, app) {
       await foto('despues');
       if (['carril', 'deriva', 'brillo-borde', 'pulso'].includes(id)) await boton.click();
     }
-    console.log(`- ${ancho} px: ${ids.length} patrones × 2 fotogramas · errores de consola: ${registro.errores.length}`);
-    if (registro.errores.length) fallas.push(`muestrario @${ancho}: ${registro.errores.join(' | ')}`);
+    console.log(`- ${ancho} px: ${ids.length} patrones × 2 fotogramas · errores de consola: ${registro.errores.length} · peticiones fuera de localhost: ${registro.externas.length} · violaciones de CSP: ${registro.csp.length}`);
+    revisaIncidentes(`muestrario @${ancho}`, registro);
     await contexto.close();
   }
+  hechos.push(`muestrario: cinco secciones en claro y oscuro y ${ids.length} patrones antes y después, a 1440 y 375 px, sin errores`);
 }
 
 mkdirSync(SALIDA, { recursive: true });
@@ -240,5 +262,5 @@ try {
   await navegador.close();
   servidor.close();
 }
-console.log(fallas.length ? `\n✗ ${fallas.length} falla(s):\n${fallas.map((f) => `  - ${f}`).join('\n')}` : '\n✓ vitrina conforme: sin red externa ni errores, bucles dentro del tope y en pausa fuera de pantalla, y ninguno con movimiento reducido');
+console.log(fallas.length ? `\n✗ ${fallas.length} falla(s):\n${fallas.map((f) => `  - ${f}`).join('\n')}` : `\n✓ vitrina conforme en lo que corrió: ${hechos.join('; ')}`);
 process.exit(fallas.length ? 1 : 0);

@@ -181,7 +181,8 @@ de la interfaz y el movimiento, con su parte comprobable convertida en gates.
 - RF-48: SI un hallazgo de interfaz es nuevo o sube contra el inventario de lo heredado, ENTONCES EL SISTEMA saldrá
   con 1.
 - RF-49: SI el texto sutil aparece en un tamaño menor que el texto grande de WCAG, ENTONCES EL SISTEMA lo contará
-  como hallazgo de interfaz.
+  como hallazgo de interfaz. (Retirado por la enmienda del 2027-01-01: `fg-3` pasa al pizarra, 5,27:1 sobre papel,
+  el texto sutil cumple en cualquier tamaño y la regla `sutil-chico` sale del revisor.)
 - RF-50: SI se pide reescribir la línea base de la interfaz y algún hallazgo subió, ENTONCES EL SISTEMA se negará a
   reescribirla.
 - RF-51: CUANDO corre la validación, EL SISTEMA revisará la voz de las superficies de la marca con ocho patrones, y
@@ -252,7 +253,8 @@ declara la firma del CDC es «ninguna». La tabla sale del goal (§8), de la fir
 
 - El logotipo: hay tres direcciones y ninguna está elegida. Se usa el wordmark tipográfico de la v1.0. (Lo supera la
   enmienda del 2027-01-01: el logo es el oficial V5.5 de la entrega.)
-- La v1.1 de la marca: subir `fg-3`, adoptar los estados oscuros derivados y las curvas de Emil Kowalski.
+- La v1.1 de la marca: subir `fg-3`, adoptar los estados oscuros derivados y las curvas de Emil Kowalski. (La
+  enmienda del 2027-01-01 lo trae a la v2: `fg-3` en el pizarra, los oscuros derivados y las dos curvas de Emil.)
 - Migrar a Turno 25 Ágora, Soporte SAP, Recepción o el portal de clínicas, y el resto del color heredado del
   inventario.
 - Redesplegar cualquier superficie (la vitrina en Vercel, la mesa en Cloudflare).

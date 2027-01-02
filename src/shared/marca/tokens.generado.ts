@@ -55,7 +55,10 @@ export const MARCA = {
         "sello": "600ms",
         "entrada": "700ms",
         "destello": "1200ms",
+        "inercia": "1000ms",
+        "escena": "1800ms",
         "respiracion": "2400ms",
+        "latido": "5500ms",
         "brillo": "16s",
         "carril": "32s",
         "deriva": "140s"

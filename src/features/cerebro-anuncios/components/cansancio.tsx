@@ -16,7 +16,7 @@ function Linea({ valores, etiqueta }: { valores: readonly (number | null)[]; eti
   const puntos = xs.map(([i, v]) => `${(i / (valores.length - 1)) * ANCHO},${ALTO - 2 - ((v - min) / rango) * (ALTO - 4)}`).join(' ');
   return (
     <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} className="h-9 w-40" role="img" aria-label={etiqueta}>
-      <polyline points={puntos} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" />
+      <polyline points={puntos} fill="none" className="stroke-marca-suave-fg" strokeWidth={2} strokeLinejoin="round" />
     </svg>
   );
 }

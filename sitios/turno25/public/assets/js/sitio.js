@@ -10,7 +10,11 @@
   const seg = n => parseFloat(tok(n)) / (tok(n).endsWith('ms') ? 1000 : 1);
   const curva = (nombre, variable) => CustomEase.create(nombre, tok(variable).replace(/^cubic-bezier\(|\)$/g, ''));
   const SALIDA = curva('t25Salida', '--t25-ease-salida');
+  const ENTRA_SALE = curva('t25EntradaSalida', '--t25-ease-entrada-salida');
   const RESPIRA = curva('t25Respiracion', '--t25-vitrina-ease-respiracion');
+  const RESORTE = curva('t25Resorte', '--t25-vitrina-ease-resorte');
+  // Con JS, lo que entra una sola vez al verse (cifras, sello) arranca oculto; sin JS se ve desde el principio.
+  document.documentElement.setAttribute('data-v-js', '');
   const C = {
     or: tok('--or'), orSoft: tok('--or-soft'), slate: tok('--slate'), line: tok('--line'), lineStrong: tok('--line-strong'),
     white: tok('--white'), trazo: tok('--dark-trazo'), pin: tok('--dark-muted'),
@@ -122,12 +126,12 @@
 
   const mm = gsap.matchMedia();
   mm.add({ok: '(prefers-reduced-motion: no-preference)'}, () => {
-    gsap.fromTo('.cz1', {scale:2.0, opacity:0, svgOrigin:CX+' '+CY}, {scale:1, opacity:1, svgOrigin:CX+' '+CY, duration:1.8, ease:SALIDA});
+    gsap.fromTo('.cz1', {scale:2.0, opacity:0, svgOrigin:CX+' '+CY}, {scale:1, opacity:1, svgOrigin:CX+' '+CY, duration:seg('--t25-vitrina-dur-escena'), ease:SALIDA});
 
     // El circuito vivo del hero es UN bucle ambiental (cuenta uno para el tope): sus piezas se pausan juntas.
     const circuito = [];
     gsap.set(['.cz2','.cz3','.halo'], {svgOrigin:CX+' '+CY});
-    circuito.push(gsap.to('.cz3', {scale:1.05, duration:5.5, yoyo:true, repeat:-1, ease:RESPIRA}));
+    circuito.push(gsap.to('.cz3', {scale:1.05, duration:seg('--t25-vitrina-dur-latido'), yoyo:true, repeat:-1, ease:RESPIRA}));
     gsap.to('.cz2', {scale:1.75, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
 
     traces.forEach(tr => {
@@ -138,19 +142,19 @@
     });
 
     circuito.push(
-      gsap.to('.via', {stroke:C.or, fill:C.orSoft, duration:0.28, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true, repeatDelay:3.8}}),
-      gsap.fromTo('.edge', {opacity:0.2}, {opacity:0.85, duration:1.6, yoyo:true, repeat:-1, ease:RESPIRA}),
+      gsap.to('.via', {stroke:C.or, fill:C.orSoft, duration:seg('--t25-dur-lenta'), stagger:{each:0.35, from:'random', repeat:-1, yoyo:true, repeatDelay:3.8}}),
+      gsap.fromTo('.edge', {opacity:0.2}, {opacity:0.85, duration:seg('--t25-vitrina-dur-respiracion'), yoyo:true, repeat:-1, ease:RESPIRA}),
       gsap.fromTo('.halo', {opacity:0.55, scale:0.9}, {opacity:1, scale:1.12, duration:seg('--t25-vitrina-dur-respiracion'), yoyo:true, repeat:-1, ease:RESPIRA}),
-      gsap.to('.mini', {y:-4, duration:1.9, stagger:{each:0.35, from:'random', repeat:-1, yoyo:true}, ease:RESPIRA}),
+      gsap.to('.mini', {y:-4, duration:seg('--t25-vitrina-dur-respiracion'), stagger:{each:0.35, from:'random', repeat:-1, yoyo:true}, ease:RESPIRA}),
     );
 
     $$('.pt').forEach(c => {
       const a = R(0, Math.PI*2), r1 = R(650, 1050), dur = R(3.2, 6.8);
-      // Las partículas aceleran al alejarse (power2.in): es movimiento ambiental, no la respuesta a una acción, que es
-      // donde Emil prohíbe empezar lento.
+      // Las partículas arrancan despacio y aceleran al alejarse (entrada-salida; el final ya va sin opacidad): es
+      // movimiento ambiental, no la respuesta a una acción, que es donde Emil prohíbe empezar lento.
       circuito.push(gsap.timeline({repeat:-1, delay:R(0, 5.5)})
-        .fromTo(c, {attr:{cx:CX+Math.cos(a)*S*0.58, cy:CY+Math.sin(a)*S*0.58}, opacity:0}, {attr:{cx:CX+Math.cos(a)*r1, cy:CY+Math.sin(a)*r1}, duration:dur, ease:'power2.in'})
-        .to(c, {opacity:R(0.35, 0.75), duration:dur*0.3, ease:'power1.out'}, 0)
+        .fromTo(c, {attr:{cx:CX+Math.cos(a)*S*0.58, cy:CY+Math.sin(a)*S*0.58}, opacity:0}, {attr:{cx:CX+Math.cos(a)*r1, cy:CY+Math.sin(a)*r1}, duration:dur, ease:ENTRA_SALE})
+        .to(c, {opacity:R(0.35, 0.75), duration:dur*0.3, ease:SALIDA}, 0)
         .to(c, {opacity:0, duration:dur*0.3}, dur*0.7));
     });
     registra($('.hero'), circuito);
@@ -161,8 +165,8 @@
     ScrollTrigger.create({
       onUpdate: self => {
         const v = gsap.utils.clamp(-5, 5, self.getVelocity()/320);
-        gsap.to(mq, {timeScale: v < 0 ? -1 + v : 1 + v, duration:0.2, overwrite:true});
-        gsap.to(mq, {timeScale: self.direction < 0 ? -1 : 1, duration:1, delay:0.25});
+        gsap.to(mq, {timeScale: v < 0 ? -1 + v : 1 + v, duration:seg('--t25-dur-base'), overwrite:true});
+        gsap.to(mq, {timeScale: self.direction < 0 ? -1 : 1, duration:seg('--t25-vitrina-dur-inercia'), delay:seg('--t25-dur-lenta')});
       }
     });
 
@@ -198,16 +202,16 @@
     gsap.from('.step', {opacity:0.3, scale:0.95, stagger:0.1, scrollTrigger:{trigger:'.jr', start:'top 72%', end:'top top', scrub:true}});
 
     // Tarjetas 3D de industrias con expansión de pestaña naranja. Sigue al puntero, así que solo con puntero fino, y
-    // vuelve con un resorte (elastic.out) que se puede interrumpir: es el caso de Emil para los resortes.
+    // vuelve con el resorte de la vitrina, que se puede interrumpir: es el caso de Emil para los resortes.
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) $$('.ind').forEach(c => {
       c.addEventListener('pointermove', e => {
         const r = c.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - 0.5, y = (e.clientY - r.top)/r.height - 0.5;
-        gsap.to(c, {rotationY:x*9, rotationX:-y*9, transformPerspective:750, duration:0.4, '--s':1.45});
-        gsap.to(c.querySelector('svg'), {x:x*9, y:y*9, color:C.or, duration:0.4});
+        gsap.to(c, {rotationY:x*9, rotationX:-y*9, transformPerspective:750, duration:seg('--t25-dur-lenta'), '--s':1.45});
+        gsap.to(c.querySelector('svg'), {x:x*9, y:y*9, color:C.or, duration:seg('--t25-dur-lenta')});
       });
       c.addEventListener('pointerleave', () => {
-        gsap.to(c, {rotationY:0, rotationX:0, '--s':1, duration:0.6, ease:'elastic.out(1,0.55)'});
-        gsap.to(c.querySelector('svg'), {x:0, y:0, color:C.slate, duration:0.6});
+        gsap.to(c, {rotationY:0, rotationX:0, '--s':1, duration:seg('--t25-vitrina-dur-revelado'), ease:RESORTE});
+        gsap.to(c.querySelector('svg'), {x:0, y:0, color:C.slate, duration:seg('--t25-vitrina-dur-revelado'), ease:SALIDA});
       });
     });
 
@@ -417,10 +421,10 @@
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     gsap.set('.tn-antena', { svgOrigin: '512 242' });
     const antena = gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 1.2 })
-      .to('.tn-antena', { rotation: 16, duration: 0.16, ease: 'sine.out' })
-      .to('.tn-antena', { rotation: -12, duration: 0.2, ease: 'sine.inOut' })
-      .to('.tn-antena', { rotation: 7, duration: 0.18, ease: 'sine.inOut' })
-      .to('.tn-antena', { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+      .to('.tn-antena', { rotation: 16, duration: seg('--t25-dur-rapida'), ease: SALIDA })
+      .to('.tn-antena', { rotation: -12, duration: seg('--t25-dur-base'), ease: RESPIRA })
+      .to('.tn-antena', { rotation: 7, duration: seg('--t25-dur-base'), ease: RESPIRA })
+      .to('.tn-antena', { rotation: 0, duration: seg('--t25-vitrina-dur-revelado'), ease: RESORTE });
     registra($('.turnito'), [antena]);
   });
 

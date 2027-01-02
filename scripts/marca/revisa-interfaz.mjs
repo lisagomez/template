@@ -66,7 +66,9 @@ export const REGLAS_VITRINA = [
   { id: 'curva-suelta', familia: 'vitrina', patron: /cubic-bezier\(|\b\d*\.?\d+m?s\s+(?:ease|ease-out|ease-in-out|linear)\b/g, origen: 'marca v2 §Movimiento: las curvas salen de los tokens (var(--t25-ease-*) o var(--t25-vitrina-ease-*))' },
   { id: 'duracion-suelta', familia: 'vitrina', patron: /(?:transition|animation)(?:-duration)?\s*:[^;{}]*?(?<![\w-])\d*\.?\d+m?s\b/g, origen: 'marca v2 §Movimiento: las duraciones salen de los tokens (var(--t25-dur-*) o var(--t25-vitrina-dur-*))' },
   { id: 'color-fuera-de-marca', familia: 'vitrina', patron: /(?<![\w&-])#[0-9a-fA-F]{6}\b|(?<![\w&-])#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])|rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})/g, filtra: (m) => PALETA_MARCA.has(m[1] ? hexDeRgb(m[1], m[2], m[3]) : hexLargo(m[0])), origen: 'marca v2: la landing y la app salen de la misma paleta; un color que no está en tokens.json es deriva' },
-  { id: 'fuente-externa', familia: 'vitrina', patron: /fonts\.googleapis\.com|fonts\.gstatic\.com/g, origen: 'marca v2 §Tipografía: las fuentes se sirven desde el propio sitio (CSP font-src \'self\')' },
+  { id: 'fuente-externa', familia: 'vitrina', patron: /fonts\.googleapis\.com|fonts\.gstatic\.com|@font-face\s*\{[^}]*?url\(\s*['"]?(?:https?:)?\/\/|@import\s+(?:url\()?\s*['"]?(?:https?:)?\/\/|href=["'](?:https?:)?\/\/[^"']+\.(?:woff2?|ttf|otf)\b/g, origen: 'marca v2 §Tipografía: las fuentes se sirven desde el propio sitio (CSP font-src \'self\'), de Google o de cualquier otro host' },
+  { id: 'gsap-curva-suelta', familia: 'vitrina', patron: /\bease\s*:\s*['"`](?!none['"`])[^'"`]+['"`]/g, origen: 'marca v2 §Movimiento: GSAP recibe las curvas de los tokens por CustomEase; solo `none` (lineal) va escrita' },
+  { id: 'gsap-duracion-suelta', familia: 'vitrina', patron: /\bduration\s*:\s*\d*\.?\d+\b/g, origen: 'marca v2 §Movimiento: GSAP lee las duraciones de los tokens (seg(\'--t25-…\'))' },
 ];
 
 /** Lo que la landing sirve escrito a mano. Lo generado (public/index.html, public/<nicho>/, marca.generada.css) no. */
@@ -174,8 +176,10 @@ function pruebaVitrina() {
     '.tab { transition: all 0.2s ease; }', '.a { transition: opacity 200ms ease-in; }', '@keyframes x { from { transform: scale(0); } }',
     '.b { transition: width var(--t25-dur-base) var(--t25-ease-salida); }', '.c { animation: x 300ms cubic-bezier(.1,.2,.3,.4); }',
     '.d { color: #F59E0B; background: rgba(0, 0, 0, .3); }', '<link href="https://fonts.googleapis.com/css2?family=X">',
+    '@font-face{font-family:X;src:url(https://cdn.example.org/x.woff2)}', 'gsap.to(el,{duration:7,ease:"bounce.out"})',
   ];
-  const limpio = '.btn { transition: transform var(--t25-dur-rapida) var(--t25-ease-salida); background: rgb(var(--or-rgb) / .2); color: #FF9900; } <svg fill="#27272A"><a href="#casos">';
+  const limpio = '.btn { transition: transform var(--t25-dur-rapida) var(--t25-ease-salida); background: rgb(var(--or-rgb) / .2); color: #FF9900; } <svg fill="#27272A"><a href="#casos">'
+    + " @font-face{font-family:X;src:url('/assets/fuentes/x.woff2')} gsap.to(el,{duration:seg('--t25-dur-base'),ease:SALIDA}); gsap.to(t,{x:1,ease:'none'})";
   let mal = 0;
   const cazadas = new Set(SIEMBRAS.flatMap((t) => Object.keys(hallazgosDe(t, 'x.html', REGLAS_VITRINA))));
   const sinSiembra = REGLAS_VITRINA.map((r) => r.id).filter((id) => !cazadas.has(id));

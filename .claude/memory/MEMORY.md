@@ -11,6 +11,7 @@
 - [Sin muletillas](feedback/sin-muletillas.md) — unslop en español; léela antes de publicar PR, bitácora o informe.
 - [Validate completo antes del PR](feedback/validate-completo-antes-del-pr.md) — tras el commit; [en worktree](feedback/validate-en-worktree.md): `npm ci` y `taskset` en un bloque libre.
 - [Rama nueva en worktree](feedback/rama-nueva-en-worktree.md) — si otra sesión escribe en el árbol, ni switch ni stash.
+- [Comprimir sobre main movido](feedback/comprimir-sobre-main-movido.md) — `diff --name-only origin/main HEAD` solo lista lo tuyo antes de subir.
 - [Una prueba no importa lo que vigila](feedback/prueba-que-importa-lo-que-vigila.md) — el camino de los consumidores, y contraprueba.
 
 ## project/ — Iniciativas y decisiones

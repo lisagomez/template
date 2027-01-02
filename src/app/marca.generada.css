@@ -120,7 +120,10 @@
   --t25-vitrina-dur-sello: 600ms;
   --t25-vitrina-dur-entrada: 700ms;
   --t25-vitrina-dur-destello: 1200ms;
+  --t25-vitrina-dur-inercia: 1000ms;
+  --t25-vitrina-dur-escena: 1800ms;
   --t25-vitrina-dur-respiracion: 2400ms;
+  --t25-vitrina-dur-latido: 5500ms;
   --t25-vitrina-dur-brillo: 16s;
   --t25-vitrina-dur-carril: 32s;
   --t25-vitrina-dur-deriva: 140s;

@@ -40,6 +40,7 @@
 }
 
 /* --- Contador por dígito, brillo de cifra y sello: una sola vez, al entrar en pantalla (`v-en-vista`). ------ */
+/* Solo se ocultan antes de verse si hay JS (`data-v-js`, lo pone sitio.js): sin él, la cifra y el sello se ven. */
 @keyframes v-digito {
   from { opacity: 0.2; transform: translateY(var(--t25-vitrina-dist-digito)); }
 }
@@ -126,7 +127,7 @@
     .v-revela:nth-child(3n + 3) { animation-range: entry 12% entry 72%; }
   }
 
-  .v-cifra:not(.v-en-vista) .v-digito { opacity: 0; }
+  [data-v-js] .v-cifra:not(.v-en-vista) .v-digito { opacity: 0; }
   .v-cifra.v-en-vista .v-digito {
     background: linear-gradient(100deg, currentColor 0 40%, var(--t25-naranja-500) 50%, currentColor 60% 100%) 100% 0 / 250% 100% no-repeat;
     -webkit-background-clip: text;
@@ -140,7 +141,7 @@
       calc(var(--t25-vitrina-dur-digito) + var(--v-i, 0) * var(--t25-vitrina-escalon));
   }
 
-  .v-sello:not(.v-en-vista) { opacity: 0; }
+  [data-v-js] .v-sello:not(.v-en-vista) { opacity: 0; }
   .v-sello.v-en-vista { animation: v-sello var(--t25-vitrina-dur-sello) var(--t25-vitrina-ease-resorte) both; }
 
   .v-destello {

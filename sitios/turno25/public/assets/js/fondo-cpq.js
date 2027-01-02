@@ -1,7 +1,7 @@
 // Fondo del hero de /cotizador/ (plantilla/fondo-cpq.html, diseño del laboratorio): un foco sigue al puntero,
 // ilumina la retícula y las pistas, y Turnito lo mira. Va en archivo aparte porque la CSP no admite scripts en línea.
-// Las animaciones SMIL del SVG (pulsos y antena) se detienen con el botón de pausa del sitio y con «reducir
-// movimiento» (WCAG 2.2.2); con «reducir movimiento» el foco tampoco se mueve.
+// Las animaciones SMIL del SVG (pulsos y antena) se detienen con el botón de pausa del sitio, con «reducir
+// movimiento» (WCAG 2.2.2) y cuando el hero sale de pantalla; con «reducir movimiento» el foco tampoco se mueve.
 (() => {
   const svg = document.querySelector('.fondo-cpq');
   if (!svg) return;
@@ -11,9 +11,11 @@
   const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
   const pausaBtn = document.getElementById('pausaBtn');
 
-  const pausado = () => sinMovimiento.matches || pausaBtn?.getAttribute('aria-pressed') === 'true';
+  let visible = true;
+  const pausado = () => !visible || sinMovimiento.matches || pausaBtn?.getAttribute('aria-pressed') === 'true';
   const aplicaPausa = () => (pausado() ? svg.pauseAnimations() : svg.unpauseAnimations());
   aplicaPausa();
+  new IntersectionObserver(([e]) => { visible = Boolean(e?.isIntersecting); aplicaPausa(); }).observe(svg);
   sinMovimiento.addEventListener('change', aplicaPausa);
   if (pausaBtn) new MutationObserver(aplicaPausa).observe(pausaBtn, { attributes: true, attributeFilter: ['aria-pressed'] });
 
