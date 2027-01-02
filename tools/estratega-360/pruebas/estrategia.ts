@@ -28,16 +28,16 @@ for (const id of IDS) {
   E[id] = determina(c, reglas, rangos)
   SEGUNDOS[id] = { cpu: cpuHilo() - cpu0, reloj: (performance.now() - t0) / 1000 }
 }
-/** El tope de RNF-7 (spec 017). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar), red dental 4.0 s, taller 0.3 s. */
+/** El tope de RNF-7 (spec 017). Medido el 2027-01-01 en Node 26, en un núcleo: Ceiba 2.2 s, red dental 2.7 s, taller 0.1 s. */
 const TOPE_S = 10
 /**
  * Lo que cuesta una corrida del motor en cada caso: el CPU de determinar entre sus corridas, medido el 2027-01-01 en la
  * máquina del laboratorio con Node 26, en un núcleo y sin carga, y redondeado hacia arriba. Ceiba 1 195 corridas en
- * 3.4 s, red dental 732 en 4.7 s, taller 66 en 0.2 s. El tope de cada caso son las corridas que caben en `TOPE_S` a ese
- * costo. Cuenta igual en cualquier máquina, así que es lo único que mira el CI; si sube el costo de una corrida, lo ven
- * los segundos del validate local.
+ * 2.2 s, red dental 732 en 2.7 s, taller 66 en 0.1 s (ese mismo día, antes de abaratar el motor: 3.4 s, 4.7 s y 0.2 s).
+ * El tope de cada caso son las corridas que caben en `TOPE_S` a ese costo. Cuenta igual en cualquier máquina, así que es
+ * lo único que mira el CI; si sube el costo de una corrida, lo ven los segundos del validate local.
  */
-const MS_POR_CORRIDA: Record<string, number> = { ceiba: 3.0, 'red-dental': 6.5, 'taller-cocinas': 3.2 }
+const MS_POR_CORRIDA: Record<string, number> = { ceiba: 2.1, 'red-dental': 3.8, 'taller-cocinas': 1.6 }
 const topeCorridas = (id: string) => Math.floor((TOPE_S * 1000) / MS_POR_CORRIDA[id]!)
 const EN_CI = process.env.CI === 'true'
 const pct = (x: number) => `${(x * 100).toFixed(0)} %`

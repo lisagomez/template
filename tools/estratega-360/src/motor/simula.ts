@@ -16,7 +16,7 @@ import { Bufer } from './contable.js'
 import { asientaCapitalYDeuda, asientaCobros, asientaIntercompania, asientaOperacion, asientaProveedores, entidadDe } from './asientos.js'
 import { balance, filaFinanzas } from './fila.js'
 import { valorTerminal } from './terminal.js'
-import { anioDe, meses, mesDe, ord, r2 } from './util.js'
+import { anioDe, meses, mesDe, miles, ord, r2 } from './util.js'
 
 function factores(M: Mundo, mes: string, real: boolean): Factores {
   const P = politicaT(M, real)
@@ -51,7 +51,7 @@ function convierteJV(M: Mundo, libro: string, mes: string, T: TotLineas, real: b
     const tramo = P.jvTramos.find((x) => mrr >= x.mrr)
     v.tramoPct = tramo ? tramo.pct : P.jvTramos[P.jvTramos.length - 1]!.pct
     v.jvPct = v.tramoPct * (segmentoT(M, v.id, real)?.jvFactor || 1)
-    M.eventos.push({ mes, tipo: 'conversion_jv', ref: v.id, valor: v.jvPct, texto: `${v.nombre}: el aliado convierte su rev share en ${(v.jvPct * 100).toFixed(1)}% del vehiculo de la vertical (MRR ${Math.round(mrr).toLocaleString('es-MX')} sostenido ${P.jvMesesSostenidos} meses)` })
+    M.eventos.push({ mes, tipo: 'conversion_jv', ref: v.id, valor: v.jvPct, texto: `${v.nombre}: el aliado convierte su rev share en ${(v.jvPct * 100).toFixed(1)}% del vehiculo de la vertical (MRR ${miles(Math.round(mrr))} sostenido ${P.jvMesesSostenidos} meses)` })
   }
 }
 
@@ -59,7 +59,7 @@ function avanzaFase(M: Mundo, L: EstadoLibro, mes: string, T: TotLineas): void {
   const F = M.S.fases
   while (L.fase < F.length - 1 && T.mrr >= F[L.fase + 1]!.umbralMrr) {
     L.fase++
-    M.eventos.push({ mes, tipo: 'fase', ref: F[L.fase]!.id, valor: F[L.fase]!.umbralMrr, texto: `Retribucion de socios pasa a ${F[L.fase]!.id} (${F[L.fase]!.nombre}): MRR del grupo ${Math.round(T.mrr).toLocaleString('es-MX')}` })
+    M.eventos.push({ mes, tipo: 'fase', ref: F[L.fase]!.id, valor: F[L.fase]!.umbralMrr, texto: `Retribucion de socios pasa a ${F[L.fase]!.id} (${F[L.fase]!.nombre}): MRR del grupo ${miles(Math.round(T.mrr))}` })
   }
 }
 
@@ -181,7 +181,7 @@ function cierraMes(M: Mundo, L: EstadoLibro, x: MesLibro, cob: ReturnType<typeof
   aportaciones(M, L, x, k)
   dividendos(M, L, x, k)
   L.resultados -= k.dividendo + k.divMinor; L.minoritario -= k.divMinor
-  const b = new Bufer(x.mes)
+  const b = new Bufer(x.mes, M.conMovimientos)
   const anticipos = x.T.anticiposRecibidos
   asientaCobros(M, x, cob, b, anticipos)
   asientaProveedores(M, L, x, k, b)
@@ -201,8 +201,12 @@ function cierraMes(M: Mundo, L: EstadoLibro, x: MesLibro, cob: ReturnType<typeof
   M.finanzas.push(filaFinanzas(M, L, x, k, cob, d, b))
   M.movimientos.push(...b.movs)
   if (Number(x.mes.slice(5, 7)) === 12) {
-    const un = M.finanzas.filter((r) => r.libro === x.libro && anioDe(r.mes) === anioDe(x.mes)).reduce((a, r) => a + r.utilidad_neta, 0)
-    L.ultimoAnual = { anio: anioDe(x.mes), utilidadNeta: un, minoritario: x.minoritarioAnual }
+    // las filas se escriben solo aquí y mes a mes, así que las del año son las últimas: se suman en su orden, sin recorrer las demás
+    const anio = anioDe(x.mes)
+    let i = M.finanzas.length, un = 0
+    while (i > 0 && anioDe(M.finanzas[i - 1]!.mes) === anio) i--
+    for (; i < M.finanzas.length; i++) if (M.finanzas[i]!.libro === x.libro) un += M.finanzas[i]!.utilidad_neta
+    L.ultimoAnual = { anio, utilidadNeta: un, minoritario: x.minoritarioAnual }
     L.resultadosCierre = L.resultados - L.minoritario
   }
 }

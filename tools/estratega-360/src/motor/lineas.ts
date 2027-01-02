@@ -30,13 +30,13 @@ const nuevoTot = (): TotLineas => ({
   anticiposRecibidos: 0, anticiposAplicados: 0, anticiposPorPagador: new Map(), porCobrar: new Map(), porSeg: new Map(),
 })
 
-const corta = (xs: number[], n: number) => { xs.length = Math.min(n, xs.length) }
+const corta = (xs: number[], n: number) => { if (xs.length > n) xs.length = n }
 
 /** Clientes del mes: crecen los prospectos, convierten con saturación, se van con churn. Mismo orden del azar. */
-function clientes(M: Mundo, n: Linea, s: EstadoLinea, mes: string, f: Factores, fAliado: number): { nuevos: number; bajas: number } {
-  if (ord(mes) === ord(n.lanz)) s.activos = n.activos0
+function clientes(M: Mundo, n: Linea, s: EstadoLinea, desdeLanz: number, f: Factores, fAliado: number): { nuevos: number; bajas: number } {
+  if (desdeLanz === 0) s.activos = n.activos0
   const g = n.crec * (f.real ? 1 : M.esc.crec * M.aj.crec)
-  if (ord(mes) > ord(n.lanz)) s.leads = s.leads * (1 + g)
+  if (desdeLanz > 0) s.leads = s.leads * (1 + g)
   const sat = Math.max(0, 1 - s.activos / n.mercado)
   // si el aliado se fue, los clientes que originaba no llegan (fAliado = 1 − su fracción); con 1, la cifra no cambia
   const nuevos = s.leads * n.conv * (f.real ? 1 : M.esc.conv * M.aj.conv) * sat * f.ruido() * fAliado
@@ -48,11 +48,16 @@ function clientes(M: Mundo, n: Linea, s: EstadoLinea, mes: string, f: Factores, 
 
 /** Devengo de una monetización de única vez: firma hoy y devenga según su calendario; cada tramo trae su anticipo. */
 function programaUnica(m: Monetizacion, t: number, mes: string, valor: number, s: EstadoLinea): Cohorte[] {
-  const n = Math.max(1, m.devengo.meses)
-  const plan: number[] = m.devengo.tipo === 'inmediato' ? [valor] : m.devengo.tipo === 'lineal' ? Array.from({ length: n }, () => valor / n) : [...Array(m.devengo.meses).fill(0), valor]
-  plan.forEach((ic, k) => { if (ic > 0) s.cola.push({ t: t + k, ic, anticipoPct: m.anticipoPct, pagador: m.pagador, mesServicio: mes, mon: m.id }) })
-  const hoy = s.cola.filter((c) => c.t === t && c.mon === m.id)
-  s.cola = s.cola.filter((c) => !(c.t === t && c.mon === m.id))
+  const mete = (k: number, ic: number) => { if (ic > 0) s.cola.push({ t: t + k, ic, anticipoPct: m.anticipoPct, pagador: m.pagador, mesServicio: mes, mon: m.id }) }
+  // el plan, sin armarlo: de inmediato todo hoy, en línea un tramo igual por mes, y a la entrega todo en el mes `meses`
+  if (m.devengo.tipo === 'inmediato') mete(0, valor)
+  else if (m.devengo.tipo === 'lineal') { const n = Math.max(1, m.devengo.meses); for (let k = 0; k < n; k++) mete(k, valor / n) }
+  else mete(m.devengo.meses, valor)
+  // lo que devenga hoy sale de la cola en una sola pasada y sin copiarla; lo demás queda en su orden
+  const hoy: Cohorte[] = [], cola = s.cola
+  let j = 0
+  for (let i = 0; i < cola.length; i++) { const c = cola[i]!; if (c.t === t && c.mon === m.id) hoy.push(c); else cola[j++] = c }
+  cola.length = j
   return hoy
 }
 
@@ -111,9 +116,11 @@ function honorarioSetup(M: Mundo, n: Linea, setup: number, real: boolean): numbe
 function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: Factores, T: TotLineas): void {
   const s = M.lineas.get(n.id)!
   const ventana = M.S.politica.ventanaComisionMeses
-  if (ord(mes) < ord(n.lanz)) { s.cohAli.unshift(0); s.cohDir.unshift(0); corta(s.cohAli, ventana); corta(s.cohDir, ventana); return }
+  // meses desde el lanzamiento de la línea: se calcula una vez por mes de línea
+  const desdeLanz = ord(mes) - ord(n.lanz)
+  if (desdeLanz < 0) { s.cohAli.unshift(0); s.cohDir.unshift(0); corta(s.cohAli, ventana); corta(s.cohDir, ventana); return }
   const seFue = aliadoSeFue(M, n.segmento, mes, f.real)
-  const { nuevos, bajas } = clientes(M, n, s, mes, f, seFue ? 1 - n.shareAliado : 1)
+  const { nuevos, bajas } = clientes(M, n, s, desdeLanz, f, seFue ? 1 - n.shareAliado : 1)
   const mo = monetiza(n, s, nuevos, t, mes, f, T)
   const ingresos = mo.mrr + mo.setup
   const adquisicion = nuevos * n.cac * f.fCosto * (f.real ? 1 : M.aj.cac)
