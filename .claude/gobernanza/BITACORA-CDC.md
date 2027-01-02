@@ -5693,7 +5693,7 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
 - **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A 265/265; `verify:gobernanza` 185/185; siembras y contrapruebas de los dos revisores, de `marca:vitrina` y de la prueba del logo; la capa B la decide el laboratorio) · aprobación humana ☑ (al fusionar)
 - **Aprobado por**: **lisagomez** (el laboratorio), al fusionar el PR
 
-### 2027-01-02 — marca Turno 25 v2, seguimiento: el isotipo de la entrega, lo que pidió la revisión de #536 y #535 restaurado — radio: design-system (una decisión de marca), dos revisores que cambian (`revisa:interfaz` suma dos reglas y amplía una; `marca:contraste` mide por alias y suma una siembra), plantilla y JS de turno25.com, una composición de producto y 19 archivos de Estratega 360 que vuelven a como los dejó #535; sin `gates.json`, modelo, skill, prompt ni `settings.json`
+### 2027-01-02 — marca Turno 25 v2, seguimiento: el isotipo de la entrega, lo que pidió la revisión de #536 y #535 restaurado — radio: design-system (una decisión de marca), dos revisores que cambian (`revisa:interfaz` suma dos reglas y amplía una; `marca:contraste` mide por alias y suma una siembra), plantilla y JS de turno25.com, una composición de producto, dos chequeos del Supervisor de `landing-nicho` y su contrato (el logo propio de la marca, con origen «marca») y 19 archivos de Estratega 360 que vuelven a como los dejó #535; sin `gates.json`, modelo, skill, prompt ni `settings.json`
 
 - **Cambio**:
   1. **#535 restaurado.** El commit de #536 (`eed6d400`) se comprimió con `git reset --soft origin/main` sobre un
@@ -5722,7 +5722,14 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
        `marca:vitrina` falla en cada pasada con lo que registra y su resumen dice solo lo que corrió; `sirve-landing`
        responde 400 a una ruta mal codificada y compara la carpeta con su separador;
      - la spec 034 anota con fecha RF-49 y la v1.1, que la v2 deja atrás; «Un logo: aún no existe» sale de lo prohibido
-       de `docs/goals/landing-nicho-casa.json`.
+       de `docs/goals/landing-nicho-casa.json`;
+     - las landings de nicho declaraban el logo y no lo pintaban, sin avisar. Ahora la cabecera pinta el recorte oficial
+       (`logo-turno-25-recorte.svg`, a 28 px) y el paquete lo lleva como `marca/logo.svg`, con origen «marca» en su
+       procedencia (el contrato suma ese origen). El Supervisor lo acepta solo si es el archivo que declara la referencia
+       aprobada, en el destino fijo del render, y la especificación dice lo mismo: `prueba_con_fuente` sigue tumbando
+       cualquier otro `<img>` de logo, y `imagenes_con_procedencia` tumba una imagen «marca» que no sea el logo de la
+       referencia. Tres siembras nuevas; sin el logo en la referencia no hay excepción. Sin logo, la cabecera escribe
+       el nombre, como antes.
 - **Por qué**: la decisión de marca que la ficha y la plantilla no resolvían, tomada por el laboratorio; y una
   revisión que encontró defectos reales, tres de ellos contra lo que el goal exigía (bucles en pausa fuera de pantalla,
   la tabla de contraste, AA en la app) y uno que deshacía trabajo ya fusionado.
@@ -5738,16 +5745,14 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     `fondo-cpq.js` anterior, el SMIL seguía corriendo con el hero fuera de pantalla; con el de ahora, en pausa;
   - el muestrario a 1440 y 375 px, en claro y oscuro, con sus 11 patrones antes y después, sin errores; banco y acceso
     en v2 a los dos anchos, del 1,26 % al 4,73 % de naranja;
-  - `landing-nicho` 314/314; `genera.prueba.mjs` 26/26;
+  - `landing-nicho` 317/317 (tres siembras nuevas del logo); con la excepción del logo apagada cae el control sin
+    sembrar, y con ella siempre encendida caen las dos siembras de `prueba_con_fuente`; `genera.prueba.mjs` 26/26;
   - el `validate` completo tras el commit: lo cita el PR.
 - **Lo aprendido** (Auto-Blindaje): comprimir una rama con `git reset --soft origin/main` después de un `fetch` que
   movió `main` mete en el commit el árbol viejo de todo lo que otros fusionaron entretanto. Antes de subir: `git diff
   --name-only origin/main HEAD` solo puede listar lo que la rama tocó a propósito; si aparece algo ajeno, se rehace
   sobre `main` (`git rebase origin/main`, o el árbol reconstruido con esos archivos de `main`).
 - **Lo que queda abierto** (esta entrada NO lo aprueba):
-  - **el logo en las landings de nicho**: `landing-nicho` lo lee, pero su cabecera escribe el nombre, como en la v1.
-    Pintarlo pide que el Supervisor distinga el logo propio de uno de cliente (`prueba_con_fuente`) y un origen
-    «marca» en la procedencia de imágenes: cambio de guarda y de contrato, en su propio PR;
   - **el aviso de privacidad v1.2** sigue declarando Google Fonts: declara de más. Es del laboratorio y su abogado;
   - **publicar turno25.com** es un gate aparte: `despliega.sh` no se corrió, ni en `--dry-run`;
   - **la capa B** la decide el laboratorio.

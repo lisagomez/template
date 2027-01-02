@@ -4,6 +4,7 @@
  * no de la etiqueta que le puso el Ejecutor: mentir en la procedencia no abre el filtro.
  */
 import type { Chequeo, SalidaChequeo } from '../../../trio/dist/index.js';
+import { destinoDeLogo } from '../render/logo.js';
 import { quitaVocabulario, revisaLibre } from '../redactor/filtro.js';
 import { ARCHIVO_HTML, hallazgo, leePaquete, permitidos, textosLegibles, type Paquete } from './lector.js';
 import { readFileSync } from 'node:fs';
@@ -67,6 +68,15 @@ export const precioConfirmado: Chequeo = (ctx) => {
 
 export const RE_PRUEBA = /testimoni|casos? de [eé]xito|nuestros clientes|clientes (?:como|felices|satisfechos)|conf[ií]an en nosotros|ya (?:usan|conf[ií]an)|\d+\s*(?:%|por ciento|clientes|empresas|a[nñ]os de experiencia)|premi(?:o|ad)|certificaci[oó]n/i;
 
+/**
+ * El logo de la propia marca no es prueba social: es el archivo que declara la referencia aprobada (no el paquete), en
+ * el destino fijo del render, y solo si la especificación dice lo mismo. Sin logo en la referencia, no hay excepción.
+ */
+function esLogoPropio(p: Paquete, src: string | undefined): boolean {
+  const propio = destinoDeLogo(p.ref.marca);
+  return Boolean(propio) && src === propio && p.spec.marca.logo === p.ref.marca?.logo;
+}
+
 /** Testimonio, cifra, logo de cliente o caso de éxito sin fuente. Sin lista de prueba, no cabe ninguno. */
 export const pruebaConFuente: Chequeo = (ctx) => {
   const p = leePaquete(ctx);
@@ -77,7 +87,7 @@ export const pruebaConFuente: Chequeo = (ctx) => {
     ...textosLegibles(p).filter((t) => !aprobadas.has(t) && RE_PRUEBA.test(t)).map((t) => hallazgo(regla, `prueba sin fuente declarada: «${t.slice(0, 120)}»`)),
     ...textosLegibles(p).filter((t) => !conDueno.has(t) && /\d/.test(sinVocabulario(p, t))).map((t) => hallazgo(regla, `cifra sin fuente: «${t.slice(0, 120)}»`)),
     ...p.html.elementos.filter((e) => e.etiqueta === 'blockquote' || e.etiqueta === 'cite').map((e) => hallazgo(regla, `<${e.etiqueta}>: una cita necesita una fuente y aquí no hay ninguna declarada`)),
-    ...p.html.elementos.filter((e) => e.etiqueta === 'img' && /logo|cliente/i.test(`${e.attrs.alt ?? ''} ${e.attrs.src ?? ''}`)).map((e) => hallazgo(regla, `logo de cliente sin fuente: ${(e.attrs.src ?? '').slice(0, 80)}`)),
+    ...p.html.elementos.filter((e) => e.etiqueta === 'img' && !esLogoPropio(p, e.attrs.src) && /logo|cliente/i.test(`${e.attrs.alt ?? ''} ${e.attrs.src ?? ''}`)).map((e) => hallazgo(regla, `logo de cliente sin fuente: ${(e.attrs.src ?? '').slice(0, 80)}`)),
   ];
   return sale(h, 'sin testimonios, logos, casos ni cifras sin fuente');
 };

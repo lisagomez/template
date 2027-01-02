@@ -225,7 +225,8 @@ export const esquemaProcedencia = z.strictObject({
 });
 export type Procedencia = z.output<typeof esquemaProcedencia>;
 
-export const esquemaImagen = z.strictObject({ ref: texto, origen: z.enum(['generada-por-codigo', 'cliente']), licencia: texto, fuente: texto });
+/** `marca` es el logo de la propia marca, leído de su fuente única: el Supervisor lo coteja con la referencia. */
+export const esquemaImagen = z.strictObject({ ref: texto, origen: z.enum(['generada-por-codigo', 'cliente', 'marca']), licencia: texto, fuente: texto });
 
 export const esquemaEspecificacion = z.strictObject({
   version: z.literal(1),

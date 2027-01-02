@@ -7,7 +7,7 @@
   "marca": {
     "fuente": ".claude/design-systems/turno-25/tokens.json",
     "lema": "Procesos que trabajan solos.",
-    "logo": "sitios/turno25/public/assets/brand/logo-turno-25-oficial.svg",
+    "logo": "sitios/turno25/public/assets/brand/logo-turno-25-recorte.svg",
     "reglasDuras": [
       "El naranja ocupa menos del 10 % de una pantalla",
       "Texto sobre naranja siempre en tinta, nunca blanco",
@@ -125,6 +125,6 @@
     "Las cifras de ejemplo de la guía: 36 horas al mes, 38 → 2 h/mes, 140 facturas, 3,740 horas recuperadas",
     "Cualquier cifra de resultado: ningún ahorro está medido con un cliente real",
     "Clientes, logos, casos de éxito o testimonios",
-    "Otro logo que no sea el oficial de la entrega (logo-turno-25-oficial.svg)"
+    "Otro logo que no sea el oficial de la entrega (logo-turno-25-recorte.svg, el lockup V5.5 recortado a su trazo)"
   ]
 }

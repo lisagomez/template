@@ -146,7 +146,10 @@ Ya hay logo. La fuente única son los archivos de la entrega, y `tokens.json` �
 | Isotipo (Squircle [25]) | `isotipo-turno-25.svg` | Naranja y blanco |
 | Mascota (Turnito) | `mascota-turno-25.svg` | Naranja, blanco y la familia `turnito` |
 
-Los tres viven en `sitios/turno25/public/assets/brand/`. El lockup que la plantilla trae en línea es el mismo: cada
+Los tres viven en `sitios/turno25/public/assets/brand/`. Las landings de nicho (`tools/landing-nicho`) pintan el
+recorte en su cabecera, a 28 px de alto; el paquete lo lleva como `marca/logo.svg`, con origen «marca» en su
+procedencia. El Supervisor solo acepta como logo propio el archivo que declara la referencia aprobada
+(`docs/goals/landing-nicho-casa.json`): cualquier otro `<img>` de logo sigue siendo «logo de cliente sin fuente». El lockup que la plantilla trae en línea es el mismo: cada
 trazo suyo está en el recorte oficial, y `sitios/turno25/genera.prueba.mjs` falla si alguien retoca uno. La versión
 sobre oscuro de la plantilla pinta «Turno» en gris 200 y el trazo del squircle en gris 450, porque el pizarra sobre
 `#161618` daría 2,8:1. No hay SVG oficial sobre oscuro: esa variante es de la plantilla.
@@ -380,8 +383,4 @@ El estante no cuesta contexto por sesión. Pasar un skill del estante a `.claude
 - **El aviso de privacidad** de turno25.com (v1.2, revisado por un abogado) sigue diciendo que el sitio manda la IP
   de quien visita a Google Fonts. Tras la v2 ya no es así: el aviso declara de más, no de menos. Quitar esa línea es
   del laboratorio y su abogado.
-- **El logo en las landings de nicho.** `landing-nicho` lee el logo oficial, pero su cabecera escribe el nombre en
-  texto, como en la v1. Pintarlo pide que el Supervisor distinga el logo propio de la marca de un logo de cliente
-  (`prueba_con_fuente`) y un origen «marca» en la procedencia de imágenes: es un cambio de guarda y de contrato, con
-  su propio PR.
 - Migrar Ágora, Soporte SAP, Recepción o el portal de clínicas a Turno 25, producto por producto.
